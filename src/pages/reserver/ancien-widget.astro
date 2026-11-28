@@ -1,0 +1,46 @@
+---
+// Ancien widget Kalendes : une fenêtre flottante par-dessus la page.
+// Documentation : https://www.kalendes.com/widget/exemples
+// On y arrive via /reserver/?integration=widget ou la page /reserver/reglages/.
+import "../../styles/kalendes.css";
+---
+
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="robots" content="noindex" />
+    <title>Réservation - Destination Spa</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  </head>
+  <body class="kalendes-page">
+    <header class="kalendes-header">
+      <a href="/home/">← Destination Spa</a>
+      <a id="settings-link" href="/reserver/reglages/">Réglages de test</a>
+    </header>
+    <main class="kalendes-main">
+      <button id="open-button" class="kalendes-open">Prendre rendez-vous</button>
+      <div id="kalendes-widget-container"></div>
+    </main>
+
+    <!-- 1. Prépare le widget (s'exécute avant le script Kalendes ci-dessous). -->
+    <script>
+      import { KALENDES_HOST, readSettings } from "../../kalendes";
+
+      const settings = readSettings(new URLSearchParams(location.search));
+      const w = window as any;
+      document.querySelector<HTMLAnchorElement>("#settings-link")!.search = location.search;
+
+      w.kalendes_host = KALENDES_HOST;
+      // Appelée par Kalendes une fois le widget chargé (paramètre ?onload= du script).
+      w.kalendesLoaded = () => {
+        w.kalendes[`set${settings.position}Position`]();
+        w.kalendes.show();
+      };
+      document.querySelector("#open-button")!.addEventListener("click", () => w.kalendes?.show());
+    </script>
+
+    <!-- 2. Le widget Kalendes. -->
+    <script is:inline defer src="https://www.kalendes.com/widget/widget.js?onload=kalendesLoaded"></script>
+  </body>
+</html>

@@ -1,0 +1,70 @@
+---
+// Page de réservation (marque blanche Kalendes), avec les réglages de l'URL
+// ou DEFAULT_SETTINGS de src/kalendes.ts. Voir aussi /reserver/reglages/.
+//
+// Cette page n'utilise pas la feuille de style du site : sa remise à zéro
+// des styles (marges, listes, polices…) casserait l'affichage de Kalendes.
+import "../../styles/kalendes.css";
+---
+
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="robots" content="noindex" />
+    <title>Réservation - Destination Spa</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  </head>
+  <body class="kalendes-page">
+    <header class="kalendes-header">
+      <a href="/home/">← Destination Spa</a>
+      <a id="settings-link" href="/reserver/reglages/">Réglages de test</a>
+    </header>
+    <main class="kalendes-main">
+      <button id="popup-button" class="kalendes-open" hidden>Prendre rendez-vous</button>
+      <div id="kalendes-widget-container"></div>
+    </main>
+
+    <!-- 1. Prépare window.kalendes (s'exécute avant le script Kalendes ci-dessous). -->
+    <script>
+      import { KALENDES_HOST, readSettings } from "../../kalendes";
+
+      const params = new URLSearchParams(location.search);
+      const settings = readSettings(params);
+      // Ouvrir directement une famille ou une prestation : /reserver/?famille=441161 ou ?article=2102547
+      // (identifiants dans Kalendes : Paramètres avancés > Promotions > Liens externes).
+      const famille = params.get("famille");
+      const article = params.get("article");
+
+      if (settings.integration === "lien") location.replace(`https://${KALENDES_HOST}.kalendes.com`);
+      if (settings.integration === "widget") location.replace(`/reserver/ancien-widget/${location.search}`);
+
+      document.querySelector<HTMLAnchorElement>("#settings-link")!.search = location.search;
+      document.body.classList.toggle("theme-site", settings.theme === "site");
+
+      const button = (name: string) => (settings.buttons.includes(name as never) ? 1 : 0);
+      const popup = settings.integration === "popup";
+      const kalendes: Record<string, any> = {
+        host: KALENDES_HOST,
+        buttons: { buy: button("buy"), reserve: button("reserve"), gift: button("gift"), buyReserve: button("buyReserve") },
+        displayMode: settings.displayMode,
+        pageAtStart: settings.pageAtStart,
+        isPopup: popup ? 1 : 0,
+        onLoaded() {
+          if (famille) kalendes.goTo("famille", famille);
+          if (article) kalendes.goTo("article", article);
+        },
+      };
+      (window as any).kalendes = kalendes;
+
+      if (popup) {
+        const open = document.querySelector<HTMLButtonElement>("#popup-button")!;
+        open.hidden = false;
+        open.addEventListener("click", () => kalendes.show?.());
+      }
+    </script>
+
+    <!-- 2. Le module Kalendes (https://help.kalendes.com/fr/article/marque-blanche-13h9u79/). -->
+    <script is:inline defer src="https://www.kalendes.com/site/scripts/widget.js"></script>
+  </body>
+</html>

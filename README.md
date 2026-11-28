@@ -1,55 +1,144 @@
-## Setup
+# Destination Spa
 
-Install the [Nix package manager](https://nixos.org/download). Nix
-will download every dependency and setup a reproducible isolated build
-environment for you without polluting your system. This will either
-work on a native Linux system, [or on
-Windows/WSL2](https://nixos.org/download/#nix-install-windows).
+Site vitrine de [spadestination.fr](https://spadestination.fr) : une seule page,
+écrite en composants React et transformée en HTML statique par
+[Astro](https://docs.astro.build) au moment du build. Aucun React n'est envoyé
+au navigateur, et il n'y a pas de serveur à faire tourner.
 
-## Build
+## Accès : le site n'est pas encore officiel
 
-Directly run the `build.sh` script like that:
+| Adresse                     | Ce qu'on y voit                                                              |
+| --------------------------- | ---------------------------------------------------------------------------- |
+| `spadestination.fr/`        | Redirection vers Kalendes, comme la version actuellement en ligne.           |
+| `spadestination.fr/home/`   | Le nouveau site (en dev : http://localhost:4321/home/).                       |
+| `spadestination.fr/reserver/…` | Les pages de réservation (voir plus bas).                                |
 
-```
-./build.sh
-```
+Les visiteurs ne voient donc rien de changé. Les pages cachées portent une
+balise `noindex` pour ne pas apparaître dans Google, mais elles ne sont pas
+protégées : toute personne qui connaît l'adresse peut les ouvrir.
 
-You don't need to install anything but **DON'T DO** `bash build.sh`
-(you would short-circuit Nix).
+Pour rendre le site officiel : supprimer `src/pages/index.astro`, renommer
+`src/pages/home.astro` en `index.astro`, retirer les balises
+`<meta name="robots" content="noindex">` et remplacer les liens `/home/` de
+`src/pages/reserver/` par `/`.
 
-## Edit content
+## Installation
 
-Edit `res/content.ron`, then build. You might get an ugly parsing
-error, usually the line number is enough to figure out what you
-fucked-up in the content file. If `res/content.ron` is well-formed,
-the `index.xhtml` file will be updated; the whole website is in this
-single file (except for the font, the style-sheet, and the images).
+Node.js 22.23 ou plus récent, puis :
 
-You can add **full resolution** images in `res/images/hi_res`, and
-reference them in `res/content.ron` (take a look at existing images
-and references). The build script will downscale and compress your
-images and put the results in `res/images/low_res`.
-
-IDs are there so that an URL to a specific category or benefit always
-stays the same across updates of the website. Therefore you should not
-modify an ID, they are permanent. If you add a new category or
-benefit, just assign it a previously unused ID. Benefits IDs are not
-global: they are only unique per category.
-
-## Preview
-
-Even though the website is fully static, you still need a web server
-to browse it. Just run:
-
-```
-./serve.sh
+```sh
+npm install
 ```
 
-You don't need to install anything but again, **DON'T DO** `bash
-serve.sh` (you would short-circuit Nix).
+## Commandes
 
-Go visit `http://localhost:8080/index.xhtml` and admire the beauty of
-this beauty salon's website.
+| Commande          | Effet                                                                                                                                  |
+| ----------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| `npm run dev`     | Serveur de développement (Vite) sur http://localhost:4321 : la page se met à jour à chaque enregistrement. Les erreurs de types s'affichent dans le terminal. Aussi accessible depuis un téléphone sur le même réseau (adresse « Network » affichée au démarrage). |
+| `npm run build`   | Vérifie les types puis génère le site dans `dist/`. S'arrête au moindre problème.                                                        |
+| `npm run preview` | Sert le contenu de `dist/` tel qu'il sera mis en ligne.                                                                                 |
+| `npm run check`   | Vérifie seulement les types TypeScript (fautes de frappe dans les noms de champs, champ manquant…).                                     |
 
-## Gandi
-DNS name location : https://account.gandi.net/
+## Organisation
+
+```
+src/
+  content.ts          ← tout le contenu : textes, prix, horaires, contacts…
+  types.ts            ← la description de chaque champ du contenu
+  pages/index.astro   ← la page : <head>, styles, et <Site /> dans le <body>
+  components/         ← les composants React
+    Site.tsx            en-tête + les 3 sections
+    Benefits.tsx        les soins : catégories, cartes, pages « voir plus »
+    Infos.tsx           horaires et contacts
+    Introduction.tsx    l'institut
+    common.tsx          titres, images, markdown…
+  styles/
+    style.css           la feuille de style
+    narrow-screens.css  la réduction de la page sur les petits écrans
+  kalendes.ts         ← réglages de la réservation en ligne Kalendes
+  pages/reserver/     ← pages de réservation (voir plus bas)
+  check.ts            ← vérifications du contenu (id en double, images manquantes)
+  images.ts           ← optimisation des images
+  markdown.ts         ← conversion du markdown des textes
+images/               ← images originales, en haute résolution
+public/               ← copié tel quel dans le site : police, icônes, CNAME
+dist/                 ← le site généré, à déployer (non versionné)
+```
+
+## Modifier le contenu
+
+Tout se passe dans `src/content.ts`. VS Code signale directement les erreurs
+(champ manquant, mal orthographié…) et `types.ts` documente chaque champ.
+
+Les textes acceptent un markdown simple :
+
+| Écrire                    | Pour obtenir              |
+| ------------------------- | ------------------------- |
+| `*texte*`                 | _italique_                |
+| `**texte**`               | **gras**                  |
+| `` `01:00` ``             | un badge (durée, prix…)   |
+| `[texte](https://…)`      | un lien                   |
+| `\n`                      | un retour à la ligne      |
+
+Une description est une liste de paragraphes :
+
+```ts
+description: [
+  "Premier paragraphe.",
+  "`DETOX` Second paragraphe, avec un badge.",
+],
+```
+
+### Identifiants
+
+Chaque catégorie et chaque prestation a un `id` qui apparaît dans les liens
+(`spadestination.fr/home/#category-100`, `#benefit-100-50`). Pour que les liens déjà
+partagés continuent de fonctionner, **ne jamais modifier un id existant**. Pour
+un nouvel élément, choisir un numéro jamais utilisé. Les id de prestations sont
+propres à leur catégorie.
+
+### Images
+
+Déposer l'image originale (jpg, png…) dans `images/`, puis la référencer par
+son nom sans l'extension : `image: "SVGE_0"` pour `images/SVGE_0.png`. Astro la
+réduit (555 px de haut maximum) et la convertit en webp.
+
+Si une image référencée n'existe pas ou si un id est en double, la page affiche
+l'erreur en dev et le build s'arrête.
+
+## Fonctionnement de la page
+
+Il n'y a qu'une page : la navigation repose sur les ancres de l'URL
+(`#benefits`, `#category-100`…) et le sélecteur CSS `:target`, qui affiche en
+plein écran la section ciblée. Le seul JavaScript est un petit script dans
+`index.astro` qui fait fonctionner la flèche « retour » des titres.
+
+## Réservation en ligne (Kalendes)
+
+Les boutons « réserver » et le lien des cartes cadeaux mènent au module de
+réservation Kalendes de l'institut (`destinationspa.kalendes.com`), affiché
+dans le site (« marque blanche »). Tout se règle dans `src/kalendes.ts` :
+**rien n'est à modifier dans le compte Kalendes**.
+
+| Page                       | Rôle                                                                                     |
+| -------------------------- | ---------------------------------------------------------------------------------------- |
+| `/reserver/reglages/`      | Page de test : choisir l'intégration, le module de départ, l'affichage, les boutons, les couleurs… puis voir le rendu. Affiche aussi le code à copier pour en faire le réglage par défaut. |
+| `/reserver/`               | La réservation, avec les réglages par défaut (`DEFAULT_SETTINGS`) ou ceux de l'URL, ex : `/reserver/?pageAtStart=gift&displayMode=SIMPLE`. |
+| `/reserver/ancien-widget/` | L'ancien widget Kalendes (fenêtre flottante), pour comparaison.                          |
+
+Pendant la phase de test, les boutons du site passent par `/reserver/reglages/`.
+Une fois les réglages choisis : les reporter dans `DEFAULT_SETTINGS`, puis
+remplacer `/reserver/reglages/` par `/reserver/` en haut de `src/content.ts`.
+
+Pour ouvrir directement une famille ou une prestation Kalendes :
+`/reserver/?famille=<id>` ou `/reserver/?article=<id>` (identifiants dans
+Kalendes : Paramètres avancés > Promotions > Liens externes).
+
+Documentation Kalendes : [marque blanche](https://help.kalendes.com/fr/article/marque-blanche-13h9u79/),
+[ancien widget](https://www.kalendes.com/widget/exemples).
+
+## Mise en ligne
+
+`dist/` contient tout le site (HTML, CSS, images, police, `CNAME`). Il suffit
+de publier ce dossier sur n'importe quel hébergement statique, par exemple
+GitHub Pages.

@@ -1,0 +1,42 @@
+---
+// La page du site, accessible pour l'instant seulement via /home/ (la racine
+// redirige vers Kalendes, voir index.astro). Le <body> est rendu par les
+// composants React de src/components/, transformés en HTML au moment du build
+// (aucun React n'est envoyé au navigateur).
+import { checkContent } from "../check";
+import { Site } from "../components/Site";
+import { content } from "../content";
+import { imageUrls } from "../images";
+import "../styles/style.css";
+import "../styles/narrow-screens.css";
+
+checkContent(content, Object.keys(imageUrls));
+const { title, subtitle } = content.home;
+---
+
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <!-- Page pas encore officielle : ne pas l'indexer dans Google. -->
+    <meta name="robots" content="noindex" />
+    <title>{title} - {subtitle}</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+    <link rel="preload" as="font" type="font/woff" crossorigin="anonymous" href="/fonts/fengardoneue_regular-webfont.woff" />
+    <link rel="preload" as="image" href="/icons/back.svg" />
+    <link rel="preload" as="image" href="/icons/back.hover.svg" />
+  </head>
+  <body>
+    <Site content={content} />
+    <script>
+      // La flèche « retour » d'un titre est à l'intérieur du lien qui ouvre la
+      // section : on intercepte son clic pour aller plutôt à l'ancre de data-back.
+      document.addEventListener("click", (event) => {
+        const back = (event.target as Element).closest<HTMLElement>("[data-back]");
+        if (!back) return;
+        event.preventDefault();
+        location.hash = back.dataset.back ?? "";
+      });
+    </script>
+  </body>
+</html>

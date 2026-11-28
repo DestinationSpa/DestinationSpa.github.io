@@ -1,0 +1,162 @@
+/*
+ * Pages /reserver/ et /reserver/reglages/
+ *
+ * Volontairement indépendant de style.css : sa remise à zéro globale
+ * (marges, listes, polices…) casserait l'affichage du module Kalendes.
+ * Tout est donc limité aux classes de ces pages.
+ */
+
+@font-face {
+  font-family: main;
+  font-display: swap;
+  src: url("/fonts/fengardoneue_regular-webfont.woff") format("woff");
+}
+
+.kalendes-page {
+  --clair: rgb(255, 255, 240);
+  --clair-2: rgb(255, 255, 230);
+  --dore: rgb(230, 185, 90);
+  --dore-clair: rgb(248, 230, 180);
+  --brun: rgb(60, 30, 0);
+  --brun-2: rgb(100, 50, 8);
+  --bouton: rgb(130, 65, 14);
+  --bouton-survol: rgb(200, 100, 28);
+
+  margin: 0;
+  background-color: var(--clair);
+  color: var(--brun);
+}
+
+.kalendes-header {
+  display: flex;
+  justify-content: space-between;
+  padding: 0.4cm 0.6cm;
+  background-color: var(--clair-2);
+  box-shadow: 0 0 1cm var(--dore-clair);
+  font-family: main, sans-serif;
+  font-size: 120%;
+}
+
+.kalendes-header a {
+  color: var(--brun-2);
+  text-decoration: none;
+  border-bottom: 3px solid transparent;
+}
+
+.kalendes-header a:hover {
+  border-bottom-color: var(--dore);
+}
+
+.kalendes-main {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0.6cm;
+}
+
+.kalendes-open {
+  font-family: main, sans-serif;
+  font-size: 120%;
+  font-weight: bold;
+  text-transform: uppercase;
+  padding: 10px 20px;
+  border: none;
+  border-radius: 0.6cm;
+  color: var(--clair);
+  background-color: var(--bouton);
+  cursor: pointer;
+}
+
+.kalendes-open:hover {
+  background-color: var(--bouton-survol);
+}
+
+/* ─── Page de réglages ──────────────────────────────────────────────────── */
+
+.settings {
+  max-width: 760px;
+  font-family: main, sans-serif;
+  font-size: 115%;
+}
+
+.settings h1,
+.settings h2 {
+  text-transform: uppercase;
+  color: var(--brun-2);
+}
+
+.settings fieldset {
+  margin: 0 0 0.5cm;
+  padding: 0.3cm 0.5cm;
+  border: 2px solid var(--dore-clair);
+  border-radius: 0.4cm;
+  background-color: var(--clair-2);
+}
+
+.settings legend {
+  padding: 0 0.2cm;
+  font-weight: bold;
+  text-transform: uppercase;
+}
+
+.settings label {
+  display: block;
+  margin: 0.15cm 0;
+  cursor: pointer;
+}
+
+.settings .help {
+  margin: 0.1cm 0 0.2cm;
+  font-size: 90%;
+  color: var(--brun-2);
+}
+
+.settings .default {
+  margin-left: 0.3cm;
+  padding: 1px 6px;
+  border-radius: 5px;
+  font-size: 80%;
+  background-color: var(--dore-clair);
+}
+
+.settings pre {
+  padding: 0.4cm;
+  border-radius: 0.3cm;
+  background-color: var(--dore-clair);
+  overflow-x: auto;
+}
+
+/* ─── Kalendes aux couleurs du site (réglage « theme: site ») ───────────── */
+/* Classes données par la documentation Kalendes (marque blanche). */
+
+.theme-site .kalendes-button {
+  background-color: var(--bouton) !important;
+  color: var(--clair) !important;
+}
+.theme-site .kalendes-button.bordered.primary.bg-white {
+  color: var(--bouton) !important;
+  border-color: var(--bouton) !important;
+  background-color: var(--clair) !important;
+}
+.theme-site .root-item,
+.theme-site .sous-titre {
+  color: var(--bouton) !important;
+}
+.theme-site .booking-famille-box-libelle,
+.theme-site .gift-card-options-bottom,
+.theme-site #gift-card-footer {
+  background-color: var(--bouton) !important;
+}
+.theme-site .header-number {
+  border-color: var(--bouton) !important;
+  color: var(--bouton) !important;
+}
+.theme-site #site-category-row {
+  border-color: var(--bouton) !important;
+}
+.theme-site #site-search-bar-mobile,
+.theme-site #site-search-bar-mobile .mobile-search-input input {
+  background-color: var(--clair-2) !important;
+}
+.theme-site #site-search-bar-mobile md-icon {
+  color: var(--bouton) !important;
+}

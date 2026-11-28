@@ -1,0 +1,25 @@
+---
+// Racine du site (spadestination.fr) : redirige vers Kalendes, comme la
+// version actuellement en ligne. Le nouveau site est sur /home/.
+//
+// Pour le rendre officiel : supprimer ce fichier, renommer home.astro en
+// index.astro, retirer les <meta name="robots" content="noindex"> et remplacer
+// les liens "/home/" de src/pages/reserver/ par "/".
+import { KALENDES_PUBLIC_URL } from "../kalendes";
+---
+
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <title>Destination Spa (redirection)</title>
+    <!-- Si JavaScript est désactivé. -->
+    <meta http-equiv="refresh" content={`0; url=${KALENDES_PUBLIC_URL}`} />
+    <script is:inline define:vars={{ url: KALENDES_PUBLIC_URL }}>
+      // replace() plutôt qu'une simple affectation : le bouton « retour » ne ramène
+      // pas sur cette page, qui redirigerait aussitôt.
+      location.replace(url);
+    </script>
+  </head>
+  <body></body>
+</html>

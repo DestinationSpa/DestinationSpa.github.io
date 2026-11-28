@@ -1,0 +1,72 @@
+/*
+ * Petits écrans (moins de 14 cm de large, ex : téléphones)
+ *
+ * La page n’est pas réorganisée : elle est affichée comme sur un écran de
+ * 14 cm, puis réduite pour tenir dans la largeur. Une règle par millimètre :
+ * pour une largeur L (de 140 à 80 mm), échelle = (L - 1) / 140 et la taille
+ * du body est agrandie d’autant (100 / échelle %) avant réduction.
+ *
+ * Les règles vont de la plus large à la plus étroite : la dernière qui
+ * s’applique (la plus proche de la largeur réelle) l’emporte.
+ */
+@media (max-width: 140mm) { body { width: 100.71942446043165%; height: 100.71942446043165%; transform-origin: top left; transform: scale(0.9928571428571429); } }
+@media (max-width: 139mm) { body { width: 101.44927536231883%; height: 101.44927536231883%; transform-origin: top left; transform: scale(0.9857142857142858); } }
+@media (max-width: 138mm) { body { width: 102.18978102189782%; height: 102.18978102189782%; transform-origin: top left; transform: scale(0.9785714285714285); } }
+@media (max-width: 137mm) { body { width: 102.94117647058823%; height: 102.94117647058823%; transform-origin: top left; transform: scale(0.9714285714285714); } }
+@media (max-width: 136mm) { body { width: 103.7037037037037%; height: 103.7037037037037%; transform-origin: top left; transform: scale(0.9642857142857143); } }
+@media (max-width: 135mm) { body { width: 104.4776119402985%; height: 104.4776119402985%; transform-origin: top left; transform: scale(0.9571428571428572); } }
+@media (max-width: 134mm) { body { width: 105.26315789473685%; height: 105.26315789473685%; transform-origin: top left; transform: scale(0.95); } }
+@media (max-width: 133mm) { body { width: 106.06060606060606%; height: 106.06060606060606%; transform-origin: top left; transform: scale(0.9428571428571428); } }
+@media (max-width: 132mm) { body { width: 106.87022900763358%; height: 106.87022900763358%; transform-origin: top left; transform: scale(0.9357142857142857); } }
+@media (max-width: 131mm) { body { width: 107.6923076923077%; height: 107.6923076923077%; transform-origin: top left; transform: scale(0.9285714285714286); } }
+@media (max-width: 130mm) { body { width: 108.52713178294574%; height: 108.52713178294574%; transform-origin: top left; transform: scale(0.9214285714285714); } }
+@media (max-width: 129mm) { body { width: 109.375%; height: 109.375%; transform-origin: top left; transform: scale(0.9142857142857143); } }
+@media (max-width: 128mm) { body { width: 110.23622047244095%; height: 110.23622047244095%; transform-origin: top left; transform: scale(0.9071428571428571); } }
+@media (max-width: 127mm) { body { width: 111.11111111111111%; height: 111.11111111111111%; transform-origin: top left; transform: scale(0.9); } }
+@media (max-width: 126mm) { body { width: 112%; height: 112%; transform-origin: top left; transform: scale(0.8928571428571429); } }
+@media (max-width: 125mm) { body { width: 112.90322580645162%; height: 112.90322580645162%; transform-origin: top left; transform: scale(0.8857142857142857); } }
+@media (max-width: 124mm) { body { width: 113.82113821138212%; height: 113.82113821138212%; transform-origin: top left; transform: scale(0.8785714285714286); } }
+@media (max-width: 123mm) { body { width: 114.75409836065573%; height: 114.75409836065573%; transform-origin: top left; transform: scale(0.8714285714285714); } }
+@media (max-width: 122mm) { body { width: 115.70247933884298%; height: 115.70247933884298%; transform-origin: top left; transform: scale(0.8642857142857143); } }
+@media (max-width: 121mm) { body { width: 116.66666666666667%; height: 116.66666666666667%; transform-origin: top left; transform: scale(0.8571428571428571); } }
+@media (max-width: 120mm) { body { width: 117.64705882352942%; height: 117.64705882352942%; transform-origin: top left; transform: scale(0.85); } }
+@media (max-width: 119mm) { body { width: 118.64406779661017%; height: 118.64406779661017%; transform-origin: top left; transform: scale(0.8428571428571429); } }
+@media (max-width: 118mm) { body { width: 119.65811965811966%; height: 119.65811965811966%; transform-origin: top left; transform: scale(0.8357142857142857); } }
+@media (max-width: 117mm) { body { width: 120.68965517241378%; height: 120.68965517241378%; transform-origin: top left; transform: scale(0.8285714285714286); } }
+@media (max-width: 116mm) { body { width: 121.73913043478261%; height: 121.73913043478261%; transform-origin: top left; transform: scale(0.8214285714285714); } }
+@media (max-width: 115mm) { body { width: 122.80701754385964%; height: 122.80701754385964%; transform-origin: top left; transform: scale(0.8142857142857143); } }
+@media (max-width: 114mm) { body { width: 123.8938053097345%; height: 123.8938053097345%; transform-origin: top left; transform: scale(0.8071428571428572); } }
+@media (max-width: 113mm) { body { width: 125%; height: 125%; transform-origin: top left; transform: scale(0.8); } }
+@media (max-width: 112mm) { body { width: 126.12612612612614%; height: 126.12612612612614%; transform-origin: top left; transform: scale(0.7928571428571428); } }
+@media (max-width: 111mm) { body { width: 127.27272727272728%; height: 127.27272727272728%; transform-origin: top left; transform: scale(0.7857142857142857); } }
+@media (max-width: 110mm) { body { width: 128.44036697247705%; height: 128.44036697247705%; transform-origin: top left; transform: scale(0.7785714285714286); } }
+@media (max-width: 109mm) { body { width: 129.62962962962962%; height: 129.62962962962962%; transform-origin: top left; transform: scale(0.7714285714285715); } }
+@media (max-width: 108mm) { body { width: 130.84112149532712%; height: 130.84112149532712%; transform-origin: top left; transform: scale(0.7642857142857142); } }
+@media (max-width: 107mm) { body { width: 132.0754716981132%; height: 132.0754716981132%; transform-origin: top left; transform: scale(0.7571428571428571); } }
+@media (max-width: 106mm) { body { width: 133.33333333333334%; height: 133.33333333333334%; transform-origin: top left; transform: scale(0.75); } }
+@media (max-width: 105mm) { body { width: 134.6153846153846%; height: 134.6153846153846%; transform-origin: top left; transform: scale(0.7428571428571429); } }
+@media (max-width: 104mm) { body { width: 135.92233009708738%; height: 135.92233009708738%; transform-origin: top left; transform: scale(0.7357142857142858); } }
+@media (max-width: 103mm) { body { width: 137.2549019607843%; height: 137.2549019607843%; transform-origin: top left; transform: scale(0.7285714285714285); } }
+@media (max-width: 102mm) { body { width: 138.6138613861386%; height: 138.6138613861386%; transform-origin: top left; transform: scale(0.7214285714285714); } }
+@media (max-width: 101mm) { body { width: 140%; height: 140%; transform-origin: top left; transform: scale(0.7142857142857143); } }
+@media (max-width: 100mm) { body { width: 141.4141414141414%; height: 141.4141414141414%; transform-origin: top left; transform: scale(0.7071428571428572); } }
+@media (max-width: 99mm) { body { width: 142.85714285714286%; height: 142.85714285714286%; transform-origin: top left; transform: scale(0.7); } }
+@media (max-width: 98mm) { body { width: 144.3298969072165%; height: 144.3298969072165%; transform-origin: top left; transform: scale(0.6928571428571428); } }
+@media (max-width: 97mm) { body { width: 145.83333333333334%; height: 145.83333333333334%; transform-origin: top left; transform: scale(0.6857142857142857); } }
+@media (max-width: 96mm) { body { width: 147.36842105263156%; height: 147.36842105263156%; transform-origin: top left; transform: scale(0.6785714285714286); } }
+@media (max-width: 95mm) { body { width: 148.93617021276597%; height: 148.93617021276597%; transform-origin: top left; transform: scale(0.6714285714285714); } }
+@media (max-width: 94mm) { body { width: 150.53763440860214%; height: 150.53763440860214%; transform-origin: top left; transform: scale(0.6642857142857143); } }
+@media (max-width: 93mm) { body { width: 152.17391304347825%; height: 152.17391304347825%; transform-origin: top left; transform: scale(0.6571428571428571); } }
+@media (max-width: 92mm) { body { width: 153.84615384615384%; height: 153.84615384615384%; transform-origin: top left; transform: scale(0.65); } }
+@media (max-width: 91mm) { body { width: 155.55555555555554%; height: 155.55555555555554%; transform-origin: top left; transform: scale(0.6428571428571429); } }
+@media (max-width: 90mm) { body { width: 157.30337078651687%; height: 157.30337078651687%; transform-origin: top left; transform: scale(0.6357142857142857); } }
+@media (max-width: 89mm) { body { width: 159.0909090909091%; height: 159.0909090909091%; transform-origin: top left; transform: scale(0.6285714285714286); } }
+@media (max-width: 88mm) { body { width: 160.91954022988506%; height: 160.91954022988506%; transform-origin: top left; transform: scale(0.6214285714285714); } }
+@media (max-width: 87mm) { body { width: 162.7906976744186%; height: 162.7906976744186%; transform-origin: top left; transform: scale(0.6142857142857143); } }
+@media (max-width: 86mm) { body { width: 164.7058823529412%; height: 164.7058823529412%; transform-origin: top left; transform: scale(0.6071428571428571); } }
+@media (max-width: 85mm) { body { width: 166.66666666666669%; height: 166.66666666666669%; transform-origin: top left; transform: scale(0.6); } }
+@media (max-width: 84mm) { body { width: 168.67469879518072%; height: 168.67469879518072%; transform-origin: top left; transform: scale(0.5928571428571429); } }
+@media (max-width: 83mm) { body { width: 170.73170731707316%; height: 170.73170731707316%; transform-origin: top left; transform: scale(0.5857142857142857); } }
+@media (max-width: 82mm) { body { width: 172.8395061728395%; height: 172.8395061728395%; transform-origin: top left; transform: scale(0.5785714285714286); } }
+@media (max-width: 81mm) { body { width: 175%; height: 175%; transform-origin: top left; transform: scale(0.5714285714285714); } }
+@media (max-width: 80mm) { body { width: 177.21518987341773%; height: 177.21518987341773%; transform-origin: top left; transform: scale(0.5642857142857143); } }

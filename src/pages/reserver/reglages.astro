@@ -1,0 +1,108 @@
+---
+// Page de test : choisir les réglages Kalendes avant d'afficher /reserver/.
+// Les choix proposés viennent de CHOICES dans src/kalendes.ts.
+import { CHOICES, DEFAULT_SETTINGS } from "../../kalendes";
+import "../../styles/kalendes.css";
+
+const isDefault = (key: string, value: string) => {
+  const current = DEFAULT_SETTINGS[key as keyof typeof DEFAULT_SETTINGS];
+  return Array.isArray(current) ? current.includes(value as never) : current === value;
+};
+---
+
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="robots" content="noindex" />
+    <title>Réglages de la réservation - Destination Spa</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  </head>
+  <body class="kalendes-page">
+    <header class="kalendes-header">
+      <a href="/home/">← Destination Spa</a>
+    </header>
+    <main class="kalendes-main settings">
+      <h1>Réservation en ligne : réglages de test</h1>
+      <p>
+        Choisissez une combinaison puis affichez le rendu. Rien n'est modifié dans le compte Kalendes : ces
+        réglages ne concernent que l'affichage sur le site.
+      </p>
+
+      <form id="settings" action="/reserver/" method="get">
+        {
+          Object.entries(CHOICES).map(([key, choice]) => (
+            <fieldset data-only-for={choice.onlyFor?.join(",")}>
+              <legend>{choice.label}</legend>
+              {choice.help && <p class="help">{choice.help}</p>}
+              {choice.multiple && <input type="hidden" name={key} value="" />}
+              {Object.entries(choice.options).map(([value, label]) => (
+                <label>
+                  <input
+                    type={choice.multiple ? "checkbox" : "radio"}
+                    name={key}
+                    value={value}
+                    checked={isDefault(key, value)}
+                  />
+                  {label}
+                  {isDefault(key, value) && <span class="default">par défaut</span>}
+                </label>
+              ))}
+            </fieldset>
+          ))
+        }
+
+        <fieldset data-only-for="page,popup">
+          <legend>Ouvrir directement (facultatif)</legend>
+          <p class="help">
+            Identifiants dans Kalendes : Paramètres avancés &gt; Promotions &gt; Liens externes.
+          </p>
+          <label>Famille n° <input type="text" name="famille" inputmode="numeric" /></label>
+          <label>Prestation n° <input type="text" name="article" inputmode="numeric" /></label>
+        </fieldset>
+
+        <button type="submit" class="kalendes-open">Voir le rendu</button>
+      </form>
+
+      <h2>Pour en faire le réglage par défaut</h2>
+      <p>Remplacer <code>DEFAULT_SETTINGS</code> dans <code>src/kalendes.ts</code> par :</p>
+      <pre id="snippet"></pre>
+    </main>
+
+    <script>
+      import { readSettings, type KalendesSettings } from "../../kalendes";
+
+      const form = document.querySelector<HTMLFormElement>("#settings")!;
+      const snippet = document.querySelector<HTMLPreElement>("#snippet")!;
+
+      // Pré-sélection depuis l'URL (ex : le lien « billets cadeaux » arrive avec ?pageAtStart=gift).
+      if (location.search) {
+        const fromUrl = readSettings(new URLSearchParams(location.search));
+        for (const input of form.querySelectorAll<HTMLInputElement>("input[type=radio], input[type=checkbox]")) {
+          const value = fromUrl[input.name as keyof KalendesSettings];
+          input.checked = Array.isArray(value) ? value.includes(input.value as never) : value === input.value;
+        }
+      }
+
+      function update() {
+        const data = new FormData(form);
+        const integration = data.get("integration") as string;
+        // Masque (et n'envoie pas) les réglages sans effet pour l'intégration choisie.
+        for (const fieldset of form.querySelectorAll<HTMLFieldSetElement>("fieldset[data-only-for]")) {
+          const relevant = fieldset.dataset.onlyFor!.split(",").includes(integration);
+          fieldset.hidden = fieldset.disabled = !relevant;
+        }
+        const settings = readSettings(new URLSearchParams(new FormData(form) as never));
+        snippet.textContent =
+          "export const DEFAULT_SETTINGS: KalendesSettings = {\n" +
+          Object.entries(settings)
+            .map(([key, value]) => `  ${key}: ${JSON.stringify(value).replaceAll(",", ", ")},`)
+            .join("\n") +
+          "\n};";
+      }
+
+      form.addEventListener("change", update);
+      update();
+    </script>
+  </body>
+</html>

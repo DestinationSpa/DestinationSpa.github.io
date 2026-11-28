@@ -1,1 +1,6 @@
-/target
+node_modules/
+dist/
+.astro/
+
+# Pages enregistrées depuis le compte Kalendes (privé, ne pas publier)
+kalendes_tuto/
