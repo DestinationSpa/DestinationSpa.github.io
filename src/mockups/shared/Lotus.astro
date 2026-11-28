@@ -1,0 +1,29 @@
+---
+// Le lotus du logo, redessiné en vectoriel (couleur = currentColor).
+interface Props {
+  size?: number | string;
+  class?: string;
+}
+const { size = 40, class: className } = Astro.props;
+---
+
+<svg
+  class:list={["lotus", className]}
+  width={size}
+  height={Number(size) ? Number(size) * 0.62 : undefined}
+  viewBox="0 0 64 40"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.6"
+  stroke-linejoin="round"
+  stroke-linecap="round"
+  aria-hidden="true"
+>
+  <path d="M32 37C24.5 30 22.5 19 32 5c9.5 14 7.5 25 0 32Z"></path>
+  <path d="M32 37c-6 0-13-1-18-4.5C10 29.6 7.6 25 6.4 21.4 13 19.5 20 20.6 25 24"></path>
+  <path d="M32 37c6 0 13-1 18-4.5 4-2.9 6.4-7.5 7.6-11.1C51 19.5 44 20.6 39 24"></path>
+  <path d="M15.6 20.6c-.4-3.3-.2-6.6.8-9.6 3.6.6 7 2.2 9.6 4.6"></path>
+  <path d="M48.4 20.6c.4-3.3.2-6.6-.8-9.6-3.6.6-7 2.2-9.6 4.6"></path>
+  <path d="M22.4 11.2c.8-2.6 2-4.8 3.6-6.4 1.6.8 3 2 4 3.4"></path>
+  <path d="M41.6 11.2c-.8-2.6-2-4.8-3.6-6.4-1.6.8-3 2-4 3.4"></path>
+</svg>

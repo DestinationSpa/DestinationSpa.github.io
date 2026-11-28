@@ -1,0 +1,129 @@
+---
+// Maquette V1 « Éditorial » : ivoire & terracotta (la couleur du logo), typographie
+// à empattements, photos en arches. Site en plusieurs pages.
+import "@fontsource-variable/cormorant-garamond";
+import "@fontsource-variable/cormorant-garamond/wght-italic.css";
+import "@fontsource-variable/jost";
+import "./v1.css";
+import { booking, contact, content, directions, hoursJson, hoursSummary, plain, univers } from "../../lib/site";
+import Head from "../shared/Head.astro";
+import Icon from "../shared/Icon.astro";
+import Lotus from "../shared/Lotus.astro";
+import VersionSwitcher from "../shared/VersionSwitcher.astro";
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+const { title, description } = Astro.props;
+const path = Astro.url.pathname;
+const nav = [
+  { href: "/v1/soins/", label: "Les soins" },
+  { href: "/v1/institut/", label: "L'institut" },
+  { href: "/v1/infos/", label: "Infos pratiques" },
+];
+---
+
+<!doctype html>
+<html lang="fr">
+  <head>
+    <Head title={title} description={description} themeColor="#fbf7f2" />
+  </head>
+  <body>
+    <a class="skip" href="#main">Aller au contenu</a>
+    <header class="site-header">
+      <div class="container header-inner">
+        <a href="/v1/" class="brand" aria-label={`${content.home.title}, accueil`}>
+          <Lotus size={38} />
+          <span>
+            <span class="brand-name">{content.home.title}</span>
+            <span class="brand-sub">Institut de beauté · Spa</span>
+          </span>
+        </a>
+
+        <input type="checkbox" id="menu-toggle" class="menu-toggle" />
+        <label for="menu-toggle" class="menu-button" aria-label="Menu"><Icon name="menu" size={26} /></label>
+
+        <nav class="main-nav">
+          {
+            nav.map((item) => (
+              <a href={item.href} aria-current={path.startsWith(item.href) ? "page" : undefined}>
+                {item.label}
+              </a>
+            ))
+          }
+          <a href={booking.giftCards} class="nav-gift"><Icon name="gift" /> Offrir</a>
+          <a href={booking.url} class="btn btn-primary">Réserver</a>
+        </nav>
+      </div>
+    </header>
+
+    <main id="main">
+      <slot />
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-grid">
+        <div class="footer-brand">
+          <Lotus size={56} />
+          <p class="brand-name">{content.home.title}</p>
+          <p>{plain(content.home.subtitle)}</p>
+          <p class="footer-socials">
+            {
+              Object.entries(contact.socials).map(([name, url]) => (
+                <a href={url} aria-label={name} target="_blank" rel="noopener">
+                  <Icon name={name as "instagram" | "facebook"} size={22} />
+                </a>
+              ))
+            }
+          </p>
+        </div>
+        <div>
+          <h2 class="footer-title">Nous rendre visite</h2>
+          <p>
+            {contact.street}<br />{`${contact.postcode} ${contact.city}`}
+          </p>
+          <p class="footer-links">
+            {directions.map((d) => <a href={d.href} target="_blank" rel="noopener">{d.label}</a>)}
+          </p>
+          <p><span class="status" data-open-status={hoursJson}></span></p>
+        </div>
+        <div>
+          <h2 class="footer-title">Horaires</h2>
+          <ul class="footer-hours">
+            {
+              hoursSummary.map((g) => (
+                <li>
+                  <span>{g.days}</span>
+                  <span>{g.text}</span>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+        <div>
+          <h2 class="footer-title">Les soins</h2>
+          <ul class="footer-list">
+            {univers.map((u) => <li><a href={`/v1/soins/${u.slug}/`}>{u.name}</a></li>)}
+          </ul>
+        </div>
+      </div>
+      <div class="container footer-bottom">
+        <a href={contact.tel}>{contact.phone}</a>
+        <a href={contact.mailto}>{contact.email}</a>
+        <a href={contact.vcard} download>Ajouter aux contacts</a>
+      </div>
+    </footer>
+
+    <nav class="action-bar" aria-label="Actions rapides">
+      <a href={contact.tel}><Icon name="phone" /> Appeler</a>
+      <a href={directions[0].href} target="_blank" rel="noopener"><Icon name="navigation" /> Y aller</a>
+      <a href={booking.url} class="action-primary"><Icon name="calendar" /> Réserver</a>
+    </nav>
+
+    <VersionSwitcher />
+    <script>
+      import "../../lib/open-status";
+    </script>
+  </body>
+</html>

@@ -1,0 +1,204 @@
+---
+// Tous les soins, avec recherche, filtres (univers, durée, budget) et tri.
+// Les filtres sont repris dans l'URL (?univers=modelages&duree=court&budget=60) pour être partagés.
+import { imageUrls } from "../../../images";
+import { allSoins, plain, univers } from "../../../lib/site";
+import Icon from "../../../mockups/shared/Icon.astro";
+import Layout from "../../../mockups/v3/Layout.astro";
+import { soinUrl } from "../../../mockups/v3/urls";
+
+const maxPrice = Math.max(...allSoins.filter((s) => s.price < 300).map((s) => s.price));
+const durations = [
+  { id: "", label: "Toutes durées" },
+  { id: "court", label: "≤ 30 min" },
+  { id: "moyen", label: "45 min – 1 h" },
+  { id: "long", label: "> 1 h" },
+];
+---
+
+<Layout title="Tous les soins">
+  <section class="page-head">
+    <div class="wrap">
+      <span class="label" style="color:var(--gold)">Destinations</span>
+      <h1>Tous les soins</h1>
+      <p>Filtrez par univers, durée ou budget, puis ouvrez un soin pour le découvrir et le réserver.</p>
+    </div>
+  </section>
+
+  <div class="toolbar" data-filters>
+    <div class="wrap">
+      <div class="toolbar-row">
+        <label class="field field-search">
+          <Icon name="search" />
+          <input type="search" name="q" placeholder="Rechercher : hammam, cils, dos…" data-q />
+        </label>
+        <label class="field">
+          <span class="label">Trier</span>
+          <select data-sort>
+            <option value="">Par univers</option>
+            <option value="price-asc">Prix croissant</option>
+            <option value="price-desc">Prix décroissant</option>
+            <option value="time-asc">Durée croissante</option>
+          </select>
+        </label>
+        <label class="range">
+          <span class="label">Budget max</span>
+          <input type="range" min="10" max={maxPrice} step="5" value={maxPrice} data-budget />
+          <output data-budget-out>{maxPrice}&nbsp;€</output>
+        </label>
+      </div>
+      <div class="toolbar-row">
+        <div class="chips" role="group" aria-label="Univers">
+          <button type="button" data-univers="" aria-pressed="true">Tous</button>
+          {univers.map((u) => <button type="button" data-univers={u.slug} aria-pressed="false">{u.name}</button>)}
+        </div>
+      </div>
+      <div class="toolbar-row">
+        <div class="chips" role="group" aria-label="Durée">
+          {
+            durations.map((d) => (
+              <button type="button" data-duree={d.id} aria-pressed={d.id === "" ? "true" : "false"}>
+                {d.label}
+              </button>
+            ))
+          }
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <section class="wrap" style="padding-bottom:80px">
+    <p class="results-info" data-info aria-live="polite">{allSoins.length} soins</p>
+    <div class="rows" data-rows>
+      {
+        allSoins.map((s, i) => (
+          <a
+            href={soinUrl(s)}
+            class="row"
+            data-row
+            data-order={i}
+            data-univers={s.category.slug}
+            data-price={s.price}
+            data-min={s.minutes ?? 0}
+            data-text={plain(`${s.name} ${s.category.name} ${(s.description ?? []).join(" ")}`).toLowerCase()}          >
+            <span class="row-img">
+              {s.image ? <img src={imageUrls[s.image]} alt="" loading="lazy" /> : <Icon name="sparkles" size={26} />}
+            </span>
+            <span>
+              <span class="label">{s.category.name}</span>
+              <h3>
+                {s.name} {s.tags.map((t) => <code>{t}</code>)}
+              </h3>
+            </span>
+            <span class="row-time">{s.duration ?? "—"}</span>
+            <span class="row-price">{s.priceLabel}</span>
+          </a>
+        ))
+      }
+    </div>
+  </section>
+
+  <script>
+    const root = document.querySelector<HTMLElement>("[data-filters]")!;
+    const rowsContainer = document.querySelector<HTMLElement>("[data-rows]")!;
+    const rows = [...rowsContainer.querySelectorAll<HTMLElement>("[data-row]")];
+    const info = document.querySelector<HTMLElement>("[data-info]")!;
+    const q = root.querySelector<HTMLInputElement>("[data-q]")!;
+    const sort = root.querySelector<HTMLSelectElement>("[data-sort]")!;
+    const budget = root.querySelector<HTMLInputElement>("[data-budget]")!;
+    const budgetOut = root.querySelector<HTMLOutputElement>("[data-budget-out]")!;
+    const universButtons = [...root.querySelectorAll<HTMLButtonElement>("[data-univers]")];
+    const dureeButtons = [...root.querySelectorAll<HTMLButtonElement>("[data-duree]")];
+    const maxBudget = Number(budget.max);
+
+    const params = new URLSearchParams(location.search);
+    const state = {
+      univers: params.get("univers") ?? "",
+      duree: params.get("duree") ?? "",
+      budget: Number(params.get("budget")) || maxBudget,
+      q: params.get("q") ?? "",
+      sort: params.get("tri") ?? "",
+    };
+
+    const normalize = (t: string) =>
+      t
+        .normalize("NFD")
+        .replace(/[̀-ͯ]/g, "")
+        .toLowerCase()
+        .trim();
+    const inDuration = (min: number) =>
+      state.duree === "court"
+        ? min > 0 && min <= 30
+        : state.duree === "moyen"
+          ? min > 30 && min <= 60
+          : state.duree === "long"
+            ? min > 60
+            : true;
+
+    function render() {
+      const query = normalize(state.q);
+      let count = 0;
+      for (const row of rows) {
+        const d = row.dataset;
+        const show =
+          (!state.univers || d.univers === state.univers) &&
+          inDuration(Number(d.min)) &&
+          // Le budget ne filtre pas les abonnements (prix annuel) tant qu'il est au maximum.
+          (state.budget >= maxBudget || Number(d.price) <= state.budget) &&
+          (!query || normalize(d.text!).includes(query));
+        row.hidden = !show;
+        if (show) count++;
+      }
+      const key = (row: HTMLElement) => {
+        const d = row.dataset;
+        if (state.sort === "price-asc") return Number(d.price);
+        if (state.sort === "price-desc") return -Number(d.price);
+        if (state.sort === "time-asc") return Number(d.min) || 999;
+        return Number(d.order);
+      };
+      rowsContainer.append(...[...rows].sort((a, b) => key(a) - key(b)));
+
+      for (const b of universButtons) b.setAttribute("aria-pressed", String(b.dataset.univers === state.univers));
+      for (const b of dureeButtons) b.setAttribute("aria-pressed", String(b.dataset.duree === state.duree));
+      budget.value = String(state.budget);
+      budgetOut.textContent = state.budget >= maxBudget ? "Tous" : `${state.budget} €`;
+      q.value = state.q;
+      sort.value = state.sort;
+      info.textContent = count ? `${count} soin${count > 1 ? "s" : ""}` : "Aucun soin ne correspond à ces critères.";
+
+      const url = new URLSearchParams();
+      if (state.univers) url.set("univers", state.univers);
+      if (state.duree) url.set("duree", state.duree);
+      if (state.budget < maxBudget) url.set("budget", String(state.budget));
+      if (state.q) url.set("q", state.q);
+      if (state.sort) url.set("tri", state.sort);
+      history.replaceState(null, "", url.size ? `?${url}` : location.pathname);
+    }
+
+    for (const b of universButtons)
+      b.addEventListener("click", () => {
+        state.univers = b.dataset.univers!;
+        render();
+      });
+    for (const b of dureeButtons)
+      b.addEventListener("click", () => {
+        state.duree = b.dataset.duree!;
+        render();
+      });
+    budget.addEventListener("input", () => {
+      state.budget = Number(budget.value);
+      render();
+    });
+    q.addEventListener("input", () => {
+      state.q = q.value;
+      render();
+    });
+    sort.addEventListener("change", () => {
+      state.sort = sort.value;
+      render();
+    });
+
+    render();
+    universButtons.find((b) => b.dataset.univers === state.univers)?.scrollIntoView({ inline: "center", block: "nearest" });
+  </script>
+</Layout>

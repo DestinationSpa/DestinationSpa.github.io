@@ -1,0 +1,57 @@
+---
+import { contact, content, faq, md, plain } from "../../lib/site";
+import Icon from "../../mockups/shared/Icon.astro";
+import Layout from "../../mockups/v1/Layout.astro";
+import Visit from "../../mockups/v1/Visit.astro";
+---
+
+<Layout title="Infos pratiques">
+  <section class="page-hero">
+    <div class="container">
+      <p class="crumbs"><a href="/v1/">Accueil</a> / Infos pratiques</p>
+      <h1>Infos pratiques</h1>
+      <p class="lead">{plain(content.infos.title)}, accès et réponses à vos questions.</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container"><Visit /></div>
+  </section>
+
+  <section class="section section-alt">
+    <div class="container">
+      <div class="section-head center">
+        <p class="eyebrow">Bon à savoir</p>
+        <h2 class="section-title">Vos questions</h2>
+      </div>
+      <div class="faq">
+        {
+          faq.map((f, i) => (
+            <details open={i === 0}>
+              <summary>
+                {f.question} <Icon name="plus" size={22} />
+              </summary>
+              <p set:html={md(f.answer)} />
+            </details>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container" style="text-align:center">
+      <p class="eyebrow">Suivez-nous</p>
+      <h2 class="section-title" style="margin-bottom:24px">Actualités & coulisses</h2>
+      <div class="directions" style="justify-content:center">
+        {
+          Object.entries(contact.socials).map(([name, url]) => (
+            <a class="btn" href={url} target="_blank" rel="noopener">
+              <Icon name={name as "instagram" | "facebook"} /> {name[0]!.toUpperCase() + name.slice(1)}
+            </a>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+</Layout>

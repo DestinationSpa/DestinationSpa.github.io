@@ -1,0 +1,104 @@
+---
+// Maquette V3 « Carnet de voyage » : on joue sur le nom « Destination » Spa.
+// Tableau des départs, cartes d'embarquement, passeports… Plusieurs pages, et une
+// barre d'onglets façon application sur mobile.
+import "@fontsource/dm-serif-display";
+import "@fontsource/dm-serif-display/400-italic.css";
+import "@fontsource-variable/dm-sans";
+import "@fontsource/dm-mono";
+import "@fontsource/dm-mono/500.css";
+import "./v3.css";
+import { booking, contact, content, directions, hoursJson, hoursSummary, plain, univers } from "../../lib/site";
+import Head from "../shared/Head.astro";
+import Icon from "../shared/Icon.astro";
+import Lotus from "../shared/Lotus.astro";
+import VersionSwitcher from "../shared/VersionSwitcher.astro";
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+const { title, description } = Astro.props;
+const path = Astro.url.pathname;
+const current = (href: string) => (href === "/v3/" ? path === href : path.startsWith(href)) || undefined;
+---
+
+<!doctype html>
+<html lang="fr">
+  <head>
+    <Head title={title} description={description} themeColor="#182131" />
+  </head>
+  <body>
+    <header class="header">
+      <div class="wrap header-inner">
+        <a href="/v3/" class="logo"><Lotus size={36} /><strong>{content.home.title}</strong></a>
+        <nav class="nav">
+          <a href="/v3/" aria-current={current("/v3/") && "page"}>Accueil</a>
+          <a href="/v3/soins/" aria-current={current("/v3/soins/") && "page"}>Tous les soins</a>
+          <a href="/v3/institut/" aria-current={current("/v3/institut/") && "page"}>L'institut</a>
+          <a href="/v3/acces/" aria-current={current("/v3/acces/") && "page"}>Préparer sa visite</a>
+        </nav>
+        <a href={booking.url} class="btn btn-coral btn-sm"><Icon name="calendar" /> Réserver</a>
+      </div>
+    </header>
+
+    <main>
+      <slot />
+    </main>
+
+    <footer class="footer">
+      <div class="wrap">
+        <div class="footer-grid">
+          <div>
+            <a href="/v3/" class="logo"><Lotus size={36} /><strong>{content.home.title}</strong></a>
+            <p style="margin-top:12px">{plain(content.home.subtitle)}</p>
+            <p><span class="status" data-open-status={hoursJson}></span></p>
+            <div class="footer-socials">
+              {
+                Object.entries(contact.socials).map(([name, url]) => (
+                  <a href={url} target="_blank" rel="noopener" aria-label={name}>
+                    <Icon name={name as "instagram" | "facebook"} size={22} />
+                  </a>
+                ))
+              }
+            </div>
+          </div>
+          <div>
+            <h2>Escale</h2>
+            <ul>
+              <li>{contact.street}</li>
+              <li>{`${contact.postcode} ${contact.city}`}</li>
+              <li><a href={contact.tel}>{contact.phone}</a></li>
+              <li><a href={contact.mailto}>{contact.email}</a></li>
+              <li>
+                {directions.map((d, i) => <>{i > 0 && " · "}<a href={d.href} target="_blank" rel="noopener">{d.label}</a></>)}
+              </li>
+            </ul>
+          </div>
+          <div>
+            <h2>Horaires</h2>
+            <ul>
+              {hoursSummary.map((g) => <li>{g.days} : {g.text}</li>)}
+            </ul>
+          </div>
+        </div>
+        <div class="footer-bottom">
+          <span>{univers.map((u) => u.name).join(" · ")}</span>
+        </div>
+      </div>
+    </footer>
+
+    <nav class="tabbar" aria-label="Navigation">
+      <a href="/v3/" aria-current={current("/v3/") && "page"}><Icon name="home" size={22} /><span>Accueil</span></a>
+      <a href="/v3/soins/" aria-current={current("/v3/soins/") && "page"}><Icon name="list" size={22} /><span>Soins</span></a>
+      <a href={booking.url} class="tab-main"><span><Icon name="calendar" size={24} /></span><span>Réserver</span></a>
+      <a href="/v3/acces/" aria-current={current("/v3/acces/") && "page"}><Icon name="map" size={22} /><span>Accès</span></a>
+      <a href={contact.tel}><Icon name="phone" size={22} /><span>Appeler</span></a>
+    </nav>
+
+    <VersionSwitcher />
+    <script>
+      import "../../lib/open-status";
+    </script>
+  </body>
+</html>

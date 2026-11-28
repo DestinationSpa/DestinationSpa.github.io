@@ -1,0 +1,64 @@
+---
+// La carte complète, présentée comme un menu : nom, durée, prix.
+import { imageUrls } from "../../../images";
+import { content, md, plain, univers } from "../../../lib/site";
+import Layout from "../../../mockups/v1/Layout.astro";
+---
+
+<Layout title="La carte des soins">
+  <section class="page-hero">
+    <div class="container">
+      <p class="crumbs"><a href="/v1/">Accueil</a> / {plain(content.benefits.title)}</p>
+      <h1>La carte des soins</h1>
+      <p class="lead">
+        Toutes nos prestations, leur durée et leur tarif. Touchez un soin pour en lire la description complète et le
+        réserver.
+      </p>
+    </div>
+  </section>
+
+  <nav class="menu-nav" aria-label="Catégories">
+    <ul class="container">
+      {univers.map((u) => <li><a href={`#${u.slug}`}>{u.name}</a></li>)}
+    </ul>
+  </nav>
+
+  <div class="container">
+    {
+      univers.map((u) => (
+        <section class="menu-cat" id={u.slug}>
+          <aside class="menu-cat-aside">
+            {u.image && (
+              <figure>
+                <img src={imageUrls[u.image]} alt="" loading="lazy" />
+              </figure>
+            )}
+            <div>
+              <h2>{u.name}</h2>
+              <p set:html={md(u.description[0] ?? "")} />
+              <a href={`/v1/soins/${u.slug}/`} class="link-arrow">
+                Voir l'univers
+              </a>
+            </div>
+          </aside>
+          <ul class="menu-items">
+            {u.soins.map((s) => (
+              <li class="menu-item">
+                <a href={`/v1/soins/${u.slug}/#soin-${s.key}`}>
+                  <span class="menu-name">{s.name}</span>
+                  <span class="menu-price">{s.priceLabel}</span>
+                  <span class="menu-detail">
+                    {s.duration && <b>{s.duration}</b>}
+                    {s.tags.map((t) => <b> · {t.toLowerCase()}</b>)}
+                    {s.summary && (s.duration || s.tags.length ? " — " : "")}
+                    {s.summary && plain(s.summary)}
+                  </span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))
+    }
+  </div>
+</Layout>

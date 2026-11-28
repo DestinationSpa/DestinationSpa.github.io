@@ -49,6 +49,8 @@ export interface Content {
       postcode: string;
       city: string;
       mapsUrl: string;
+      /** Position GPS [latitude, longitude] : carte et itinéraires (Google Maps, Waze, Plans). */
+      coordinates: [latitude: number, longitude: number];
       /** La clé est le nom de l'icône dans public/icons/ (ex : "facebook" → facebook.svg). */
       socials: Record<string, string>;
     };

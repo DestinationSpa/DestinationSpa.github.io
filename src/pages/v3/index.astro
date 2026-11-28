@@ -1,0 +1,221 @@
+---
+import { imageUrls } from "../../images";
+import { abonnements, allSoins, booking, contact, content, destinations, hoursJson, md, plain, univers } from "../../lib/site";
+import Icon from "../../mockups/shared/Icon.astro";
+import Lotus from "../../mockups/shared/Lotus.astro";
+import Layout from "../../mockups/v3/Layout.astro";
+import { flapLetters, soinUrl } from "../../mockups/v3/urls";
+
+// Escales express : les soins de 30 minutes maximum (sans doublons de nom).
+const express = allSoins
+  .filter((s) => s.minutes && s.minutes <= 30 && !abonnements.includes(s))
+  .filter((s, i, all) => all.findIndex((o) => o.name === s.name) === i)
+  .sort((a, b) => a.minutes! - b.minutes!);
+const shortDuration = (minutes: number) =>
+  `${Math.floor(minutes / 60)}H${String(minutes % 60).padStart(2, "0")}`;
+---
+
+<Layout>
+  <section class="hero">
+    <div class="wrap hero-grid">
+      <div>
+        <p class="label" style="color:var(--gold)">{plain(content.home.subtitle)}</p>
+        <h1>Votre prochaine <em>destination</em> ?</h1>
+        <p class="hero-lead">
+          Inde, Polynésie, Afrique, Amazonie, Orient, Japon : des voyages bien-être de 30 minutes à 1 h 45, sans
+          quitter Beautiran.
+        </p>
+        <div class="hero-actions">
+          <a href={booking.url} class="btn btn-coral"><Icon name="plane" /> Réserver mon voyage</a>
+          <a href="/v3/soins/" class="btn btn-outline">Tous les soins</a>
+        </div>
+        <div class="hero-meta">
+          <span class="status" data-open-status={hoursJson}></span>
+          <a href={contact.tel} class="mono"><Icon name="phone" /> {contact.phone}</a>
+        </div>
+      </div>
+
+      <div class="board" aria-label="Tableau des départs">
+        <div class="board-head">
+          <span class="mono">✈ Départs · Beautiran</span>
+          <Lotus size={30} />
+        </div>
+        <div class="board-row board-labels"><span>Destination</span><span>Durée</span><span>Tarif</span><span>Statut</span></div>
+        {
+          destinations.map((d, row) => (
+            <a href={soinUrl(d.soin)} class="board-row">
+              <span class="flap">
+                {flapLetters(d.country).map((c, i) => (
+                  <span style={`--i:${row * 3 + i}`}>{c}</span>
+                ))}
+              </span>
+              <span class="board-time">{shortDuration(d.soin.minutes!)}</span>
+              <span class="board-price">{d.soin.price}€</span>
+              <span class="board-status">Embarquement</span>
+            </a>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="head">
+        <div>
+          <span class="label">Voyages bien-être</span>
+          <h2>Choisissez votre destination</h2>
+        </div>
+        <p>
+          Chaque rituel est un voyage complet : gommage, enveloppement et modelage aux senteurs du bout du monde.
+        </p>
+      </div>
+      <div class="tickets">
+        {
+          destinations.map((d) => (
+            <a href={soinUrl(d.soin)} class="ticket">
+              <div class="ticket-main">
+                <div class="ticket-img">
+                  <img src={imageUrls[d.soin.image!]} alt="" loading="lazy" />
+                </div>
+                <div class="ticket-body">
+                  <div class="route mono">
+                    <span>Beautiran</span>
+                    <span class="line" />
+                    <Icon name="plane" />
+                    <span class="line" />
+                    <span>{d.country}</span>
+                  </div>
+                  <h3>{d.soin.name}</h3>
+                  <p class="mood">{d.mood}</p>
+                </div>
+              </div>
+              <div class="ticket-stub">
+                <dl>
+                  <div>
+                    <dt class="label">Durée</dt>
+                    <dd>{d.soin.duration}</dd>
+                  </div>
+                  <div>
+                    <dt class="label">Tarif</dt>
+                    <dd>{d.soin.priceLabel}</dd>
+                  </div>
+                </dl>
+                <div class="barcode" />
+              </div>
+            </a>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="section" style="padding-top:0">
+    <div class="wrap">
+      <div class="head">
+        <div>
+          <span class="label">Escales express</span>
+          <h2>30 minutes, top chrono</h2>
+        </div>
+        <p>Une pause entre deux rendez-vous, ou en complément d'un autre soin.</p>
+      </div>
+      <div class="express">
+        {
+          express.map((s) => (
+            <a href={soinUrl(s)}>
+              <span class="mono">
+                {s.duration} · {s.priceLabel}
+              </span>
+              <strong>{s.name}</strong>
+            </a>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="section" style="padding-top:0">
+    <div class="wrap">
+      <div class="head">
+        <div>
+          <span class="label">{plain(content.benefits.title)}</span>
+          <h2>Tous nos univers</h2>
+        </div>
+        <a href="/v3/soins/" class="arrow-link">Voir les {allSoins.length} soins <Icon name="arrow" /></a>
+      </div>
+      <div class="terminals">
+        {
+          univers.map((u, i) => (
+            <a href={`/v3/soins/?univers=${u.slug}`} class="terminal">
+              {u.image && <img src={imageUrls[u.image]} alt="" loading="lazy" />}
+              <span class="gate">Porte {String.fromCharCode(65 + i)}</span>
+              <div>
+                <h3>{u.name}</h3>
+                <p>
+                  {u.soins.length} soins · dès {u.fromPrice}€
+                </p>
+              </div>
+            </a>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="section passport-section">
+    <div class="wrap">
+      <div class="head">
+        <div>
+          <span class="label" style="color:var(--gold)">Grands voyageurs</span>
+          <h2>Passeport & abonnements</h2>
+        </div>
+        <p>Pour celles et ceux qui ne peuvent plus se passer de leur escale bien-être.</p>
+      </div>
+      <div class="passports">
+        {
+          abonnements.map((s) => (
+            <a href={soinUrl(s)} class="passport">
+              <Lotus size={42} />
+              <span class="label" style="color:#e8cf9a">
+                {s.category.name}
+              </span>
+              <h3>{s.name}</h3>
+              <p set:html={md(s.summary ?? "")} />
+              <span class="price">{s.priceLabel}</span>
+            </a>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="gift-ticket">
+        <div>
+          <span class="label" style="color:#fff">Billet cadeau · Aller simple vers la détente</span>
+          <h2>Offrez un voyage</h2>
+          <p>{plain(content.home.note ?? "")}</p>
+        </div>
+        <a href={booking.giftCards} class="btn"><Icon name="gift" /> Offrir un billet</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" style="padding-top:0">
+    <div class="wrap guide">
+      <figure class="polaroid">
+        <img src={imageUrls.PRES_marine} alt="Marine, fondatrice de Destination Spa" loading="lazy" />
+        <figcaption>Marine, votre guide</figcaption>
+        <span class="stamp">Diplômée<br />d'État<br />★</span>
+      </figure>
+      <div class="guide-text">
+        <span class="label">{plain(content.introduction.title)}</span>
+        <p class="quote">« Chaque personne est unique ! »</p>
+        <p set:html={md(content.introduction.text[1]!)} />
+        <p set:html={md(content.introduction.text[3]!)} />
+        <a href="/v3/institut/" class="arrow-link">Découvrir l'institut <Icon name="arrow" /></a>
+      </div>
+    </div>
+  </section>
+</Layout>

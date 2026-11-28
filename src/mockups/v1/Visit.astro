@@ -1,0 +1,54 @@
+---
+// Horaires, contact et accès (carte + itinéraires) : accueil et page « Infos pratiques ».
+import { contact, directions, hours, hoursJson, maps } from "../../lib/site";
+import Icon from "../shared/Icon.astro";
+import MapEmbed from "../shared/MapEmbed.astro";
+---
+
+<div class="visit">
+  <div class="visit-card">
+    <div>
+      <h3 class="small-title">Horaires</h3>
+      <p><span class="status" data-open-status={hoursJson}></span></p>
+      <table class="hours-table">
+        <tbody>
+          {
+            hours.map((h) => (
+              <tr data-day={h.day} class:list={{ closed: !h.hours }}>
+                <th>{h.label}</th>
+                <td>{h.text}</td>
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <div>
+      <h3 class="small-title">Contact</h3>
+      <ul class="contact-list">
+        <li><a href={contact.tel}><Icon name="phone" /> {contact.phone}</a></li>
+        <li><a href={contact.mailto}><Icon name="mail" /> {contact.email}</a></li>
+        <li>
+          <a href={maps.google} target="_blank" rel="noopener"><Icon name="pin" /> {contact.fullAddress}</a>
+        </li>
+        <li><a href={contact.vcard} download><Icon name="user-plus" /> Ajouter aux contacts du téléphone</a></li>
+      </ul>
+    </div>
+
+    <div>
+      <h3 class="small-title">Itinéraire</h3>
+      <div class="directions">
+        {
+          directions.map((d) => (
+            <a class="btn" href={d.href} target="_blank" rel="noopener">
+              <Icon name={d.icon} /> {d.label}
+            </a>
+          ))
+        }
+      </div>
+    </div>
+  </div>
+
+  <MapEmbed provider="google" class="visit-map" />
+</div>

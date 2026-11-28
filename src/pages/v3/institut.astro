@@ -1,0 +1,61 @@
+---
+import { imageUrls } from "../../images";
+import { booking, content, engagements, md, plain } from "../../lib/site";
+import Icon from "../../mockups/shared/Icon.astro";
+import Layout from "../../mockups/v3/Layout.astro";
+
+const [signature, ...text] = content.introduction.text;
+const photos = content.introduction.images.filter((i) => i !== "PRES_logo" && i !== "PRES_marine");
+---
+
+<Layout title={plain(content.introduction.title)}>
+  <section class="page-head">
+    <div class="wrap">
+      <span class="label" style="color:var(--gold)">Carnet de bord</span>
+      <h1>{plain(content.introduction.title)}</h1>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap guide" style="align-items:start">
+      <figure class="polaroid">
+        <img src={imageUrls.PRES_marine} alt="Marine, fondatrice de Destination Spa" />
+        <figcaption>Marine, votre guide</figcaption>
+        <span class="stamp">Diplômée<br />d'État<br />★</span>
+      </figure>
+      <div class="prose">
+        <p class="label" set:html={md(signature!)} />
+        {text.map((p) => <p set:html={md(p)} />)}
+        <a href={booking.url} class="btn btn-coral"><Icon name="calendar" /> Prendre rendez-vous</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" style="padding-top:0">
+    <div class="wrap">
+      <div class="head">
+        <div>
+          <span class="label">Souvenirs</span>
+          <h2>L'institut en photos</h2>
+        </div>
+      </div>
+      <div class="photo-strip">
+        {photos.map((p) => <figure><img src={imageUrls[p]} alt="" loading="lazy" /></figure>)}
+      </div>
+    </div>
+  </section>
+
+  <section class="section" style="padding-top:0">
+    <div class="wrap values">
+      {
+        engagements.map((e) => (
+          <div class="value">
+            <Icon name={e.icon} size={28} />
+            <h3>{e.title}</h3>
+            <p>{e.text}</p>
+          </div>
+        ))
+      }
+    </div>
+  </section>
+</Layout>

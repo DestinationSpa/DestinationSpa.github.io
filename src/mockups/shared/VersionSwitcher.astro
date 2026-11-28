@@ -1,0 +1,73 @@
+---
+// Petit menu flottant pour passer d'une maquette à l'autre pendant la phase de choix.
+// À retirer avec les maquettes non retenues.
+const current = Astro.url.pathname.split("/")[1];
+const versions = [
+  { href: "/maquettes/", id: "maquettes", label: "Toutes" },
+  { href: "/home/", id: "home", label: "Actuel" },
+  { href: "/v1/", id: "v1", label: "V1 Éditorial" },
+  { href: "/v2/", id: "v2", label: "V2 Botanique" },
+  { href: "/v3/", id: "v3", label: "V3 Voyage" },
+];
+---
+
+<details class="version-switcher">
+  <summary>{current?.toUpperCase()} · maquettes</summary>
+  <nav>
+    {
+      versions.map((v) => (
+        <a href={v.href} aria-current={v.id === current ? "page" : undefined}>
+          {v.label}
+        </a>
+      ))
+    }
+  </nav>
+</details>
+
+<style>
+  .version-switcher {
+    position: fixed;
+    left: 12px;
+    bottom: var(--switcher-bottom, 12px);
+    z-index: 1000;
+    font: 600 12px/1.2 system-ui, sans-serif;
+    color: #fff;
+    letter-spacing: 0.02em;
+  }
+  summary {
+    list-style: none;
+    cursor: pointer;
+    padding: 8px 12px;
+    border-radius: 999px;
+    background: rgb(20 20 20 / 0.78);
+    backdrop-filter: blur(8px);
+    box-shadow: 0 4px 14px rgb(0 0 0 / 0.2);
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+  nav {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    margin-bottom: 6px;
+    padding: 6px;
+    border-radius: 12px;
+    background: rgb(20 20 20 / 0.88);
+    position: absolute;
+    bottom: 100%;
+    min-width: 150px;
+  }
+  a {
+    color: #fff;
+    text-decoration: none;
+    padding: 8px 10px;
+    border-radius: 8px;
+  }
+  a:hover {
+    background: rgb(255 255 255 / 0.12);
+  }
+  a[aria-current] {
+    background: rgb(255 255 255 / 0.22);
+  }
+</style>

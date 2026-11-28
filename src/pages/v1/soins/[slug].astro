@@ -1,0 +1,110 @@
+---
+// Une page par catégorie de soins : /v1/soins/soins-du-visage-bio/
+import type { GetStaticPaths } from "astro";
+import { imageUrls, imageUrlsLarge } from "../../../images";
+import { md, plain, univers, type Univers } from "../../../lib/site";
+import Icon from "../../../mockups/shared/Icon.astro";
+import Layout from "../../../mockups/v1/Layout.astro";
+
+export const getStaticPaths = (() =>
+  univers.map((u, i) => ({
+    params: { slug: u.slug },
+    props: { u, prev: univers[i - 1] ?? univers.at(-1)!, next: univers[i + 1] ?? univers[0]! },
+  }))) satisfies GetStaticPaths;
+
+const { u, prev, next } = Astro.props as { u: Univers; prev: Univers; next: Univers };
+const withImages = u.soins.some((s) => s.image);
+---
+
+<Layout title={u.name} description={plain(u.description.join(" "))}>
+  <section class="page-hero">
+    <div class="container cat-hero">
+      <div>
+        <p class="crumbs"><a href="/v1/">Accueil</a> / <a href="/v1/soins/">Les soins</a> / {u.name}</p>
+        <h1>{u.name}</h1>
+        {u.description.map((p) => <p class="lead" set:html={md(p)} />)}
+      </div>
+      {
+        u.image && (
+          <figure>
+            <img src={imageUrlsLarge[u.image]} alt="" />
+          </figure>
+        )
+      }
+    </div>
+  </section>
+
+  <section class="container">
+    {
+      withImages ? (
+        <div class="soin-list">
+          {u.soins.map((s) => (
+            <article class:list={["soin", { "no-image": !s.image }]} id={`soin-${s.key}`}>
+              {s.image && (
+                <figure>
+                  <img src={imageUrls[s.image]} alt="" loading="lazy" />
+                </figure>
+              )}
+              <div>
+                <div class="soin-head">
+                  <h2>{s.name}</h2>
+                  <span class="soin-price">{s.priceLabel}</span>
+                </div>
+                <div class="soin-tags">
+                  {s.duration && (
+                    <span>
+                      <Icon name="clock" /> {s.duration}
+                    </span>
+                  )}
+                  {s.tags.map((t) => (
+                    <code>{t}</code>
+                  ))}
+                </div>
+                <div class="soin-desc">
+                  {s.description?.map((p) => (
+                    <p set:html={md(p)} />
+                  ))}
+                </div>
+                <div class="soin-actions">
+                  <a href={s.bookingUrl} class="btn btn-primary">
+                    Réserver
+                  </a>
+                </div>
+              </div>
+            </article>
+          ))}
+        </div>
+      ) : (
+        <table class="price-table">
+          <tbody>
+            {u.soins.map((s) => (
+              <tr id={`soin-${s.key}`}>
+                <th>
+                  {s.name} {s.tags.map((t) => <code>{t}</code>)}
+                  {s.description && <small set:html={s.description.map(md).join("<br>")} />}
+                </th>
+                <td>{s.priceLabel}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )
+    }
+
+    {
+      !withImages && (
+        <p style="margin-top:32px">
+          <a href={u.soins[0]!.bookingUrl} class="btn btn-primary">
+            Prendre rendez-vous
+          </a>
+        </p>
+      )
+    }
+
+    <nav class="cat-pager" aria-label="Autres catégories">
+      <a href={`/v1/soins/${prev.slug}/`}><span>← Précédent</span><strong>{prev.name}</strong></a>
+      <a href={`/v1/soins/${next.slug}/`} class="next"><span>Suivant →</span><strong>{next.name}</strong></a>
+    </nav>
+  </section>
+  <div style="height:80px"></div>
+</Layout>

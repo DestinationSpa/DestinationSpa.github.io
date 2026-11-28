@@ -1,0 +1,36 @@
+---
+// <head> commun aux maquettes : titre, noindex, données structurées pour Google, icône.
+import { content, jsonLd, plain } from "../../lib/site";
+import { imageUrlsLarge } from "../../images";
+
+interface Props {
+  /** Titre de la page ; le nom de l'institut est ajouté après. */
+  title?: string;
+  description?: string;
+  themeColor: string;
+}
+
+const { title, description = plain(content.home.subtitle), themeColor } = Astro.props;
+const siteName = content.home.title;
+const fullTitle = title ? `${title} · ${siteName}` : `${siteName} · ${plain(content.home.subtitle)}`;
+const favicon =
+  "data:image/svg+xml," +
+  encodeURIComponent(
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#c98f76"/><g transform="translate(0 12)" fill="none" stroke="#fff" stroke-width="2.4" stroke-linejoin="round"><path d="M32 37C24.5 30 22.5 19 32 5c9.5 14 7.5 25 0 32Z"/><path d="M32 37c-6 0-13-1-18-4.5C10 29.6 7.6 25 6.4 21.4 13 19.5 20 20.6 25 24"/><path d="M32 37c6 0 13-1 18-4.5 4-2.9 6.4-7.5 7.6-11.1C51 19.5 44 20.6 39 24"/></g></svg>`,
+  );
+---
+
+<meta charset="utf-8" />
+<!-- Maquette : ne pas indexer dans Google. -->
+<meta name="robots" content="noindex" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>{fullTitle}</title>
+<meta name="description" content={description} />
+<meta name="theme-color" content={themeColor} />
+<link rel="icon" href={favicon} />
+<meta property="og:title" content={fullTitle} />
+<meta property="og:description" content={description} />
+<meta property="og:type" content="website" />
+<meta property="og:locale" content="fr_FR" />
+<meta property="og:image" content={new URL(imageUrlsLarge.PRES_salle_attente!, Astro.site).href} />
+<script type="application/ld+json" set:html={jsonLd(Astro.site!.href, imageUrlsLarge.PRES_salle_attente)} />

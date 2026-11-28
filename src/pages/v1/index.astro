@@ -1,0 +1,151 @@
+---
+import { imageUrls, imageUrlsLarge } from "../../images";
+import { allSoins, booking, content, engagements, hoursJson, contact, md, plain, univers } from "../../lib/site";
+import Icon from "../../mockups/shared/Icon.astro";
+import Lotus from "../../mockups/shared/Lotus.astro";
+import Layout from "../../mockups/v1/Layout.astro";
+import Visit from "../../mockups/v1/Visit.astro";
+
+const signature = allSoins.find((s) => s.key === "100-50")!;
+const intro = content.introduction.text;
+const words = ["Zéro", "Un", "Deux", "Trois", "Quatre", "Cinq", "Six", "Sept", "Huit", "Neuf", "Dix", "Onze", "Douze"];
+const count = words[univers.length] ?? univers.length;
+---
+
+<Layout>
+  <section class="hero">
+    <div class="container hero-grid">
+      <div>
+        <p class="eyebrow">Beautiran · Gironde</p>
+        <h1>Destination <em>Spa</em></h1>
+        <p class="hero-sub">{plain(content.home.subtitle)}</p>
+        <p class="hero-text">
+          Un centre de beauté où le bien-être est au cœur des priorités, afin que chaque personne reparte avec le
+          sourire.
+        </p>
+        <div class="hero-actions">
+          <a href={booking.url} class="btn btn-primary"><Icon name="calendar" /> Prendre rendez-vous</a>
+          <a href="/v1/soins/" class="btn">Découvrir les soins</a>
+        </div>
+        <div class="hero-meta">
+          <span class="status" data-open-status={hoursJson}></span>
+          <span><Icon name="pin" /> {contact.city}, sur la RN 113</span>
+        </div>
+      </div>
+      <div class="hero-visual">
+        <div class="arch"><img src={imageUrlsLarge.MODG_0} alt="Modelage aux chandelles" /></div>
+        <div class="round"><img src={imageUrls.PRES_hammam} alt="Le hammam de l'institut" /></div>
+        <Lotus class="lotus" size={56} />
+      </div>
+    </div>
+  </section>
+
+  {
+    content.home.note && (
+      <p class="gift-band">
+        <Icon name="gift" />
+        <Fragment set:html={md(content.home.note.replace("\n", " "))} />
+      </p>
+    )
+  }
+
+  <section class="section">
+    <div class="container">
+      <div class="section-head center">
+        <p class="eyebrow">{plain(content.benefits.title)}</p>
+        <h2 class="section-title">{count} univers, <em>une même attention</em></h2>
+        <p class="lead">Du hammam aux voyages bien-être, des soins du visage bio à la beauté du regard.</p>
+      </div>
+      <div class="univers-grid">
+        {
+          univers.map((u) => (
+            <a href={`/v1/soins/${u.slug}/`} class="univers-card reveal">
+              <figure>{u.image && <img src={imageUrls[u.image]} alt="" loading="lazy" />}</figure>
+              <h3>{u.name}</h3>
+              <p set:html={md(u.description[0] ?? "")} />
+              <div class="univers-meta">
+                <span>{u.soins.length} soins</span>
+                <span>dès {u.soins.find((s) => s.price === u.fromPrice)!.priceLabel}</span>
+              </div>
+            </a>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-alt">
+    <div class="container feature">
+      <div class="feature-img reveal">
+        <img src={imageUrlsLarge[signature.image!]} alt="" loading="lazy" />
+      </div>
+      <div>
+        <p class="eyebrow">Le soin signature</p>
+        <h2>{signature.name}</h2>
+        <dl class="feature-facts">
+          <div><dt>Durée</dt><dd>{signature.duration}</dd></div>
+          <div><dt>Tarif</dt><dd>{signature.priceLabel}</dd></div>
+        </dl>
+        <p set:html={md(signature.summary!)} />
+        <div class="hero-actions">
+          <a href={signature.bookingUrl} class="btn btn-primary">Réserver ce soin</a>
+          <a href={`/v1/soins/${signature.category.slug}/#soin-${signature.key}`} class="btn">Soins du visage</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container founder">
+      <div class="founder-photo reveal"><img src={imageUrls.PRES_marine} alt="Marine, fondatrice" loading="lazy" /></div>
+      <div>
+        <p class="eyebrow">{plain(content.introduction.title)}</p>
+        <p class="quote">
+          Réservez-vous un moment de détente entre les mains de votre esthéticienne diplômée d'état et passionnée par
+          son métier.
+        </p>
+        <p class="signature" set:html={md(intro[0]!)} />
+        <p set:html={md(intro[1]!)} />
+        <a href="/v1/institut/" class="link-arrow">Découvrir l'institut <Icon name="arrow" /></a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-alt">
+    <div class="container">
+      <div class="values">
+        {
+          engagements.map((e) => (
+            <div class="value reveal">
+              <Icon name={e.icon} size={30} />
+              <h3>{e.title}</h3>
+              <p>{e.text}</p>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="visite">
+    <div class="container">
+      <div class="section-head">
+        <p class="eyebrow">Nous rendre visite</p>
+        <h2 class="section-title">{plain(content.infos.title)}</h2>
+      </div>
+      <Visit />
+    </div>
+  </section>
+
+  <section class="cta-band">
+    <img src={imageUrlsLarge.PRES_salle_attente} alt="" loading="lazy" />
+    <div class="container">
+      <h2>Offrez un moment d'évasion</h2>
+      <p>Une expérience bien-être inoubliable avec nos billets cadeaux, à offrir en quelques clics.</p>
+      <div class="actions">
+        <a href={booking.giftCards} class="btn btn-primary"><Icon name="gift" /> Billets cadeaux</a>
+        <a href={booking.url} class="btn btn-light">Réserver pour soi</a>
+      </div>
+    </div>
+  </section>
+</Layout>

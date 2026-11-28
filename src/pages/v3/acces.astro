@@ -1,0 +1,94 @@
+---
+import { contact, content, directions, faq, hours, hoursJson, maps, md, plain } from "../../lib/site";
+import Icon from "../../mockups/shared/Icon.astro";
+import MapEmbed from "../../mockups/shared/MapEmbed.astro";
+import Layout from "../../mockups/v3/Layout.astro";
+---
+
+<Layout title="Préparer sa visite">
+  <section class="page-head">
+    <div class="wrap">
+      <span class="label" style="color:var(--gold)">{plain(content.infos.title)}</span>
+      <h1>Préparer sa visite</h1>
+      <p>Itinéraire, horaires, contact : tout ce qu'il faut savoir avant votre escale.</p>
+    </div>
+  </section>
+
+  <section class="section" style="padding-top:32px">
+    <div class="wrap visit-grid">
+      <div class="panel" style="display:grid;gap:12px;grid-template-rows:1fr auto">
+        <MapEmbed provider="google" class="visit-map" />
+        <div>
+          <p style="margin:0">
+            <strong>{contact.street}</strong>, {`${contact.postcode} ${contact.city}`}
+          </p>
+          <div class="dir-buttons">
+            {
+              directions.map((d) => (
+                <a href={d.href} target="_blank" rel="noopener">
+                  <Icon name={d.icon} size={24} /> {d.label}
+                </a>
+              ))
+            }
+          </div>
+        </div>
+      </div>
+
+      <div style="display:grid;gap:20px;align-content:start">
+        <div class="panel">
+          <h2>Horaires</h2>
+          <p><span class="status" data-open-status={hoursJson}></span></p>
+          <ul class="hours-board">
+            {
+              hours.map((h) => (
+                <li data-day={h.day} class:list={{ closed: !h.hours }}>
+                  <span>{h.label}</span>
+                  <span>{h.text}</span>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+        <div class="panel">
+          <h2>Contact</h2>
+          <div class="contact-grid">
+            <a href={contact.tel}><Icon name="phone" /> {contact.phone}</a>
+            <a href={contact.mailto}><Icon name="mail" /> {contact.email}</a>
+            <a href={contact.vcard} download><Icon name="user-plus" /> Enregistrer dans mes contacts</a>
+            <a href={maps.reviews} target="_blank" rel="noopener"><Icon name="star" /> Lire et laisser un avis Google</a>
+            {
+              Object.entries(contact.socials).map(([name, url]) => (
+                <a href={url} target="_blank" rel="noopener">
+                  <Icon name={name as "instagram" | "facebook"} /> {name[0]!.toUpperCase() + name.slice(1)}
+                </a>
+              ))
+            }
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" style="padding-top:0">
+    <div class="wrap">
+      <div class="head">
+        <div>
+          <span class="label">Avant le départ</span>
+          <h2>Questions fréquentes</h2>
+        </div>
+      </div>
+      <div class="faq">
+        {
+          faq.map((f, i) => (
+            <details>
+              <summary>
+                <span class="mono">{String(i + 1).padStart(2, "0")}</span> {f.question}
+              </summary>
+              <p set:html={md(f.answer)} />
+            </details>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+</Layout>

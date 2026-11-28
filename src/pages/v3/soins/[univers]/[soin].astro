@@ -1,0 +1,111 @@
+---
+// Une page par soin : /v3/soins/rituels-corps/rite-du-hammam/ — partageable (réseaux sociaux, SMS…).
+import type { GetStaticPaths } from "astro";
+import { imageUrlsLarge, imageUrls } from "../../../../images";
+import { allSoins, md, plain, univers, type Soin } from "../../../../lib/site";
+import Icon from "../../../../mockups/shared/Icon.astro";
+import Layout from "../../../../mockups/v3/Layout.astro";
+import { soinUrl } from "../../../../mockups/v3/urls";
+
+export const getStaticPaths = (() =>
+  allSoins.map((s) => ({ params: { univers: s.category.slug, soin: s.slug }, props: { s } }))) satisfies GetStaticPaths;
+
+const { s } = Astro.props as { s: Soin };
+const u = univers.find((u) => u.id === s.category.id)!;
+const others = u.soins.filter((o) => o !== s).slice(0, 4);
+const shareText = `${s.name} (${[s.duration, s.priceLabel].filter(Boolean).join(", ")}) chez Destination Spa`;
+---
+
+<Layout title={s.name} description={plain(s.summary ?? u.description[0] ?? "")}>
+  <section class="section" style="padding-top:32px">
+    <div class="wrap">
+      <p class="crumbs">
+        <a href="/v3/soins/">Tous les soins</a> / <a href={`/v3/soins/?univers=${u.slug}`}>{u.name}</a>
+      </p>
+
+      <article class="boarding">
+        <div class="boarding-img">
+          {
+            (s.image ?? u.image) && (
+              <img src={imageUrlsLarge[(s.image ?? u.image)!]} alt="" />
+            )
+          }
+        </div>
+        <div class="boarding-body">
+          <div class="route mono">
+            <span>Beautiran</span><span class="line"></span><Icon name="plane" /><span class="line"></span><span
+              >{u.name}</span
+            >
+          </div>
+          <h1>{s.name}</h1>
+          <dl class="facts">
+            <div><dt>Durée</dt><dd>{s.duration ?? "—"}</dd></div>
+            <div><dt>Tarif</dt><dd>{s.priceLabel}</dd></div>
+            <div><dt>Porte</dt><dd>{String.fromCharCode(65 + univers.indexOf(u))}</dd></div>
+          </dl>
+          <div class="desc">
+            {s.description?.map((p) => <p set:html={md(p)} />)}
+            {!s.description && u.description.map((p) => <p set:html={md(p)} />)}
+          </div>
+          <div class="actions">
+            <a href={s.bookingUrl} class="btn btn-coral"><Icon name="calendar" /> Réserver ce soin</a>
+            <button type="button" class="btn btn-outline" data-share data-title={shareText}>
+              <Icon name="share" /> <span>Partager</span>
+            </button>
+          </div>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  {
+    others.length > 0 && (
+      <section class="section" style="padding-top:0">
+        <div class="wrap">
+          <div class="head">
+            <div>
+              <span class="label">Même univers</span>
+              <h2>Vous aimerez aussi</h2>
+            </div>
+            <a href={`/v3/soins/?univers=${u.slug}`} class="arrow-link">
+              Tout l'univers {u.name} <Icon name="arrow" />
+            </a>
+          </div>
+          <div class="rows">
+            {others.map((o) => (
+              <a href={soinUrl(o)} class="row">
+                <span class="row-img">
+                  {o.image ? <img src={imageUrls[o.image]} alt="" loading="lazy" /> : <Icon name="sparkles" size={26} />}
+                </span>
+                <span>
+                  <h3>{o.name}</h3>
+                </span>
+                <span class="row-time">{o.duration ?? "—"}</span>
+                <span class="row-price">{o.priceLabel}</span>
+              </a>
+            ))}
+          </div>
+        </div>
+      </section>
+    )
+  }
+
+  <script>
+    // Partage natif sur téléphone (WhatsApp, SMS, Instagram…), sinon copie du lien.
+    for (const button of document.querySelectorAll<HTMLButtonElement>("[data-share]")) {
+      button.addEventListener("click", async () => {
+        const data = { title: button.dataset.title, url: location.href };
+        if (navigator.share) {
+          try {
+            await navigator.share(data);
+          } catch {
+            /* partage annulé */
+          }
+          return;
+        }
+        await navigator.clipboard.writeText(location.href);
+        button.querySelector("span")!.textContent = "Lien copié !";
+      });
+    }
+  </script>
+</Layout>

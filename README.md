@@ -22,6 +22,31 @@ Pour rendre le site officiel : supprimer `src/pages/index.astro`, renommer
 `<meta name="robots" content="noindex">` et remplacer les liens `/home/` de
 `src/pages/reserver/` par `/`.
 
+## Maquettes de refonte : /v1, /v2, /v3
+
+Trois propositions de direction artistique, construites à partir du même
+`src/content.ts`. Sommaire : http://localhost:4321/maquettes/ (un bouton en bas
+à gauche de chaque page permet aussi de passer de l'une à l'autre).
+
+| Adresse  | Direction                                                                                     |
+| -------- | --------------------------------------------------------------------------------------------- |
+| `/v1/`   | Éditorial : ivoire & terracotta, plusieurs pages (soins, une page par univers, institut, infos). |
+| `/v2/`   | Botanique : vert olive & bois, une seule page avec carte des soins interactive.                 |
+| `/v3/`   | Carnet de voyage : tableau des départs, cartes d'embarquement, une page par soin.              |
+
+```
+src/lib/site.ts          ← données dérivées du contenu : durées, prix, liens d'itinéraire,
+                           horaires, FAQ (nouveau texte, à relire), données Google (schema.org)
+src/lib/open-status.ts   ← « Ouvert / Fermé » en direct (heure de Paris)
+src/mockups/shared/      ← composants communs : <head>, icônes, carte, sélecteur de maquette
+src/mockups/v1|v2|v3/    ← mise en page et styles de chaque maquette
+src/pages/v1|v2|v3/      ← les pages
+src/pages/destination-spa.vcf.ts ← fiche contact à enregistrer dans le téléphone
+```
+
+Une fois une version choisie : supprimer les deux autres (`src/pages/vX/`,
+`src/mockups/vX/`), `src/pages/maquettes.astro` et `VersionSwitcher.astro`.
+
 ## Installation
 
 Node.js 22.23 ou plus récent, puis :

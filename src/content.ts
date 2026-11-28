@@ -57,6 +57,7 @@ export const content: Content = {
       postcode: "33640",
       city: "BEAUTIRAN",
       mapsUrl: "https://maps.google.com/maps?ll=44.700089783530224,-0.4500258189318575&q=destination+spa+beautiran+france",
+      coordinates: [44.700089783530224, -0.4500258189318575],
       socials: {
         facebook: "https://facebook.com/DestinationSpa.InstitutdeBeaute",
         instagram: "https://instagram.com/destinationspa33",

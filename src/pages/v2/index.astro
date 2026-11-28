@@ -1,0 +1,429 @@
+---
+// Maquette V2 « Botanique » : le vert olive du mur de l'accueil, le bois, le lin.
+// Une seule page, avec une carte des soins interactive (catégories, recherche, filtre
+// par durée, fiche détaillée en fenêtre).
+import "@fontsource-variable/fraunces";
+import "@fontsource-variable/figtree";
+import "../../mockups/v2/v2.css";
+import { imageUrls, imageUrlsLarge } from "../../images";
+import {
+  allSoins,
+  booking,
+  contact,
+  content,
+  directions,
+  engagements,
+  faq,
+  hours,
+  hoursJson,
+  hoursSummary,
+  maps,
+  md,
+  plain,
+  univers,
+} from "../../lib/site";
+import Head from "../../mockups/shared/Head.astro";
+import Icon from "../../mockups/shared/Icon.astro";
+import Lotus from "../../mockups/shared/Lotus.astro";
+import MapEmbed from "../../mockups/shared/MapEmbed.astro";
+import VersionSwitcher from "../../mockups/shared/VersionSwitcher.astro";
+
+const rituels = univers.find((u) => u.id === 150)!.soins.filter((s) => s.minutes && s.minutes >= 60);
+const [signatureLine, ...introText] = content.introduction.text;
+const photos = content.introduction.images.filter((i) => i !== "PRES_logo" && i !== "PRES_marine");
+const durations = [
+  { id: "all", label: "Toutes durées" },
+  { id: "short", label: "≤ 30 min", max: 30 },
+  { id: "medium", label: "45 min – 1 h", min: 31, max: 60 },
+  { id: "long", label: "Plus d'1 h", min: 61 },
+];
+---
+
+<!doctype html>
+<html lang="fr">
+  <head>
+    <Head themeColor="#2f3824" />
+  </head>
+  <body>
+    <header class="topbar" data-topbar>
+      <div class="wrap topbar-inner">
+        <a href="#top" class="logo">
+          <Lotus size={34} />
+          <span>{content.home.title}</span>
+        </a>
+        <nav class="topnav">
+          <a href="#soins">Les soins</a>
+          <a href="#institut">L'institut</a>
+          <a href="#infos">Infos & accès</a>
+          <a href={booking.giftCards}><Icon name="gift" /> Offrir</a>
+        </nav>
+        <a href={booking.url} class="pill pill-solid">Réserver</a>
+      </div>
+    </header>
+
+    <main id="top">
+      <!-- ---------------------------------------------------------- hero -->
+      <section class="hero">
+        <img src={imageUrlsLarge.PRES_salle_attente} alt="L'espace détente de l'institut" class="hero-img" />
+        <div class="wrap hero-content">
+          <p class="hero-kicker"><Lotus size={28} /> {plain(content.home.subtitle)}</p>
+          <h1>Prenez le temps<br /><em>de respirer.</em></h1>
+          <p class="hero-text">
+            Hammam, voyages bien-être, soins du visage bio et soins esthétiques : votre parenthèse au naturel, à
+            Beautiran.
+          </p>
+          <div class="hero-actions">
+            <a href={booking.url} class="pill pill-light"><Icon name="calendar" /> Prendre rendez-vous</a>
+            <a href="#soins" class="pill pill-ghost">Voir la carte des soins</a>
+          </div>
+        </div>
+
+        <aside class="hero-card">
+          <p class="status" data-open-status={hoursJson}></p>
+          <ul>
+            {hoursSummary.filter((g) => g.open).map((g) => <li><span>{g.days}</span><span>{g.text}</span></li>)}
+          </ul>
+          <div class="hero-card-actions">
+            <a href={contact.tel}><Icon name="phone" /> {contact.phone}</a>
+            <a href={directions[0].href} target="_blank" rel="noopener"><Icon name="navigation" /> Itinéraire</a>
+          </div>
+        </aside>
+      </section>
+
+      <!-- ---------------------------------------------------------- engagements -->
+      <section class="values-strip">
+        <div class="wrap values-grid">
+          {
+            engagements.map((e) => (
+              <div class="value">
+                <span class="value-icon">
+                  <Icon name={e.icon} size={22} />
+                </span>
+                <div>
+                  <h2>{e.title}</h2>
+                  <p>{e.text}</p>
+                </div>
+              </div>
+            ))
+          }
+        </div>
+      </section>
+
+      <!-- ---------------------------------------------------------- carte des soins -->
+      <section class="section" id="soins">
+        <div class="wrap">
+          <div class="head">
+            <p class="kicker">{plain(content.benefits.title)}</p>
+            <h2 class="title">La carte des soins</h2>
+            <p class="sub">{allSoins.length} prestations, du soin express de 15 minutes au voyage de 1 h 45.</p>
+          </div>
+
+          <div class="catalog" data-catalog>
+            <aside class="catalog-side">
+              <label class="search">
+                <Icon name="search" />
+                <input type="search" placeholder="Rechercher un soin, ex : hammam" data-search />
+              </label>
+              <nav class="cat-list" aria-label="Catégories">
+                {
+                  univers.map((u, i) => (
+                    <button type="button" data-cat-button={u.id} aria-pressed={i === 0 ? "true" : "false"}>
+                      {u.image && <img src={imageUrls[u.image]} alt="" loading="lazy" />}
+                      <span>{u.name}</span>
+                      <small>{u.soins.length}</small>
+                    </button>
+                  ))
+                }
+              </nav>
+            </aside>
+
+            <div class="catalog-main">
+              <div class="filters" role="group" aria-label="Durée">
+                {
+                  durations.map((d, i) => (
+                    <button
+                      type="button"
+                      class="chip"
+                      data-duration={d.id}
+                      data-min={d.min ?? 0}
+                      data-max={d.max ?? 999}
+                      aria-pressed={i === 0 ? "true" : "false"}
+                    >
+                      {d.label}
+                    </button>
+                  ))
+                }
+                <p class="result-count" data-count aria-live="polite"></p>
+              </div>
+
+              {
+                univers.map((u) => (
+                  <section class="cat-block" data-cat={u.id}>
+                    <header class="cat-head">
+                      <h3>{u.name}</h3>
+                      {u.description.map((p) => (
+                        <p set:html={md(p)} />
+                      ))}
+                    </header>
+                    <div class="cards">
+                      {u.soins.map((s) => (
+                        <article
+                          class:list={["card", { "card-noimg": !s.image }]}
+                          data-card
+                          data-min={s.minutes ?? 0}
+                          data-text={plain(`${s.name} ${u.name} ${(s.description ?? []).join(" ")}`).toLowerCase()}
+                        >
+                          {s.image && (
+                            <div class="card-img">
+                              <img src={imageUrls[s.image]} alt="" loading="lazy" />
+                            </div>
+                          )}
+                          <div class="card-body">
+                            <h4>{s.name}</h4>
+                            <p class="card-meta">
+                              {s.duration && (
+                                <span>
+                                  <Icon name="clock" /> {s.duration}
+                                </span>
+                              )}
+                              {s.tags.map((t) => (
+                                <span class="tag">{t.toLowerCase()}</span>
+                              ))}
+                            </p>
+                            {s.summary && <p class="card-desc">{plain(s.summary)}</p>}
+                            <div class="card-foot">
+                              <strong class="price">{s.priceLabel}</strong>
+                              {s.description && (
+                                <button type="button" class="link" data-open-details>
+                                  Détails
+                                </button>
+                              )}
+                              <a href={s.bookingUrl} class="pill pill-solid pill-sm">
+                                Réserver
+                              </a>
+                            </div>
+                          </div>
+                          {s.description && (
+                            <template data-details>
+                              <div class="dialog-img">{s.image && <img src={imageUrlsLarge[s.image]} alt="" />}</div>
+                              <div class="dialog-body">
+                                <p class="kicker">{u.name}</p>
+                                <h3>{s.name}</h3>
+                                <p class="card-meta">
+                                  {s.duration && (
+                                    <span>
+                                      <Icon name="clock" /> {s.duration}
+                                    </span>
+                                  )}
+                                  <span class="price">{s.priceLabel}</span>
+                                </p>
+                                {s.description.map((p) => (
+                                  <p set:html={md(p)} />
+                                ))}
+                                <a href={s.bookingUrl} class="pill pill-solid">
+                                  <Icon name="calendar" /> Réserver ce soin
+                                </a>
+                              </div>
+                            </template>
+                          )}
+                        </article>
+                      ))}
+                    </div>
+                  </section>
+                ))
+              }
+              <p class="empty" data-empty hidden>
+                Aucun soin ne correspond. <button type="button" class="link" data-reset>Tout afficher</button>
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <dialog class="details" data-dialog>
+        <button type="button" class="dialog-close" data-close aria-label="Fermer"><Icon name="x" size={22} /></button>
+        <div class="dialog-content" data-dialog-content></div>
+      </dialog>
+
+      <!-- ---------------------------------------------------------- rituels -->
+      <section class="section rituals">
+        <div class="wrap">
+          <div class="head head-row">
+            <div>
+              <p class="kicker">Voyages bien-être</p>
+              <h2 class="title">Un tour du monde<br />sans quitter la Gironde</h2>
+            </div>
+            <p class="sub">
+              Gommage, enveloppement et modelage : chaque rituel est un voyage complet aux senteurs d'ailleurs.
+            </p>
+          </div>
+        </div>
+        <div class="ritual-scroller">
+          {
+            rituels.map((s) => (
+              <article class="ritual">
+                <img src={imageUrlsLarge[s.image!]} alt="" loading="lazy" />
+                <div class="ritual-body">
+                  <p class="ritual-meta">
+                    {s.duration} · {s.priceLabel}
+                  </p>
+                  <h3>{s.name}</h3>
+                  <a href={s.bookingUrl} class="pill pill-light pill-sm">
+                    Réserver
+                  </a>
+                </div>
+              </article>
+            ))
+          }
+        </div>
+      </section>
+
+      <!-- ---------------------------------------------------------- institut -->
+      <section class="section" id="institut">
+        <div class="wrap about">
+          <div class="about-photos">
+            <img src={imageUrls.PRES_marine} alt="Marine, fondatrice de Destination Spa" class="about-main" />
+            <img src={imageUrls.PRES_accueil} alt="L'accueil de l'institut" class="about-second" loading="lazy" />
+          </div>
+          <div class="about-text">
+            <p class="kicker">{plain(content.introduction.title)}</p>
+            <h2 class="title">Bonjour, moi c'est Marine</h2>
+            <p class="about-sign" set:html={md(signatureLine!)} />
+            {introText.slice(0, 2).map((p) => <p set:html={md(p)} />)}
+            <details class="more">
+              <summary>Lire la suite</summary>
+              {introText.slice(2).map((p) => <p set:html={md(p)} />)}
+            </details>
+          </div>
+        </div>
+        <div class="wrap mosaic">
+          {photos.map((p) => <img src={imageUrls[p]} alt="" loading="lazy" />)}
+        </div>
+      </section>
+
+      <!-- ---------------------------------------------------------- cadeau -->
+      <section class="gift">
+        <div class="wrap gift-inner">
+          <Icon name="gift" size={44} stroke={1.2} />
+          <div>
+            <h2>Offrez une parenthèse</h2>
+            <p set:html={md(plain(content.home.note ?? ""))} />
+          </div>
+          <a href={booking.giftCards} class="pill pill-solid">Billets cadeaux</a>
+        </div>
+      </section>
+
+      <!-- ---------------------------------------------------------- infos -->
+      <section class="section" id="infos">
+        <div class="wrap">
+          <div class="head">
+            <p class="kicker">Infos & accès</p>
+            <h2 class="title">{plain(content.infos.title)}</h2>
+          </div>
+
+          <div class="infos">
+            <div class="map-wrap">
+              <MapEmbed provider="osm" />
+              <div class="map-card">
+                <p class="map-address">
+                  <strong>{contact.street}</strong><br />{`${contact.postcode} ${contact.city}`}
+                </p>
+                <p class="map-hint">Ouvrir l'itinéraire avec :</p>
+                <div class="map-buttons">
+                  {
+                    directions.map((d) => (
+                      <a href={d.href} target="_blank" rel="noopener" class="pill pill-solid pill-sm">
+                        <Icon name={d.icon} /> {d.label}
+                      </a>
+                    ))
+                  }
+                </div>
+              </div>
+            </div>
+
+            <div class="info-cards">
+              <div class="info-card">
+                <h3><Icon name="clock" /> Horaires</h3>
+                <p class="status" data-open-status={hoursJson}></p>
+                <ul class="hours">
+                  {
+                    hours.map((h) => (
+                      <li data-day={h.day} class:list={{ closed: !h.hours }}>
+                        <span>{h.label}</span>
+                        <span>{h.text}</span>
+                      </li>
+                    ))
+                  }
+                </ul>
+              </div>
+              <div class="info-card">
+                <h3><Icon name="phone" /> Contact</h3>
+                <ul class="contact">
+                  <li><a href={contact.tel}>{contact.phone}</a></li>
+                  <li><a href={contact.mailto}>{contact.email}</a></li>
+                </ul>
+                <div class="contact-actions">
+                  <a href={contact.vcard} download class="pill pill-outline pill-sm"
+                    ><Icon name="user-plus" /> Enregistrer le contact</a
+                  >
+                  <a href={maps.reviews} target="_blank" rel="noopener" class="pill pill-outline pill-sm"
+                    ><Icon name="star" /> Avis Google</a
+                  >
+                  {
+                    Object.entries(contact.socials).map(([name, url]) => (
+                      <a href={url} target="_blank" rel="noopener" class="pill pill-outline pill-sm" aria-label={name}>
+                        <Icon name={name as "instagram" | "facebook"} />
+                      </a>
+                    ))
+                  }
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="faq">
+            <h3 class="faq-title">Questions fréquentes</h3>
+            {
+              faq.map((f) => (
+                <details>
+                  <summary>{f.question}</summary>
+                  <p set:html={md(f.answer)} />
+                </details>
+              ))
+            }
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <div class="wrap footer-inner">
+        <a href="#top" class="logo"><Lotus size={34} /><span>{content.home.title}</span></a>
+        <p>{contact.fullAddress} · <a href={contact.tel}>{contact.phone}</a></p>
+        <p class="footer-socials">
+          {
+            Object.entries(contact.socials).map(([name, url]) => (
+              <a href={url} target="_blank" rel="noopener" aria-label={name}>
+                <Icon name={name as "instagram" | "facebook"} size={22} />
+              </a>
+            ))
+          }
+        </p>
+      </div>
+    </footer>
+
+    <nav class="mobile-bar" aria-label="Actions rapides">
+      <a href={contact.tel}><Icon name="phone" size={20} /><span>Appeler</span></a>
+      <a href={directions[0].href} target="_blank" rel="noopener"><Icon name="navigation" size={20} /><span>Y aller</span></a>
+      <a href={booking.giftCards}><Icon name="gift" size={20} /><span>Offrir</span></a>
+      <a href={booking.url} class="mobile-bar-main"><Icon name="calendar" size={20} /><span>Réserver</span></a>
+    </nav>
+
+    <VersionSwitcher />
+
+    <script>
+      import "../../lib/open-status";
+      import "../../mockups/v2/catalog";
+    </script>
+  </body>
+</html>

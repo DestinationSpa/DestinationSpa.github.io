@@ -1,18 +1,26 @@
 import type { ImageMetadata } from "astro";
 import { getImage } from "astro:assets";
 
-// Toutes les images du dossier images/, réduites (555 px de haut maximum,
-// jamais agrandies) et converties en webp par Astro au moment du build.
+// Toutes les images du dossier images/, converties en webp par Astro au moment du build.
 
 const files = import.meta.glob<ImageMetadata>("/images/*", { eager: true, import: "default" });
 
-/** Nom de l'image (fichier sans extension) → URL de la version optimisée. */
-export const imageUrls: Record<string, string> = Object.fromEntries(
-  await Promise.all(
-    Object.entries(files).map(async ([path, image]) => {
-      const name = path.replace(/^.*\//, "").replace(/\.[^.]+$/, "");
-      const { src } = await getImage({ src: image, height: 555, format: "webp", quality: 88 });
-      return [name, src];
-    }),
-  ),
-);
+/** Réduit chaque image pour qu'elle tienne dans `maxWidth` × `maxHeight` (jamais agrandie). */
+async function optimize(maxWidth: number, maxHeight: number, quality: number): Promise<Record<string, string>> {
+  return Object.fromEntries(
+    await Promise.all(
+      Object.entries(files).map(async ([path, image]) => {
+        const name = path.replace(/^.*\//, "").replace(/\.[^.]+$/, "");
+        const scale = Math.min(1, maxWidth / image.width, maxHeight / image.height);
+        const { src } = await getImage({ src: image, width: Math.round(image.width * scale), format: "webp", quality });
+        return [name, src];
+      }),
+    ),
+  );
+}
+
+/** Nom de l'image (fichier sans extension) → URL de la version optimisée (555 px de haut maximum). */
+export const imageUrls = await optimize(Infinity, 555, 88);
+
+/** Versions grand format (1800 px maximum), pour les images plein écran des maquettes /v1, /v2, /v3. */
+export const imageUrlsLarge = await optimize(1800, 1800, 80);

@@ -1,0 +1,63 @@
+---
+import { imageUrls, imageUrlsLarge } from "../../images";
+import { booking, content, engagements, md, plain } from "../../lib/site";
+import Icon from "../../mockups/shared/Icon.astro";
+import Layout from "../../mockups/v1/Layout.astro";
+
+const [signature, ...text] = content.introduction.text;
+const photos = content.introduction.images.filter((i) => i !== "PRES_logo" && i !== "PRES_marine");
+---
+
+<Layout title={plain(content.introduction.title)}>
+  <section class="page-hero">
+    <div class="container">
+      <p class="crumbs"><a href="/v1/">Accueil</a> / {plain(content.introduction.title)}</p>
+      <h1>{plain(content.introduction.title)}</h1>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container two-col">
+      <div class="founder-photo"><img src={imageUrls.PRES_marine} alt="Marine, fondatrice de Destination Spa" /></div>
+      <div class="prose">
+        <p set:html={md(signature!)} />
+        {text.map((p) => <p set:html={md(p)} />)}
+        <p><a href={booking.url} class="btn btn-primary"><Icon name="calendar" /> Prendre rendez-vous</a></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-alt">
+    <div class="container">
+      <div class="section-head">
+        <p class="eyebrow">En images</p>
+        <h2 class="section-title">Un lieu <em>pour souffler</em></h2>
+      </div>
+      <div class="gallery">
+        {
+          photos.map((p) => (
+            <figure class="reveal">
+              <img src={imageUrlsLarge[p]} alt="" loading="lazy" />
+            </figure>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="values">
+        {
+          engagements.map((e) => (
+            <div class="value">
+              <Icon name={e.icon} size={30} />
+              <h3>{e.title}</h3>
+              <p>{e.text}</p>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+</Layout>
