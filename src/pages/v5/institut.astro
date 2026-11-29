@@ -1,0 +1,123 @@
+---
+// V5 : « L'institut » — Marine, ce qui nous tient à cœur, le lieu, les avis, les réseaux.
+import { imageUrls, imageUrlsLarge } from "../../images";
+import { content, maps } from "../../lib/site";
+import Icon from "../../mockups/shared/Icon.astro";
+import Layout from "../../mockups/v5/Layout.astro";
+import { avis, notes, socialLinks, valeurs } from "../../mockups/v5/data";
+
+const lieu = [
+  { image: "PRES_salle_attente", label: "L'accueil" },
+  { image: "PRES_cabine_soin", label: "La cabine de soin" },
+  { image: "PRES_hammam", label: "Le hammam" },
+  { image: "PRES_accueil", label: "La boutique" },
+];
+---
+
+<Layout
+  title="L'institut"
+  description={`${content.home.title} : Marine, esthéticienne et bio-esthéticienne, et son institut à Beautiran.`}
+  crumbs={[{ label: "L'institut" }]}
+>
+  <header class="page-head wrap split-head">
+    <div>
+      <h1 class="title">L'institut <em>et Marine</em></h1>
+      <p class="lead">Bien plus qu'un institut… un lieu pour se retrouver.</p>
+      <p>
+        « Très tôt, j'ai été marquée par les personnes autour de moi qui, à force de donner aux autres, s'oubliaient
+        elles-mêmes. C'est de cette prise de conscience qu'est né {content.home.title} : un espace pour ralentir,
+        respirer et se recentrer.
+      </p>
+      <p>
+        Chaque personne est unique, chaque peau, chaque besoin l'est aussi. Avant chaque prestation, un temps
+        d'échange permet d'adapter le soin avec justesse. Vous venez pour un soin ; vous repartez apaisée, recentrée. »
+      </p>
+      <p class="signature">Marine</p>
+      <ul class="facts">
+        <li><Icon name="award" /> Esthéticienne diplômée & bio-esthéticienne</li>
+        <li><Icon name="leaf" /> Produits naturels, bio et français</li>
+        <li><Icon name="heart" /> Experte minceur & madérothérapie</li>
+      </ul>
+    </div>
+    <div class="split-img split-img-tall">
+      <img src={imageUrlsLarge.PRES_marine} alt="Marine, fondatrice de Destination Spa" />
+    </div>
+  </header>
+
+  <section class="section-sm wrap" aria-labelledby="valeurs-title">
+    <h2 class="title title-sm" id="valeurs-title">Ce qui nous tient à cœur</h2>
+    <ul class="valeurs">
+      {
+        valeurs.map((v) => (
+          <li>
+            <h3>{v.title}</h3>
+            <p>{v.text}</p>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <section class="section-sm wrap" aria-labelledby="lieu-title">
+    <h2 class="title title-sm" id="lieu-title">Le lieu</h2>
+    <ul class="gallery">
+      {
+        lieu.map((l) => (
+          <li>
+            <img src={imageUrls[l.image]} alt={l.label} loading="lazy" />
+            <span>{l.label}</span>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <section class="section-sm wrap" id="avis" aria-labelledby="avis-title">
+    <h2 class="title title-sm" id="avis-title">Vos avis</h2>
+    <p class="notes notes-left">
+      {
+        notes.map((n) => (
+          <a href={n.url} target="_blank" rel="noopener" class="note">
+            <span class="stars" aria-hidden="true">★★★★★</span>
+            <strong>{n.note.toLocaleString("fr-FR")} / 5</strong> sur {n.source}
+            {n.count && <span> · {n.count} avis</span>}
+          </a>
+        ))
+      }
+    </p>
+    <ul class="avis-list avis-list-3">
+      {
+        avis.map((a) => (
+          <li class="avis">
+            <span class="stars" aria-label={`${a.stars} étoiles sur 5`}>{"★".repeat(a.stars)}</span>
+            <blockquote>« {a.text} »</blockquote>
+            <p class="avis-meta">Avis vérifié Kalendes · {a.date}</p>
+          </li>
+        ))
+      }
+    </ul>
+    <div class="actions" style="margin-top:24px">
+      <a href={maps.reviews} class="btn btn-ghost" target="_blank" rel="noopener"><Icon name="star" /> Lire les avis Google</a>
+      {maps.writeReview && <a href={maps.writeReview} class="btn btn-ghost" target="_blank" rel="noopener">Laisser un avis</a>}
+    </div>
+  </section>
+
+  <section class="section-sm wrap" aria-labelledby="reseaux-title">
+    <h2 class="title title-sm" id="reseaux-title">Suivez l'institut</h2>
+    <ul class="reseaux">
+      {
+        socialLinks.map((s) => (
+          <li>
+            <a href={s.url} target="_blank" rel="noopener" class="reseau">
+              <Icon name={s.id} size={28} />
+              <span>
+                <strong>{s.name}</strong>
+                <span>{s.text}</span>
+              </span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+</Layout>

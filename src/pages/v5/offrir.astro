@@ -1,0 +1,94 @@
+---
+// V5 : « Offrir un soin » — le billet cadeau, comment ça marche, des idées.
+// À VÉRIFIER avec Marine : le déroulé (montant libre ou soin, envoi par e-mail) d'après le module Kalendes.
+import { booking, contact, content } from "../../lib/site";
+import Icon from "../../mockups/shared/Icon.astro";
+import Lotus from "../../mockups/shared/Lotus.astro";
+import Layout from "../../mockups/v5/Layout.astro";
+import Pass from "../../mockups/v5/Pass.astro";
+import { giftIdeas } from "../../mockups/v5/data";
+
+const steps = [
+  { title: "Choisissez", text: "Un soin précis, ou un montant à utiliser librement." },
+  { title: "Réglez en ligne", text: "Le paiement se fait sur l'agenda en ligne de l'institut, en toute sécurité." },
+  { title: "Offrez", text: "Vous recevez la carte cadeau par e-mail, à imprimer ou à transmettre." },
+];
+---
+
+<Layout
+  title="Offrir un soin"
+  description="Offrez un soin Destination Spa : carte cadeau à commander en ligne."
+  crumbs={[{ label: "Offrir un soin" }]}
+>
+  <header class="page-head wrap gift-head">
+    <div>
+      <h1 class="title">Offrir <em>un soin</em></h1>
+      <p class="lead">
+        Et si le plus beau cadeau était un moment pour soi ? Une carte cadeau, à vivre quand on le souhaite.
+      </p>
+      <div class="actions">
+        <a href={booking.giftCards} class="btn btn-lg"><Icon name="gift" /> Commander une carte cadeau</a>
+      </div>
+    </div>
+
+    <div class="gift-ticket" role="img" aria-label="Une carte cadeau Destination Spa, en forme de billet">
+      <div class="gift-ticket-main">
+        <p class="gift-ticket-brand"><Lotus size={30} /> {content.home.title}</p>
+        <p class="gift-ticket-title">Billet cadeau</p>
+        <dl>
+          <div><dt>Pour</dt><dd class="handwritten">Vous</dd></div>
+          <div><dt>Destination</dt><dd>Un moment pour soi</dd></div>
+          <div><dt>Départ</dt><dd>Quand vous voulez</dd></div>
+          <div><dt>Porte</dt><dd>{contact.city}</dd></div>
+        </dl>
+      </div>
+      <div class="gift-ticket-stub">
+        <span>Aller simple</span>
+        <span class="barcode" aria-hidden="true"></span>
+      </div>
+    </div>
+  </header>
+
+  <section class="section-sm wrap" aria-labelledby="comment-title">
+    <h2 class="title title-sm" id="comment-title">Comment ça marche ?</h2>
+    <ol class="steps">
+      {
+        steps.map((s, i) => (
+          <li>
+            <span class="step-num">{i + 1}</span>
+            <strong>{s.title}</strong>
+            <span>{s.text}</span>
+          </li>
+        ))
+      }
+    </ol>
+  </section>
+
+  <section class="section-sm wrap" aria-labelledby="idees-title">
+    <h2 class="title title-sm" id="idees-title">Quelques idées</h2>
+    <div class="passes passes-list">
+      {giftIdeas.map((s) => <Pass soin={s} showDestination action={{ href: booking.giftCards, label: "Offrir" }} />)}
+    </div>
+  </section>
+
+  <section class="section-sm wrap">
+    <div class="help">
+      <div class="help-item">
+        <Icon name="phone" size={28} />
+        <div>
+          <strong>Une question sur les cartes cadeaux ?</strong>
+          <p>Marine vous aide à choisir le soin qui fera plaisir.</p>
+          <a href={contact.tel} class="link">{contact.phone} <Icon name="arrow" /></a>
+        </div>
+      </div>
+      <div class="help-item">
+        <Icon name="sparkles" size={28} />
+        <div>
+          <strong>Vous ne savez pas quel soin offrir ?</strong>
+          <p>Le quiz vous propose des idées en quatre questions.</p>
+          <a href="/v5/quiz/" class="link">Faire le quiz <Icon name="arrow" /></a>
+        </div>
+      </div>
+    </div>
+  </section>
+</Layout>

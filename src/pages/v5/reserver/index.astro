@@ -1,0 +1,72 @@
+---
+// V5 : « Réserver un soin » — les étapes, puis le tableau de toutes les destinations.
+import { booking, contact } from "../../../lib/site";
+import Icon from "../../../mockups/shared/Icon.astro";
+import Board from "../../../mockups/v5/Board.astro";
+import Layout from "../../../mockups/v5/Layout.astro";
+import { destinations } from "../../../mockups/v5/data";
+
+const steps = [
+  { title: "Choisissez votre destination", text: "Massages, visage, hammam… touchez une ligne du tableau." },
+  { title: "Choisissez votre soin", text: "Chaque soin a sa carte : durée, prix et description." },
+  { title: "Choisissez votre date", text: "Le bouton « Réserver » ouvre l'agenda en ligne de l'institut." },
+];
+---
+
+<Layout
+  title="Réserver un soin"
+  description="Choisissez votre soin et réservez en ligne : massages, rituels, Head Spa, soins du visage bio, hammam, épilations…"
+  crumbs={[{ label: "Réserver un soin" }]}
+>
+  <header class="page-head wrap">
+    <h1 class="title">Réserver <em>un soin</em></h1>
+    <p class="lead">En trois étapes, ou par téléphone si vous préférez.</p>
+  </header>
+
+  <section class="wrap">
+    <ol class="steps">
+      {
+        steps.map((s, i) => (
+          <li>
+            <span class="step-num">{i + 1}</span>
+            <strong>{s.title}</strong>
+            <span>{s.text}</span>
+          </li>
+        ))
+      }
+    </ol>
+  </section>
+
+  <section class="section-sm wrap" aria-label="Les destinations">
+    <Board destinations={destinations} />
+  </section>
+
+  <section class="section-sm wrap">
+    <div class="help">
+      <div class="help-item">
+        <Icon name="sparkles" size={28} />
+        <div>
+          <strong>Vous hésitez ?</strong>
+          <p>Répondez à quatre questions, nous vous suggérons des soins.</p>
+          <a href="/v5/quiz/" class="link">Quel soin est fait pour moi ? <Icon name="arrow" /></a>
+        </div>
+      </div>
+      <div class="help-item">
+        <Icon name="phone" size={28} />
+        <div>
+          <strong>Vous préférez appeler ?</strong>
+          <p>Marine vous conseille et prend votre rendez-vous.</p>
+          <a href={contact.tel} class="link">{contact.phone} <Icon name="arrow" /></a>
+        </div>
+      </div>
+      <div class="help-item">
+        <Icon name="calendar" size={28} />
+        <div>
+          <strong>Vous savez déjà ce que vous voulez ?</strong>
+          <p>Accédez directement à l'agenda en ligne.</p>
+          <a href={booking.url} class="link">Ouvrir l'agenda <Icon name="arrow" /></a>
+        </div>
+      </div>
+    </div>
+  </section>
+</Layout>

@@ -1,0 +1,101 @@
+---
+// V5 : une page par destination, avec une carte d'embarquement par soin.
+import type { GetStaticPaths } from "astro";
+import { imageUrlsLarge } from "../../../images";
+import { contact, formatPrice, md } from "../../../lib/site";
+import Icon from "../../../mockups/shared/Icon.astro";
+import Layout from "../../../mockups/v5/Layout.astro";
+import Pass from "../../../mockups/v5/Pass.astro";
+import {
+  destinations,
+  destinationUrl,
+  durationRange,
+  flapLetters,
+  fromPrice,
+  type Destination,
+} from "../../../mockups/v5/data";
+
+export const getStaticPaths = (() => destinations.map((d) => ({ params: { slug: d.slug }, props: { d } }))) satisfies GetStaticPaths;
+
+const { d } = Astro.props as { d: Destination };
+const index = destinations.indexOf(d);
+const prev = destinations[index - 1];
+const next = destinations[index + 1];
+const range = durationRange(d);
+---
+
+<Layout
+  title={d.title}
+  description={`${d.title} à ${contact.city} : ${d.phrase}`}
+  crumbs={[{ href: "/v5/reserver/", label: "Réserver un soin" }, { label: d.title }]}
+>
+  <nav class="dest-tabs" aria-label="Changer de destination">
+    <div class="wrap dest-tabs-inner">
+      {
+        destinations.map((o) => (
+          <a href={destinationUrl(o)} aria-current={o === d ? "page" : undefined}>
+            {o.title}
+          </a>
+        ))
+      }
+    </div>
+  </nav>
+
+  <header class="dest-head">
+    <div class="wrap dest-head-inner">
+      <div class="dest-head-text">
+        <p class="dest-gate">
+          <span class="flap flap-sm" aria-hidden="true">{flapLetters(d.board).map((c) => <span>{c === " " ? " " : c}</span>)}</span>
+          <span>Porte {d.gate}</span>
+        </p>
+        <h1 class="title">{d.title}</h1>
+        <p class="lead">{d.phrase}</p>
+        <ul class="dest-facts">
+          <li><strong>{d.soins.length}</strong> soin{d.soins.length > 1 && "s"}</li>
+          {range && <li><strong>{range}</strong></li>}
+          <li>à partir de <strong>{formatPrice(fromPrice(d))}</strong></li>
+        </ul>
+        {d.intro.map((p) => <p class="dest-intro" set:html={md(p)} />)}
+      </div>
+      <div class="dest-head-img">
+        <img src={imageUrlsLarge[d.image]} alt="" />
+      </div>
+    </div>
+  </header>
+
+  <section class="section-sm">
+    <div class="wrap passes passes-list">
+      {d.soins.map((s) => <Pass soin={s} heading="h2" full anchor />)}
+    </div>
+  </section>
+
+  <nav class="wrap pager" aria-label="Destinations voisines">
+    {
+      prev ? (
+        <a href={destinationUrl(prev)} class="pager-link">
+          <Icon name="arrow-left" />
+          <span>
+            <small>Destination précédente</small>
+            {prev.title}
+          </span>
+        </a>
+      ) : (
+        <span />
+      )
+    }
+    <a href="/v5/reserver/" class="pager-all">Toutes les destinations</a>
+    {
+      next ? (
+        <a href={destinationUrl(next)} class="pager-link pager-next">
+          <span>
+            <small>Destination suivante</small>
+            {next.title}
+          </span>
+          <Icon name="arrow" />
+        </a>
+      ) : (
+        <span />
+      )
+    }
+  </nav>
+</Layout>

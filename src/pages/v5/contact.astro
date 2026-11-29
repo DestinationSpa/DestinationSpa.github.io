@@ -1,0 +1,79 @@
+---
+// V5 : horaires & accès — carte (chargée au clic), itinéraires, horaires, contact, questions fréquentes.
+import { contact, directions, faq, hours, hoursJson, md } from "../../lib/site";
+import Icon from "../../mockups/shared/Icon.astro";
+import MapEmbed from "../../mockups/shared/MapEmbed.astro";
+import Layout from "../../mockups/v5/Layout.astro";
+---
+
+<Layout
+  title="Horaires & accès"
+  description={`Horaires, adresse et itinéraire : ${contact.fullAddress}.`}
+  crumbs={[{ label: "Horaires & accès" }]}
+>
+  <header class="page-head wrap">
+    <h1 class="title">Horaires <em>& accès</em></h1>
+    <p class="lead">{contact.street}, {contact.postcode} {contact.city}, au sud de Bordeaux.</p>
+    <p><span class="status status-lg" data-open-status={hoursJson}></span></p>
+  </header>
+
+  <section class="wrap contact-layout">
+    <MapEmbed provider="google" class="contact-map" />
+    <div class="contact-cards">
+      <div class="card">
+        <h2>S'y rendre</h2>
+        <p>{contact.street}<br />{`${contact.postcode} ${contact.city}`}</p>
+        <div class="actions">
+          {
+            directions.map((d) => (
+              <a href={d.href} target="_blank" rel="noopener" class="btn btn-ghost btn-sm">
+                <Icon name={d.icon} /> {d.label}
+              </a>
+            ))
+          }
+        </div>
+      </div>
+      <div class="card">
+        <h2>Horaires</h2>
+        <table class="hours">
+          <tbody>
+            {
+              hours.map((h) => (
+                <tr data-day={h.day} class:list={{ "is-closed": !h.hours }}>
+                  <th scope="row">{h.label}</th>
+                  <td>{h.text}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+      <div class="card">
+        <h2>Nous contacter</h2>
+        <div class="contact-lines">
+          <a href={contact.tel}><Icon name="phone" /> {contact.phone}</a>
+          <a href={contact.mailto}><Icon name="mail" /> {contact.email}</a>
+          <a href={contact.vcard} download><Icon name="user-plus" /> Enregistrer le contact dans mon téléphone</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section-sm">
+    <div class="wrap-narrow">
+      <h2 class="title title-sm">Questions fréquentes</h2>
+      <div class="faq">
+        {
+          faq.map((f) => (
+            <details>
+              <summary>{f.question}</summary>
+              <div class="answer">
+                <p set:html={md(f.answer)} />
+              </div>
+            </details>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+</Layout>

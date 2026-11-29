@@ -1,0 +1,60 @@
+---
+// V5 : « Nos produits » — les marques de l'institut et la boutique en ligne (Click & Collect Kalendes).
+import { imageUrls, imageUrlsLarge } from "../../images";
+import { booking, contact } from "../../lib/site";
+import Icon from "../../mockups/shared/Icon.astro";
+import Layout from "../../mockups/v5/Layout.astro";
+import { marques } from "../../mockups/v5/data";
+---
+
+<Layout
+  title="Nos produits"
+  description="La boutique Destination Spa : produits naturels, bio et fabriqués en France, à commander en ligne et retirer à l'institut."
+  crumbs={[{ label: "Boutique" }]}
+>
+  <header class="page-head wrap split-head">
+    <div>
+      <h1 class="title">Nos <em>produits</em></h1>
+      <p class="lead">
+        Pour prolonger votre soin chez vous : des produits naturels, biologiques et fabriqués en France, choisis pour
+        leur efficacité, leur douceur et leurs valeurs.
+      </p>
+      <div class="actions">
+        <a href={booking.shop} class="btn btn-lg"><Icon name="leaf" /> Voir la boutique en ligne</a>
+      </div>
+    </div>
+    <div class="split-img">
+      <img src={imageUrlsLarge.PRES_accueil} alt="Les produits présentés à l'accueil de l'institut" />
+    </div>
+  </header>
+
+  <section class="section-sm wrap" aria-labelledby="marques-title">
+    <h2 class="title title-sm" id="marques-title">Nos marques</h2>
+    <ul class="marques">
+      {
+        marques.map((m) => (
+          <li class="marque" data-reveal>
+            <img src={imageUrls[m.image]} alt="" loading="lazy" />
+            <div>
+              <h3>{m.name}</h3>
+              <p>{m.text}</p>
+            </div>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <section class="section-sm wrap" aria-labelledby="cc-title">
+    <h2 class="title title-sm" id="cc-title">Commander, puis retirer à l'institut</h2>
+    <ol class="steps">
+      <li><span class="step-num">1</span><strong>Commandez en ligne</strong><span>Sur la boutique de l'institut, en quelques clics.</span></li>
+      <li><span class="step-num">2</span><strong>Retirez à l'institut</strong><span>{contact.street}, {contact.city}, aux heures d'ouverture.</span></li>
+      <li><span class="step-num">3</span><strong>Demandez conseil</strong><span>Marine vous explique comment utiliser vos produits.</span></li>
+    </ol>
+    <div class="actions" style="margin-top:28px">
+      <a href={booking.shop} class="btn">Voir la boutique en ligne</a>
+      <a href={contact.tel} class="btn btn-ghost"><Icon name="phone" /> {contact.phone}</a>
+    </div>
+  </section>
+</Layout>

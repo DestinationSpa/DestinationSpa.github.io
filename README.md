@@ -22,9 +22,9 @@ Pour rendre le site officiel : supprimer `src/pages/index.astro`, renommer
 `<meta name="robots" content="noindex">` et remplacer les liens `/home/` de
 `src/pages/reserver/` par `/`.
 
-## Maquettes de refonte : /v1, /v2, /v3
+## Maquettes de refonte : /v1 à /v5
 
-Quatre propositions de direction artistique, construites à partir du même
+Cinq propositions de direction artistique, construites à partir du même
 `src/content.ts`. Sommaire : http://localhost:4321/maquettes/ (un bouton en bas
 à gauche de chaque page permet aussi de passer de l'une à l'autre).
 
@@ -34,19 +34,21 @@ Quatre propositions de direction artistique, construites à partir du même
 | `/v2/`   | Botanique : vert olive & bois, une seule page avec carte des soins interactive.                 |
 | `/v3/`   | Carnet de voyage : tableau des départs, cartes d'embarquement, une page par soin.              |
 | `/v4/`   | Destination : d'après le cahier des charges de Marine. Couleurs de l'institut (#CA9178, #E3BBAA), Playfair Display & Aleo, accueil en itinéraire, une page par destination, tarifs, contact. |
+| `/v5/`   | Départs : d'après les retours de Marine sur la V4. Charte de la V4, tableau des départs et cartes d'embarquement de la V3, une page par besoin comme Kalendes (Réserver, Offrir, Boutique, L'institut, quiz « Quel soin pour moi ? »), textes et boutons plus grands. |
 
 ```
 src/lib/site.ts          ← données dérivées du contenu : durées, prix, liens d'itinéraire,
                            horaires, FAQ (nouveau texte, à relire), données Google (schema.org)
 src/lib/open-status.ts   ← « Ouvert / Fermé » en direct (heure de Paris)
 src/mockups/shared/      ← composants communs : <head>, icônes, carte, sélecteur de maquette
-src/mockups/v1…v4/       ← mise en page et styles de chaque maquette
-                           (v4/data.ts : destinations, rituels, valeurs, avis d'exemple de la V4)
-src/pages/v1…v4/         ← les pages
+src/mockups/v1…v5/       ← mise en page et styles de chaque maquette
+                           (v4/data.ts, v5/data.ts : destinations, valeurs, avis ;
+                           v5/data.ts : questions du quiz et soins qu'il peut proposer)
+src/pages/v1…v5/         ← les pages
 src/pages/destination-spa.vcf.ts ← fiche contact à enregistrer dans le téléphone
 ```
 
-Une fois une version choisie : supprimer les deux autres (`src/pages/vX/`,
+Une fois une version choisie : supprimer les autres (`src/pages/vX/`,
 `src/mockups/vX/`), `src/pages/maquettes.astro` et `VersionSwitcher.astro`.
 
 ## Installation

@@ -1,0 +1,48 @@
+---
+// Tableau des départs (repris de la V3, aux couleurs de l'institut) : une ligne par destination,
+// chaque ligne mène à la page de la destination.
+import { formatPrice } from "../../lib/site";
+import Icon from "../shared/Icon.astro";
+import { destinationUrl, durationRange, flapLetters, fromPrice, type Destination } from "./data";
+
+interface Props {
+  destinations: Destination[];
+  /** Titre affiché en haut du tableau. */
+  title?: string;
+  /** Destination de la page en cours (mise en évidence). */
+  current?: Destination;
+}
+const { destinations, title = "Départs", current } = Astro.props;
+---
+
+<div class="board" data-board>
+  <div class="board-head">
+    <span class="board-title">{title} <span class="board-from">· Beautiran</span></span>
+    <span class="board-clock" data-clock aria-hidden="true"></span>
+  </div>
+  <div class="board-row board-labels" aria-hidden="true">
+    <span>Destination</span><span class="board-col-time">Durée</span><span>Dès</span><span class="board-col-gate">Porte</span><span></span>
+  </div>
+  <ul class="board-list">
+    {
+      destinations.map((d, row) => (
+        <li>
+          <a href={destinationUrl(d)} class="board-row" aria-current={d === current ? "page" : undefined}>
+            <span class="board-dest">
+              <span class="flap" aria-hidden="true">
+                {flapLetters(d.board).map((c, i) => (
+                  <span style={`--i:${row * 2 + i}`}>{c === " " ? " " : c}</span>
+                ))}
+              </span>
+              <span class="board-name">{d.title}</span>
+            </span>
+            <span class="board-col-time">{durationRange(d) ?? "—"}</span>
+            <span class="board-price">{formatPrice(fromPrice(d))}</span>
+            <span class="board-col-gate board-gate">{d.gate}</span>
+            <span class="board-go" aria-hidden="true"><Icon name="arrow" /></span>
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</div>

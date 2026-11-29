@@ -1,0 +1,153 @@
+---
+// V5 « Départs » — accueil court : qui on est, que voulez-vous faire, le tableau des départs,
+// trois cartes d'embarquement, les avis, et l'essentiel pour venir.
+import { imageUrls, imageUrlsLarge } from "../../images";
+import { contact, content, directions, hours, hoursJson, maps } from "../../lib/site";
+import Icon from "../../mockups/shared/Icon.astro";
+import Board from "../../mockups/v5/Board.astro";
+import Layout from "../../mockups/v5/Layout.astro";
+import Pass from "../../mockups/v5/Pass.astro";
+import { avis, destinations, highlights, notes, sections } from "../../mockups/v5/data";
+---
+
+<Layout>
+  <section class="hero">
+    <div class="hero-media">
+      <img src={imageUrlsLarge.PRES_salle_attente} alt="L'accueil de l'institut Destination Spa" fetchpriority="high" />
+    </div>
+    <div class="wrap hero-content">
+      <p class="hero-kicker">Institut de beauté & bien-être à {contact.city}, près de Bordeaux</p>
+      <h1>Bien plus qu'un institut… <em>un lieu pour se retrouver.</em></h1>
+      <p class="hero-text">
+        Massages et rituels du monde, Head Spa japonais, soins du visage bio, hammam et sauna : le temps d'un soin,
+        vous partez ailleurs.
+      </p>
+      <div class="actions">
+        <a href="/v5/reserver/" class="btn btn-lg"><Icon name="calendar" /> Prendre rendez-vous</a>
+        <a href="/v5/quiz/" class="btn btn-lg btn-ghost"><Icon name="sparkles" /> Quel soin est fait pour moi ?</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="choix-title">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 class="title" id="choix-title">Que souhaitez-vous faire ?</h2>
+      </div>
+      <ul class="choices">
+        {
+          sections.map((s) => (
+            <li data-reveal>
+              <a href={s.href} class="choice">
+                <span class="choice-img">
+                  <img src={imageUrls[s.image]} alt="" loading="lazy" />
+                </span>
+                <span class="choice-body">
+                  <span class="choice-icon">
+                    <Icon name={s.icon} size={22} />
+                  </span>
+                  <strong>{s.label}</strong>
+                  <span>{s.text}</span>
+                </span>
+                <Icon name="arrow" class="choice-arrow" />
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <section class="section bg-cream" aria-labelledby="departs-title">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow">Nos soins</p>
+        <h2 class="title" id="departs-title">Choisissez <em>votre destination</em></h2>
+        <p class="lead">Touchez une ligne du tableau pour voir les soins, leurs prix, et réserver.</p>
+      </div>
+      <Board destinations={destinations} title="Prochains départs" />
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="voyages-title">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow">À découvrir</p>
+        <h2 class="title" id="voyages-title">Trois voyages <em>sans quitter {contact.city}</em></h2>
+      </div>
+      <div class="passes">
+        {highlights.map((s) => <Pass soin={s} showDestination />)}
+      </div>
+    </div>
+  </section>
+
+  <section class="section bg-rose" aria-labelledby="avis-title">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow">Ils en parlent</p>
+        <h2 class="title" id="avis-title">Ce que disent nos clientes</h2>
+        <p class="notes">
+          {
+            notes.map((n) => (
+              <a href={n.url} target="_blank" rel="noopener" class="note">
+                <span class="stars" aria-hidden="true">★★★★★</span>
+                <strong>{n.note.toLocaleString("fr-FR")} / 5</strong> sur {n.source}
+                {n.count && <span> · {n.count} avis</span>}
+              </a>
+            ))
+          }
+        </p>
+      </div>
+      <ul class="avis-list">
+        {
+          avis.slice(0, 2).map((a) => (
+            <li class="avis" data-reveal>
+              <span class="stars" aria-label={`${a.stars} étoiles sur 5`}>{"★".repeat(a.stars)}</span>
+              <blockquote>« {a.text} »</blockquote>
+              <p class="avis-meta">Avis vérifié Kalendes · {a.date}</p>
+            </li>
+          ))
+        }
+      </ul>
+      <p class="center-link">
+        <a href="/v5/institut/#avis" class="link">Lire plus d'avis <Icon name="arrow" /></a>
+      </p>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="venir-title">
+    <div class="wrap venir">
+      <div>
+        <p class="eyebrow">Nous rendre visite</p>
+        <h2 class="title" id="venir-title">L'institut <em>vous attend</em></h2>
+        <p class="lead">
+          {contact.street}, {contact.postcode} {contact.city}.<br />Au sud de Bordeaux, sur la route nationale 113.
+        </p>
+        <p><span class="status status-lg" data-open-status={hoursJson}></span></p>
+        <div class="actions">
+          <a href={contact.tel} class="btn btn-ghost"><Icon name="phone" /> {contact.phone}</a>
+          <a href={directions[0].href} target="_blank" rel="noopener" class="btn btn-ghost"><Icon name="navigation" /> Itinéraire</a>
+        </div>
+        <p><a href="/v5/contact/" class="link">Carte, accès et questions fréquentes <Icon name="arrow" /></a></p>
+      </div>
+      <div class="card">
+        <h3>Horaires</h3>
+        <table class="hours">
+          <tbody>
+            {
+              hours.map((h) => (
+                <tr data-day={h.day} class:list={{ "is-closed": !h.hours }}>
+                  <th scope="row">{h.label}</th>
+                  <td>{h.text}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+        <p class="muted small">
+          <a href={maps.google} target="_blank" rel="noopener">{content.home.title} sur Google</a>
+        </p>
+      </div>
+    </div>
+  </section>
+</Layout>

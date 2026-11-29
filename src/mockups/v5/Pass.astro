@@ -1,0 +1,82 @@
+---
+// Carte d'embarquement d'un soin : photo, nom, durée, prix, description, bouton « Réserver ».
+import { imageUrls } from "../../images";
+import { md, type Soin } from "../../lib/site";
+import Icon from "../shared/Icon.astro";
+import { destinationOf, destinationUrl, shortDuration } from "./data";
+
+interface Props {
+  soin: Soin;
+  /** Niveau du titre (h2 sur une page de destination, h3 ailleurs). */
+  heading?: "h2" | "h3";
+  /** Lien « Voir la destination » sous le titre (accueil, quiz). */
+  showDestination?: boolean;
+  /** Toute la description dépliable (pages de destination) ou seulement le résumé. */
+  full?: boolean;
+  /** Ancre #soin-… (une seule fois par page). */
+  anchor?: boolean;
+  /** Bouton : réserver le soin, ou l'offrir en carte cadeau. */
+  action?: { href: string; label: string };
+}
+const { soin, heading: H = "h3", showDestination = false, full = false, anchor = false, action } = Astro.props;
+const destination = destinationOf(soin);
+const [summary, ...rest] = soin.description ?? [];
+const button = action ?? { href: soin.bookingUrl, label: "Réserver" };
+---
+
+<article class:list={["pass", { "pass-no-img": !soin.image }]} id={anchor ? `soin-${soin.key}` : undefined}>
+  {
+    soin.image && (
+      <div class="pass-img">
+        <img src={imageUrls[soin.image]} alt="" loading="lazy" />
+      </div>
+    )
+  }
+  <div class="pass-body">
+    <p class="pass-route" aria-hidden="true">
+      <span>Beautiran</span><span class="pass-line"></span><span>{destination.title}</span>
+    </p>
+    <H class="pass-title">
+      {soin.name}
+      {soin.tags.map((t) => <span class="tag">{t.toLowerCase()}</span>)}
+    </H>
+    {
+      showDestination && (
+        <a href={destinationUrl(destination)} class="pass-dest">
+          Porte {destination.gate} · {destination.title}
+        </a>
+      )
+    }
+    {summary && <p class="pass-text" set:html={md(summary)} />}
+    {
+      full && rest.length > 0 && (
+        <details class="pass-more">
+          <summary>En savoir plus</summary>
+          {rest.map((p) => <p set:html={md(p)} />)}
+        </details>
+      )
+    }
+  </div>
+  <div class="pass-stub">
+    <dl class="pass-facts">
+      {
+        soin.minutes && (
+          <div>
+            <dt>Durée</dt>
+            <dd>{shortDuration(soin.minutes)}</dd>
+          </div>
+        )
+      }
+      <div>
+        <dt>Tarif</dt>
+        <dd>{soin.priceLabel}</dd>
+      </div>
+    </dl>
+    <a href={button.href} class="btn btn-block" data-pass-button>
+      {button.label === "Réserver" ? <Icon name="calendar" /> : <Icon name="gift" />}
+      {button.label}
+      <span class="sr-only"> : {soin.name}</span>
+    </a>
+    <span class="barcode" aria-hidden="true"></span>
+  </div>
+</article>
