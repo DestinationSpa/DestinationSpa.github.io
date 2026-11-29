@@ -1,0 +1,96 @@
+---
+// V4 : toutes les prestations et leurs tarifs sur une seule page, regroupées par destination.
+import { imageUrls } from "../../../images";
+import { booking, md } from "../../../lib/site";
+import Icon from "../../../mockups/shared/Icon.astro";
+import Layout from "../../../mockups/v4/Layout.astro";
+import { destinations, destinationUrl, durationPrice } from "../../../mockups/v4/data";
+---
+
+<Layout title="Prestations & tarifs" description="Toutes les prestations de Destination Spa, avec leur durée et leur prix.">
+  <header class="page-head wrap">
+    <p class="eyebrow">Prestations & tarifs</p>
+    <h1 class="title">Toutes nos destinations, <em>en un coup d'œil.</em></h1>
+    <p class="lead">Chaque prestation avec sa durée et son prix. Touchez un nom pour en découvrir davantage.</p>
+  </header>
+
+  <nav class="tarifs-nav" aria-label="Destinations">
+    <div class="wrap">
+      {destinations.map((d) => <a href={`#${d.slug}`}>{d.title}</a>)}
+    </div>
+  </nav>
+
+  <div class="wrap">
+    {
+      destinations.map((d) => (
+        <section class="tarifs-group" id={d.slug} aria-labelledby={`${d.slug}-title`}>
+          <div class="tarifs-group-head">
+            <div class="arch">
+              <img src={imageUrls[d.image]} alt="" loading="lazy" />
+            </div>
+            <div>
+              <h2 id={`${d.slug}-title`}>{d.title}</h2>
+              <p class="dest-kind">{d.kind}</p>
+              <a href={destinationUrl(d)} class="link">
+                Découvrir <Icon name="arrow" />
+              </a>
+            </div>
+          </div>
+          <ul class="price-list">
+            {d.soins.map((s) => (
+              <li class="price-row">
+                {s.image || s.description ? (
+                  <a href={`${destinationUrl(d)}#soin-${s.key}`} class="price-name">
+                    {s.name} {s.tags.map((t) => <span class="badge">{t}</span>)}
+                  </a>
+                ) : (
+                  <span class="price-name">
+                    {s.name} {s.tags.map((t) => <span class="badge">{t}</span>)}
+                  </span>
+                )}
+                <span class="price-meta">{durationPrice(s)}</span>
+                <a href={s.bookingUrl} class="price-book">
+                  Réserver<span class="sr-only"> {s.name}</span>
+                </a>
+                {!s.image && s.description && (
+                  <div class="price-note">
+                    {s.description.map((p) => (
+                      <p set:html={md(p)} />
+                    ))}
+                  </div>
+                )}
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))
+    }
+  </div>
+
+  <section class="final bg-cream">
+    <div class="wrap">
+      <h2 class="title">Votre destination <em>est choisie&nbsp;?</em></h2>
+      <div class="actions">
+        <a href={booking.url} class="btn">Prendre rendez-vous</a>
+        <a href={booking.giftCards} class="btn btn-ghost">Offrir une parenthèse</a>
+      </div>
+    </div>
+  </section>
+</Layout>
+
+<script>
+  // Met en valeur, dans la barre du haut, la destination affichée à l'écran.
+  const links = [...document.querySelectorAll<HTMLAnchorElement>(".tarifs-nav a")];
+  const observer = new IntersectionObserver(
+    (entries) => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        const link = links.find((a) => a.hash === `#${entry.target.id}`);
+        links.forEach((a) => a.toggleAttribute("aria-current", a === link));
+        link?.scrollIntoView({ block: "nearest", inline: "center" });
+      }
+    },
+    { rootMargin: "-40% 0px -55% 0px" },
+  );
+  document.querySelectorAll(".tarifs-group").forEach((s) => observer.observe(s));
+</script>

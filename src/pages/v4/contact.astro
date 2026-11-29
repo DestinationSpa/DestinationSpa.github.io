@@ -1,0 +1,100 @@
+---
+// V4 : préparer sa venue — carte (chargée au clic), itinéraires, horaires, contact, FAQ.
+import { booking, contact, directions, faq, hours, hoursJson, maps, md } from "../../lib/site";
+import Icon from "../../mockups/shared/Icon.astro";
+import MapEmbed from "../../mockups/shared/MapEmbed.astro";
+import Layout from "../../mockups/v4/Layout.astro";
+import { socialLinks } from "../../mockups/v4/data";
+---
+
+<Layout title="Contact & accès" description={`Horaires, adresse et itinéraire : ${contact.fullAddress}.`}>
+  <header class="page-head wrap">
+    <p class="eyebrow">Contact & accès</p>
+    <h1 class="title">Préparer <em>votre venue.</em></h1>
+    <p class="lead">Nous vous accueillons à {contact.city}, au sud de Bordeaux. <span class="status" data-open-status={hoursJson}></span></p>
+  </header>
+
+  <section class="wrap contact-layout">
+    <MapEmbed provider="google" class="contact-map" />
+    <div class="venue" style="grid-template-columns:1fr">
+      <div class="venue-card">
+        <h3>Adresse</h3>
+        <p>{contact.street}<br />{`${contact.postcode} ${contact.city}`}</p>
+        <div class="chips">
+          {
+            directions.map((d) => (
+              <a href={d.href} target="_blank" rel="noopener" class="chip">
+                <Icon name={d.icon} /> {d.label}
+              </a>
+            ))
+          }
+        </div>
+      </div>
+      <div class="venue-card">
+        <h3>Horaires</h3>
+        <table class="hours">
+          <tbody>
+            {
+              hours.map((h) => (
+                <tr data-day={h.day} class:list={{ "is-closed": !h.hours }}>
+                  <td>{h.label}</td>
+                  <td>{h.text}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+      <div class="venue-card">
+        <h3>Contact</h3>
+        <div class="contact-lines">
+          <a href={contact.tel}><Icon name="phone" /> {contact.phone}</a>
+          <a href={contact.mailto}><Icon name="mail" /> {contact.email}</a>
+          <a href={contact.vcard} download><Icon name="user-plus" /> Enregistrer le contact</a>
+          <a href={maps.reviews} target="_blank" rel="noopener"><Icon name="star" /> Avis Google</a>
+          {maps.writeReview && <a href={maps.writeReview} target="_blank" rel="noopener"><Icon name="star" /> Laisser un avis Google</a>}
+        </div>
+        <div class="chips">
+          {
+            socialLinks.map((s) => (
+              <a href={s.url} target="_blank" rel="noopener" class="chip">
+                <Icon name={s.id} /> {s.name}
+              </a>
+            ))
+          }
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap-narrow">
+      <div class="section-head center">
+        <p class="eyebrow">Avant le départ</p>
+        <h2 class="title">Vos questions, <em>nos réponses.</em></h2>
+      </div>
+      <div class="faq">
+        {
+          faq.map((f) => (
+            <details>
+              <summary>{f.question}</summary>
+              <div class="answer">
+                <p set:html={md(f.answer)} />
+              </div>
+            </details>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="final bg-cream">
+    <div class="wrap">
+      <h2 class="title">Votre escale <em>vous attend.</em></h2>
+      <div class="actions">
+        <a href={booking.url} class="btn">Prendre rendez-vous</a>
+        <a href={contact.tel} class="btn btn-ghost"><Icon name="phone" /> {contact.phone}</a>
+      </div>
+    </div>
+  </section>
+</Layout>

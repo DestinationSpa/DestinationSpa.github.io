@@ -1,0 +1,505 @@
+---
+// V4 « Destination » — accueil pensé comme un itinéraire :
+// Arrivée → Découverte → Votre destination → L'expérience → Évasion → Retour à soi.
+import { imageUrls, imageUrlsLarge } from "../../images";
+import {
+  booking,
+  contact,
+  content,
+  directions,
+  hours,
+  hoursJson,
+  maps,
+  md,
+} from "../../lib/site";
+import Icon from "../../mockups/shared/Icon.astro";
+import Lotus from "../../mockups/shared/Lotus.astro";
+import Layout from "../../mockups/v4/Layout.astro";
+import Stamp from "../../mockups/v4/Stamp.astro";
+import {
+  avis,
+  notes,
+  destinations,
+  destinationUrl,
+  durationPrice,
+  formatCoordinate,
+  fromPrice,
+  itinerary,
+  marques,
+  rituels,
+  socialLinks,
+  soinUrl,
+  valeurs,
+} from "../../mockups/v4/data";
+import { formatPrice } from "../../lib/site";
+
+const featured = destinations.filter((d) => d.featured);
+const others = destinations.filter((d) => !d.featured);
+const coords = `${formatCoordinate(contact.lat, "N", "S")} · ${formatCoordinate(contact.lon, "E", "O")}`;
+const giftIdeas = ["200-350", "120-50", "150-100"].map((key) => destinations.flatMap((d) => d.soins).find((s) => s.key === key)!);
+const instagram = ["PRES_accueil", "PRES_hammam", "PRES_cabine_soin", "MODG_polynesien", "PRES_salle_attente", "SVGE_absolu"];
+const instagramHandle = contact.socials.instagram?.replace(/^.*instagram\.com\//, "@").replace(/\/$/, "");
+---
+
+<Layout overHero>
+  <nav class="itinerary" data-itinerary aria-label="Votre itinéraire">
+    {itinerary.map((s) => <a href={`#${s.id}`}><span>{s.label}</span></a>)}
+  </nav>
+
+  <!-- 01 · Arrivée -->
+  <section class="hero" id="arrivee">
+    <div class="hero-media">
+      <img src={imageUrlsLarge.MODG_indien} alt="" fetchpriority="high" />
+    </div>
+    <div class="wrap hero-content">
+      <p class="hero-brand" data-reveal><Lotus size={36} /> {content.home.title}</p>
+      <h1 data-reveal style="--delay:1">Et si vous partiez quelques heures… <em>sans aller bien loin&nbsp;?</em></h1>
+      <p class="hero-text" data-reveal style="--delay:2">
+        Votre destination bien-être à {contact.city}, près de Bordeaux. Rituels du monde, Head Spa japonais, soins
+        visage bio, hammam et sauna : le temps d'un soin, vous partez ailleurs.
+      </p>
+      <div class="actions" data-reveal style="--delay:3">
+        <a href={booking.url} class="btn">Prendre rendez-vous</a>
+        <a href="#decouverte" class="btn btn-light">Commencer le voyage</a>
+      </div>
+    </div>
+    <div class="wrap hero-foot">
+      <span>{coords} — {contact.city}</span>
+      <span class="status" data-open-status={hoursJson}></span>
+    </div>
+  </section>
+
+  <!-- 02 · Découverte -->
+  <section class="section" id="decouverte">
+    <div class="wrap">
+      <div class="decouverte">
+        <div class="decouverte-text">
+          <p class="eyebrow" data-reveal>Première escale</p>
+          <h2 class="title" data-reveal>Bien plus qu'un institut… <em>un lieu pour se retrouver.</em></h2>
+          <p class="lead" data-reveal>
+            Un lieu confidentiel dédié au bien-être global, où chaque soin est pensé comme une parenthèse hors du
+            temps. On ne vient pas seulement « faire un soin » : on vient ralentir, respirer, se recentrer.
+          </p>
+          <p class="muted" data-reveal>
+            Un hammam, un sauna japonais, un Head Spa, des rituels inspirés de l'Inde, du Japon, de la Polynésie, de
+            l'Amazonie et de l'Orient. Ici, chaque soin est une invitation au voyage.
+          </p>
+          <blockquote data-reveal>
+            « Vous venez pour un soin. Vous repartez apaisé, recentré, pleinement reconnecté à vous-même. »
+            <footer>Marine, fondatrice</footer>
+          </blockquote>
+        </div>
+        <div class="decouverte-media" data-reveal style="--delay:1">
+          <div class="arch"><img src={imageUrlsLarge.PRES_salle_attente} alt="La salle d'attente de l'institut" loading="lazy" /></div>
+          <img class="inset" src={imageUrls.PRES_cabine_soin} alt="Une cabine de soin" loading="lazy" />
+          <Stamp text="Destination Spa · Beautiran · Bienvenue · " size={112} />
+        </div>
+      </div>
+
+      <ul class="words" aria-label="Ici, on vient pour">
+        {["ralentir", "respirer", "s'évader", "prendre soin de soi"].map((w, i) => <li data-reveal style={`--delay:${i}`}>{w}</li>)}
+      </ul>
+    </div>
+  </section>
+
+  <span class="route" aria-hidden="true"></span>
+
+  <!-- 03 · Choisir sa destination -->
+  <section class="section" id="destinations">
+    <div class="wrap">
+      <div class="section-head center">
+        <p class="eyebrow" data-reveal>Choisissez votre destination</p>
+        <h2 class="title" data-reveal>Où souhaitez-vous vous évader <em>aujourd'hui&nbsp;?</em></h2>
+        <p class="lead" data-reveal>Chaque soin est une destination. Laissez-vous guider par vos envies du moment.</p>
+      </div>
+
+      <div class="dest-grid">
+        {
+          featured.map((d, i) => (
+            <article class="dest" data-reveal>
+              <span class="dest-index">Escale {String(i + 1).padStart(2, "0")}</span>
+              <div class="dest-media">
+                <img src={imageUrlsLarge[d.image]} alt="" loading="lazy" data-parallax="-30" />
+              </div>
+              <div class="dest-body">
+                <span class="dest-kind">{d.kind} · dès {formatPrice(fromPrice(d))}</span>
+                <h3>{d.title}</h3>
+                <p>{d.phrase}</p>
+                <a href={destinationUrl(d)} class="btn btn-sm btn-ghost">
+                  Découvrir <span class="sr-only">{d.title}</span>
+                </a>
+              </div>
+            </article>
+          ))
+        }
+      </div>
+
+      <div class="more-dest">
+        <h3 data-reveal>Et d'autres escales, <em>tout aussi douces</em></h3>
+        <div class="more-dest-list">
+          {
+            others.map((d) => (
+              <a href={destinationUrl(d)} class="mini-dest" data-reveal>
+                <div class="arch">
+                  <img src={imageUrls[d.image]} alt="" loading="lazy" />
+                </div>
+                <em>{d.kind}</em>
+                <strong>{d.title}</strong>
+                <span>{d.phrase}</span>
+              </a>
+            ))
+          }
+        </div>
+      </div>
+
+      <p class="all-link" data-reveal>
+        <a href="/v4/prestations/" class="link">Toutes les prestations et leurs tarifs <Icon name="arrow" /></a>
+      </p>
+    </div>
+  </section>
+
+  <!-- Rituels signature -->
+  <section class="section bg-cream" id="rituels" aria-labelledby="rituels-title">
+    <div class="wrap">
+      <div class="section-head center">
+        <p class="eyebrow" data-reveal>Les rituels signature</p>
+        <h2 class="title" id="rituels-title" data-reveal>Six voyages, <em>une seule adresse.</em></h2>
+      </div>
+
+      <div class="rituels-tabs" role="tablist" aria-label="Destinations" data-reveal>
+        {
+          rituels.map((r, i) => (
+            <button type="button" role="tab" id={`tab-${i}`} aria-controls={`rituel-${i}`} aria-selected={i === 0 ? "true" : "false"} tabindex={i === 0 ? 0 : -1}>
+              {r.place}
+            </button>
+          ))
+        }
+      </div>
+
+      <div class="rituels-stage" data-reveal>
+        {
+          rituels.map((r, i) => (
+            <article class:list={["rituel", { "is-active": i === 0 }]} id={`rituel-${i}`} role="tabpanel" aria-labelledby={`tab-${i}`} hidden={i !== 0}>
+              <div class="rituel-media">
+                <img src={imageUrlsLarge[r.image]} alt="" loading="lazy" />
+              </div>
+              <div>
+                <p class="rituel-place script">{r.place}</p>
+                <h3>{r.soin.name}</h3>
+                <p class="meta">{durationPrice(r.soin)}</p>
+                <p class="rituel-notes">{r.notes}</p>
+                <p class="rituel-text" set:html={md(r.soin.summary ?? "")} />
+                <div class="actions">
+                  <a href={soinUrl(r.soin)} class="btn btn-ghost">Découvrir</a>
+                  <a href={r.soin.bookingUrl} class="btn">Réserver</a>
+                </div>
+              </div>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- 04 · L'expérience -->
+  <section class="section" id="experience">
+    <div class="wrap">
+      <div class="section-head center">
+        <p class="eyebrow" data-reveal>L'expérience Destination Spa</p>
+        <h2 class="title" data-reveal>Votre voyage <em>commence ici.</em></h2>
+      </div>
+      <ul class="valeurs">
+        {
+          valeurs.map((v, i) => (
+            <li data-reveal style={`--delay:${i}`}>
+              <span class="num">{["I", "II", "III", "IV"][i]}</span>
+              <h3>{v.title}</h3>
+              <p>{v.text}</p>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <section class="section bg-sand" id="marine">
+    <div class="wrap marine">
+      <div class="marine-photo" data-reveal>
+        <div class="arch"><img src={imageUrlsLarge.PRES_marine} alt="Marine, dans son institut" loading="lazy" /></div>
+        <Stamp text="Esthéticienne · bio-esthéticienne · " size={104} />
+      </div>
+      <div class="marine-text">
+        <p class="eyebrow" data-reveal>L'univers de Marine</p>
+        <h2 class="title" data-reveal>Derrière chaque escale, <em>une passion.</em></h2>
+        <p class="marine-role" data-reveal>Esthéticienne et fondatrice de {content.home.title}</p>
+        <p data-reveal>
+          « Très tôt, j'ai été marquée par les personnes autour de moi qui, à force de donner aux autres, s'oubliaient
+          elles-mêmes. C'est de cette prise de conscience qu'est né {content.home.title} : un espace pour ralentir,
+          respirer et se recentrer.
+        </p>
+        <p data-reveal>
+          Chaque personne est unique, chaque peau, chaque besoin l'est aussi. Avant chaque prestation, un temps
+          d'échange permet d'adapter le soin avec justesse. »
+        </p>
+        <p class="marine-signature script" data-reveal>Marine</p>
+        <ul class="facts" data-reveal>
+          <li>Esthéticienne diplômée & bio-esthéticienne</li>
+          <li>Experte minceur & madérothérapie</li>
+          <li>Produits naturels, bio & français</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="avis" aria-labelledby="avis-title">
+    <div class="wrap">
+      <div class="section-head center">
+        <p class="eyebrow" data-reveal>Carnet de retours</p>
+        <h2 class="title" id="avis-title" data-reveal>Elles sont revenues de leur voyage <em>avec le sourire.</em></h2>
+        <p class="notes" data-reveal>
+          {
+            notes.map((n) => (
+              <a href={n.url} target="_blank" rel="noopener">
+                <span class="stars" aria-hidden="true">★</span> <strong>{n.note.toLocaleString("fr-FR")}</strong> / 5 sur {n.source}
+                {n.count && <span class="muted"> ({n.count} avis)</span>}
+              </a>
+            ))
+          }
+        </p>
+      </div>
+      <ul class="avis-list">
+        {
+          avis.map((a, i) => (
+            <li class="avis-item" data-reveal style={`--delay:${i}`}>
+              <span class="stars" aria-label={`${a.stars} étoiles sur 5`}>{"★".repeat(a.stars)}</span>
+              <blockquote>« {a.text} »</blockquote>
+              <footer>Avis vérifié Kalendes · {a.date}</footer>
+            </li>
+          ))
+        }
+      </ul>
+      <div class="actions avis-actions" data-reveal>
+        <a href={maps.reviews} class="btn btn-ghost" target="_blank" rel="noopener">Lire les avis Google</a>
+        {maps.writeReview && <a href={maps.writeReview} class="btn btn-ghost" target="_blank" rel="noopener">Laisser un avis</a>}
+      </div>
+    </div>
+  </section>
+
+  <!-- 05 · Évasion -->
+  <section class="panorama" id="evasion">
+    <img src={imageUrlsLarge.RICO_sabi_sabi} alt="" loading="lazy" data-parallax="70" />
+    <div class="wrap" data-reveal>
+      <span class="script">Respirez…</span>
+      <p>Le voyage commence au moment où l'on ralentit.</p>
+    </div>
+  </section>
+
+  <section class="section bg-cream" id="cadeaux">
+    <div class="wrap cadeaux">
+      <div>
+        <p class="eyebrow" data-reveal>Cartes cadeaux</p>
+        <h2 class="title" data-reveal>Offrez <em>une destination.</em></h2>
+        <p class="lead" data-reveal>
+          Et si le plus beau cadeau était une parenthèse&nbsp;? Une évasion, un moment pour soi, à vivre quand on le
+          souhaite.
+        </p>
+        <ul class="ideas" data-reveal>
+          {
+            giftIdeas.map((s) => (
+              <li>
+                <strong>{s.name}</strong>
+                <span>{durationPrice(s)}</span>
+              </li>
+            ))
+          }
+        </ul>
+        <div class="actions" data-reveal>
+          <a href={booking.giftCards} class="btn"><Icon name="gift" /> Offrir une parenthèse</a>
+        </div>
+      </div>
+
+      <div class="ticket-wrap" data-reveal style="--delay:1">
+        <div class="ticket" role="img" aria-label="Un billet cadeau Destination Spa">
+          <div class="ticket-main">
+            <span class="ticket-brand"><Lotus size={30} /> {content.home.title}</span>
+            <p class="ticket-title script">Billet cadeau</p>
+            <dl class="ticket-fields">
+              <div><dt>Pour</dt><dd></dd></div>
+              <div><dt>De la part de</dt><dd></dd></div>
+              <div><dt>Destination</dt><dd>Une parenthèse</dd></div>
+              <div><dt>Départ</dt><dd>Quand vous voulez</dd></div>
+            </dl>
+          </div>
+          <div class="ticket-stub">
+            <span>{contact.city}</span>
+            <span>Bon voyage</span>
+          </div>
+        </div>
+        <Stamp text="Offert avec douceur · Destination Spa · " size={96} />
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="boutique">
+    <div class="wrap boutique">
+      <div class="boutique-media" data-reveal>
+        <img src={imageUrlsLarge.PRES_accueil} alt="Les produits à l'accueil de l'institut" loading="lazy" data-parallax="-30" />
+      </div>
+      <div>
+        <p class="eyebrow" data-reveal>La boutique</p>
+        <h2 class="title" data-reveal>Rapporter un peu <em>du voyage chez soi.</em></h2>
+        <p class="lead" data-reveal>
+          Des souvenirs de votre escale, pour prolonger l'expérience : des produits naturels, biologiques et fabriqués
+          en France, choisis pour leur efficacité, leur sensorialité et leurs valeurs.
+        </p>
+        <div class="marques">
+          {
+            marques.map((m, i) => (
+              <article class="marque" data-reveal style={`--delay:${i}`}>
+                <img src={imageUrls[m.image]} alt="" loading="lazy" />
+                <div>
+                  <h3>{m.name}</h3>
+                  <p>{m.text}</p>
+                </div>
+              </article>
+            ))
+          }
+        </div>
+        <div class="actions" data-reveal style="margin-top:28px">
+          <a href={booking.shop} class="btn">Découvrir la boutique en ligne</a>
+        </div>
+        <p class="muted" data-reveal style="margin-top:12px;font-size:0.92rem">
+          Click & Collect : commandez en ligne, retirez votre commande à l'institut.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 06 · Retour à soi -->
+  <section class="section bg-rose" id="retour">
+    <div class="wrap">
+      <div class="section-head center">
+        <p class="eyebrow" data-reveal>Retour à soi</p>
+        <h2 class="title" data-reveal>Préparer <em>votre venue.</em></h2>
+        <p class="lead" data-reveal>À {contact.city}, au sud de Bordeaux, sur la route nationale 113.</p>
+      </div>
+      <div class="venue">
+        <div class="venue-card" data-reveal>
+          <h3>Horaires</h3>
+          <table class="hours">
+            <tbody>
+              {
+                hours.map((h) => (
+                  <tr data-day={h.day} class:list={{ "is-closed": !h.hours }}>
+                    <td>{h.label}</td>
+                    <td>{h.text}</td>
+                  </tr>
+                ))
+              }
+            </tbody>
+          </table>
+          <p class="status" data-open-status={hoursJson}></p>
+        </div>
+        <div class="venue-card" data-reveal style="--delay:1">
+          <h3>Adresse</h3>
+          <p>
+            {contact.street}<br />{`${contact.postcode} ${contact.city}`}
+          </p>
+          <div class="chips">
+            {
+              directions.map((d) => (
+                <a href={d.href} target="_blank" rel="noopener" class="chip">
+                  <Icon name={d.icon} /> {d.label}
+                </a>
+              ))
+            }
+          </div>
+        </div>
+        <div class="venue-card" data-reveal style="--delay:2">
+          <h3>Contact</h3>
+          <div class="contact-lines">
+            <a href={contact.tel}><Icon name="phone" /> {contact.phone}</a>
+            <a href={contact.mailto}><Icon name="mail" /> {contact.email}</a>
+            <a href={contact.vcard} download><Icon name="user-plus" /> Enregistrer le contact</a>
+          </div>
+          <a href="/v4/contact/" class="link">Carte, accès et questions fréquentes <Icon name="arrow" /></a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="reseaux">
+    <div class="wrap reseaux">
+      <div>
+        <p class="eyebrow" data-reveal>Le voyage continue</p>
+        <h2 class="title" data-reveal>Retrouvez-nous <em>entre deux escales.</em></h2>
+        <ul class="reseau-list" style="margin-top:32px">
+          {
+            socialLinks.map((s, i) => (
+              <li data-reveal style={`--delay:${i}`}>
+                <a href={s.url} target="_blank" rel="noopener" class="reseau">
+                  <Icon name={s.id} size={30} />
+                  <span>
+                    <strong>{s.name}</strong>
+                    <span>{s.text}</span>
+                  </span>
+                  <Icon name="arrow" class="arrow" />
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+      <div data-reveal style="--delay:1">
+        <div class="insta-grid">
+          {
+            instagram.map((name) => (
+              <a href={contact.socials.instagram} target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">
+                <img src={imageUrls[name]} alt="" loading="lazy" />
+              </a>
+            ))
+          }
+        </div>
+        <p class="insta-handle">{instagramHandle} sur Instagram</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="final bg-cream">
+    <div class="wrap">
+      <Stamp text="Destination Spa · Beautiran · Bon voyage · " size={110} />
+      <h2 class="title" data-reveal>Quelle sera votre <em>prochaine destination&nbsp;?</em></h2>
+      <div class="actions" data-reveal>
+        <a href={booking.url} class="btn">Prendre rendez-vous</a>
+        <a href="/v4/prestations/" class="btn btn-ghost">Choisir ma destination</a>
+      </div>
+    </div>
+  </section>
+</Layout>
+
+<script>
+  // Rituels signature : onglets (clic, flèches du clavier), fondu lent entre deux destinations.
+  const tabs = [...document.querySelectorAll<HTMLButtonElement>(".rituels-tabs [role=tab]")];
+  const panels = tabs.map((t) => document.getElementById(t.getAttribute("aria-controls")!)!);
+  // Les panneaux restent dans la page (fondu CSS) : on retire « hidden » posé pour le rendu sans JavaScript.
+  panels.forEach((p) => (p.hidden = false));
+  function select(index: number, focus = false) {
+    tabs.forEach((t, i) => {
+      const active = i === index;
+      t.setAttribute("aria-selected", String(active));
+      t.tabIndex = active ? 0 : -1;
+      panels[i]!.classList.toggle("is-active", active);
+      panels[i]!.inert = !active;
+    });
+    if (focus) tabs[index]!.focus();
+    tabs[index]!.scrollIntoView({ block: "nearest", inline: "center", behavior: "smooth" });
+  }
+  tabs.forEach((tab, i) => {
+    tab.addEventListener("click", () => select(i));
+    tab.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowRight") select((i + 1) % tabs.length, true);
+      if (e.key === "ArrowLeft") select((i - 1 + tabs.length) % tabs.length, true);
+    });
+  });
+  panels.forEach((p, i) => (p.inert = i !== 0));
+</script>

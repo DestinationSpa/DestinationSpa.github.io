@@ -1,0 +1,159 @@
+---
+// V4 : une page par destination, avec ses soins présentés de façon éditoriale.
+import { imageUrls, imageUrlsLarge } from "../../../images";
+import { booking, formatPrice, md, plain } from "../../../lib/site";
+import Icon from "../../../mockups/shared/Icon.astro";
+import Layout from "../../../mockups/v4/Layout.astro";
+import { destinations, destinationUrl, durationPrice, fromPrice, type Destination } from "../../../mockups/v4/data";
+
+export function getStaticPaths() {
+  return destinations.map((destination, i) => ({
+    params: { slug: destination.slug },
+    props: {
+      destination,
+      prev: destinations[(i - 1 + destinations.length) % destinations.length]!,
+      next: destinations[(i + 1) % destinations.length]!,
+    },
+  }));
+}
+
+interface Props {
+  destination: Destination;
+  prev: Destination;
+  next: Destination;
+}
+const { destination: d, prev, next } = Astro.props;
+const withImage = d.soins.filter((s) => s.image);
+const withoutImage = d.soins.filter((s) => !s.image);
+/** Un texte long ou en plusieurs paragraphes s'ouvre avec « Découvrir ». */
+const isLong = (paragraphs: string[] = []) => paragraphs.length > 1 || plain(paragraphs[0] ?? "").length > 230;
+---
+
+<Layout title={d.title} description={`${d.kind} : ${d.phrase}`} overHero>
+  <section class="dest-hero">
+    <img src={imageUrlsLarge[d.image]} alt="" fetchpriority="high" data-parallax="50" />
+    <div class="wrap dest-hero-content">
+      <p class="eyebrow" data-reveal>Destination · {d.kind}</p>
+      <h1 data-reveal style="--delay:1">{d.title}</h1>
+      <p class="dest-hero-phrase" data-reveal style="--delay:2">{d.phrase}</p>
+      <p class="dest-hero-meta" data-reveal style="--delay:2">
+        {d.mood && <span>{d.mood}</span>}
+        <span>{d.soins.length} {d.soins.length > 1 ? "expériences" : "expérience"} · dès {formatPrice(fromPrice(d))}</span>
+      </p>
+      <div class="actions" data-reveal style="--delay:3">
+        <a href={booking.url} class="btn">Prendre rendez-vous</a>
+        <a href="#soins" class="btn btn-light">Voir les soins</a>
+      </div>
+    </div>
+  </section>
+
+  {
+    d.intro.length > 0 && (
+      <section class="section" style="padding-bottom:0">
+        <div class="wrap dest-intro" data-reveal>
+          {d.intro.map((p) => (
+            <p set:html={md(p)} />
+          ))}
+        </div>
+        <span class="route" aria-hidden="true" style="margin-top:48px" />
+      </section>
+    )
+  }
+
+  <section class="section" id="soins">
+    <div class="wrap">
+      {
+        withImage.length > 0 && (
+          <div class="soins">
+            {withImage.map((s) => (
+              <article class="soin" id={`soin-${s.key}`}>
+                <div class="soin-media" data-reveal>
+                  <img src={imageUrlsLarge[s.image!]} alt="" loading="lazy" />
+                </div>
+                <div data-reveal style="--delay:1">
+                  <h2>
+                    {s.name} {s.tags.map((t) => <span class="badge">{t}</span>)}
+                  </h2>
+                  <p class="meta">{durationPrice(s)}</p>
+                  {s.description && (
+                    <div class="soin-text">
+                      {isLong(s.description) ? (
+                        <>
+                          <p class="preview" set:html={md(s.description[0]!)} />
+                          <details class="soin-more">
+                            <summary class="link">Découvrir</summary>
+                            <div class="full">
+                              {s.description.map((p) => (
+                                <p set:html={md(p)} />
+                              ))}
+                            </div>
+                          </details>
+                        </>
+                      ) : (
+                        s.description.map((p) => <p set:html={md(p)} />)
+                      )}
+                    </div>
+                  )}
+                  <div class="soin-actions">
+                    <a href={s.bookingUrl} class="btn">
+                      Réserver <span class="sr-only">{s.name}</span>
+                    </a>
+                  </div>
+                </div>
+              </article>
+            ))}
+          </div>
+        )
+      }
+
+      {
+        withoutImage.length > 0 && (
+          <div class="wrap-narrow" style={withImage.length ? "margin-top:96px" : undefined}>
+            <ul class="price-list" data-reveal>
+              {withoutImage.map((s) => (
+                <li class="price-row" id={`soin-${s.key}`}>
+                  <span class="price-name">
+                    {s.name} {s.tags.map((t) => <span class="badge">{t}</span>)}
+                  </span>
+                  <span class="price-meta">{durationPrice(s)}</span>
+                  {s.description && (
+                    <div class="price-note">
+                      {s.description.map((p) => (
+                        <p set:html={md(p)} />
+                      ))}
+                    </div>
+                  )}
+                </li>
+              ))}
+            </ul>
+            <div class="actions" style="margin-top:32px;justify-content:center">
+              <a href={booking.url} class="btn">Prendre rendez-vous</a>
+            </div>
+          </div>
+        )
+      }
+    </div>
+  </section>
+
+  <section class="section bg-cream">
+    <div class="wrap">
+      <div class="section-head center" style="margin-bottom:32px">
+        <p class="eyebrow">Poursuivre le voyage</p>
+        <h2 class="title">Vers une <em>autre escale</em></h2>
+      </div>
+      <nav class="pager" aria-label="Autres destinations">
+        <a href={destinationUrl(prev)}>
+          <img src={imageUrls[prev.image]} alt="" loading="lazy" />
+          <span><small>← Escale précédente · {prev.kind}</small><strong>{prev.title}</strong></span>
+        </a>
+        <a href={destinationUrl(next)} class="next">
+          <img src={imageUrls[next.image]} alt="" loading="lazy" />
+          <span><small>{next.kind} · Escale suivante →</small><strong>{next.title}</strong></span>
+        </a>
+      </nav>
+      <p class="all-link">
+        <a href="/v4/prestations/" class="link">Toutes les prestations et leurs tarifs <Icon name="arrow" /></a>
+      </p>
+    </div>
+  </section>
+</Layout>

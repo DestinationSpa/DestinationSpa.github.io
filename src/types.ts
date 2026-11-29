@@ -51,6 +51,8 @@ export interface Content {
       mapsUrl: string;
       /** Position GPS [latitude, longitude] : carte et itinéraires (Google Maps, Waze, Plans). */
       coordinates: [latitude: number, longitude: number];
+      /** Identifiant de la fiche Google (« ChIJ… ») : liens vers les avis Google et « laisser un avis ». */
+      googlePlaceId?: string;
       /** La clé est le nom de l'icône dans public/icons/ (ex : "facebook" → facebook.svg). */
       socials: Record<string, string>;
     };

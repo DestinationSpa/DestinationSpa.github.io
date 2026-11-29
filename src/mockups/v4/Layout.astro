@@ -1,0 +1,175 @@
+---
+// Maquette V4 « Destination » : la charte de l'institut (terracotta #CA9178, rose #E3BBAA,
+// neutres chauds), Playfair Display + Aleo, et le voyage comme fil rouge, par petites touches.
+import "@fontsource-variable/playfair-display";
+import "@fontsource-variable/playfair-display/wght-italic.css";
+import "@fontsource-variable/aleo";
+import "@fontsource-variable/aleo/wght-italic.css";
+import "@fontsource-variable/jost";
+import "@fontsource/parisienne";
+import "./v4.css";
+import { booking, contact, content, directions, hoursJson, hoursSummary } from "../../lib/site";
+import Head from "../shared/Head.astro";
+import Icon from "../shared/Icon.astro";
+import Lotus from "../shared/Lotus.astro";
+import VersionSwitcher from "../shared/VersionSwitcher.astro";
+import { socialLinks } from "./data";
+
+interface Props {
+  title?: string;
+  description?: string;
+  /** En-tête transparent au-dessus d'une grande photo, jusqu'au défilement. */
+  overHero?: boolean;
+}
+const { title, description, overHero = false } = Astro.props;
+const path = Astro.url.pathname;
+
+const nav = [
+  { href: "/v4/prestations/", label: "Prestations" },
+  { href: "/v4/#experience", label: "L'expérience" },
+  { href: "/v4/#marine", label: "À propos" },
+  { href: "/v4/#cadeaux", label: "Cartes cadeaux" },
+  { href: "/v4/#boutique", label: "Boutique" },
+  { href: "/v4/contact/", label: "Contact" },
+];
+const current = (href: string) =>
+  (!href.includes("#") && path.startsWith(href)) || (href === "/v4/prestations/" && path.startsWith("/v4/destinations/"));
+---
+
+<!doctype html>
+<html lang="fr">
+  <head>
+    <Head title={title} description={description} themeColor="#fbf7f1" />
+  </head>
+  <body class:list={{ "over-hero": overHero }}>
+    <a class="skip" href="#contenu">Aller au contenu</a>
+
+    <header class="header" data-header>
+      <div class="wrap header-inner">
+        <a href="/v4/" class="brand" aria-label={`${content.home.title}, accueil`}>
+          <Lotus size={34} />
+          <span>Destination <em>Spa</em></span>
+        </a>
+        <nav class="nav" aria-label="Navigation principale">
+          {
+            nav.map((n) => (
+              <a href={n.href} aria-current={current(n.href) ? "page" : undefined}>
+                {n.label}
+              </a>
+            ))
+          }
+        </nav>
+        <a href={booking.url} class="btn btn-sm header-cta">Prendre rendez-vous</a>
+        <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="menu" data-menu-toggle>
+          <span class="menu-lines" aria-hidden="true"><span></span><span></span></span>
+          <span class="sr-only">Menu</span>
+        </button>
+      </div>
+    </header>
+
+    <div class="menu" id="menu" data-menu hidden>
+      <nav class="menu-nav" aria-label="Menu">
+        <a href="/v4/">Accueil</a>
+        {nav.map((n) => <a href={n.href}>{n.label}</a>)}
+      </nav>
+      <div class="menu-foot">
+        <a href={booking.url} class="btn">Prendre rendez-vous</a>
+        <a href={contact.tel} class="menu-phone"><Icon name="phone" /> {contact.phone}</a>
+        <p class="status" data-open-status={hoursJson}></p>
+      </div>
+    </div>
+
+    <main id="contenu">
+      <slot />
+    </main>
+
+    <footer class="footer">
+      <div class="wrap">
+        <div class="footer-top">
+          <a href="/v4/" class="brand brand-light">
+            <Lotus size={40} />
+            <span>Destination <em>Spa</em></span>
+          </a>
+          <p class="footer-signature">Bien plus qu'un institut… <em>un lieu pour se retrouver.</em></p>
+        </div>
+
+        <div class="footer-grid">
+          <div>
+            <h2>Nous trouver</h2>
+            <p>
+              {contact.street}<br />
+              {`${contact.postcode} ${contact.city}`}
+            </p>
+            <p>
+              <a href={contact.tel}>{contact.phone}</a><br />
+              <a href={contact.mailto}>{contact.email}</a>
+            </p>
+            <p class="footer-inline">
+              Itinéraire :{" "}
+              {directions.map((d, i) => <>{i > 0 && " · "}<a href={d.href} target="_blank" rel="noopener">{d.label}</a></>)}
+            </p>
+          </div>
+          <div>
+            <h2>Horaires</h2>
+            <ul class="footer-hours">
+              {
+                hoursSummary.map((g) => (
+                  <li>
+                    <span>{g.days}</span>
+                    <span>{g.text}</span>
+                  </li>
+                ))
+              }
+            </ul>
+            <p class="status status-light" data-open-status={hoursJson}></p>
+          </div>
+          <div>
+            <h2>Réserver</h2>
+            <ul>
+              <li><a href={booking.url}>Prendre rendez-vous</a></li>
+              <li><a href={booking.giftCards}>Offrir une carte cadeau</a></li>
+              <li><a href="/v4/prestations/">Prestations & tarifs</a></li>
+              <li><a href="/v4/contact/">Préparer sa venue</a></li>
+            </ul>
+          </div>
+          <div>
+            <h2>Suivre le voyage</h2>
+            <ul>
+              {
+                socialLinks.map((s) => (
+                  <li>
+                    <a href={s.url} target="_blank" rel="noopener" class="footer-social">
+                      <Icon name={s.id} /> {s.name}
+                    </a>
+                  </li>
+                ))
+              }
+            </ul>
+          </div>
+        </div>
+
+        <div class="footer-bottom">
+          <span>© {new Date().getFullYear()} {content.home.title} · {contact.city}</span>
+          <span>
+            <a href="/v4/mentions-legales/">Mentions légales</a>{" · "}
+            <a href="/v4/mentions-legales/#confidentialite">Politique de confidentialité</a>
+          </span>
+        </div>
+      </div>
+    </footer>
+
+    <nav class="mobile-bar" aria-label="Accès rapide">
+      <a href={contact.tel} class="mobile-bar-icon"><Icon name="phone" size={20} /><span>Appeler</span></a>
+      <a href={booking.url} class="btn">Prendre rendez-vous</a>
+      <a href={directions[0].href} target="_blank" rel="noopener" class="mobile-bar-icon"
+        ><Icon name="navigation" size={20} /><span>Y aller</span></a
+      >
+    </nav>
+
+    <VersionSwitcher />
+    <script>
+      import "../../lib/open-status";
+      import "./motion";
+    </script>
+  </body>
+</html>

@@ -125,6 +125,8 @@ export const abonnements = ["200-50", "100-400", "150-280"].map((key) => allSoin
 export const booking = {
   url: bookingUrl,
   giftCards: `${bookingUrl}?pageAtStart=gift`,
+  /** Boutique en ligne Kalendes (Click & Collect). */
+  shop: `${bookingUrl}?pageAtStart=buy`,
 };
 
 // ---------------------------------------------------------------- contact et accès
@@ -157,9 +159,11 @@ export const contact = {
 /** Liens vers les applications de navigation et de cartes. */
 export const maps = {
   /** Fiche Google de l'institut (avis, photos, horaires). */
-  google: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(placeQuery)}`,
+  google: contacts.mapsUrl,
   /** Itinéraire Google Maps depuis la position du visiteur. */
-  googleDirections: `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(placeQuery)}`,
+  googleDirections:
+    `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(placeQuery)}` +
+    (contacts.googlePlaceId ? `&destination_place_id=${contacts.googlePlaceId}` : ""),
   waze: `https://waze.com/ul?ll=${lat},${lon}&navigate=yes`,
   apple: `https://maps.apple.com/?daddr=${lat},${lon}&q=${encodeURIComponent(content.home.title)}`,
   /** Carte Google intégrée (dépose des cookies Google : à charger après un clic). */
@@ -167,8 +171,12 @@ export const maps = {
   /** Carte OpenStreetMap intégrée (sans cookies). */
   osmEmbed: `https://www.openstreetmap.org/export/embed.html?bbox=${lon - 0.012},${lat - 0.006},${lon + 0.012},${lat + 0.006}&layer=mapnik&marker=${lat},${lon}`,
   osm: `https://www.openstreetmap.org/?mlat=${lat}&mlon=${lon}#map=16/${lat}/${lon}`,
-  /** Avis Google : la fiche Google s'ouvre sur l'institut, avec ses avis. */
-  reviews: `https://www.google.com/search?q=${encodeURIComponent(placeQuery + " avis")}`,
+  /** Avis Google : la liste des avis de la fiche de l'institut. */
+  reviews: contacts.googlePlaceId
+    ? `https://search.google.com/local/reviews?placeid=${contacts.googlePlaceId}`
+    : `https://www.google.com/search?q=${encodeURIComponent(placeQuery + " avis")}`,
+  /** Formulaire Google « laisser un avis » (null sans identifiant de fiche). */
+  writeReview: contacts.googlePlaceId ? `https://search.google.com/local/writereview?placeid=${contacts.googlePlaceId}` : null,
 };
 
 /** Boutons « itinéraire », dans l'ordre d'affichage. */
@@ -302,13 +310,13 @@ const find = (key: string) => allSoins.find((s) => s.key === key)!;
 
 /**
  * NOUVEAU CONTENU (à relire) : réponses rédigées uniquement à partir des informations
- * déjà présentes dans content.ts. Markdown accepté.
+ * de content.ts et des fiches Kalendes. Markdown accepté.
  */
 export const faq: { question: string; answer: string }[] = [
   {
     question: "Quels produits utilisez-vous ?",
     answer:
-      "Des produits naturels et/ou biologiques, de fabrication française, sélectionnés pour leur efficacité et les engagements des marques : *Ekia* pour les soins du visage bio, *1944 Paris* pour le maquillage et le vernis semi-permanent vegan. Nos cires d'épilation contiennent de la résine de pin et du beurre de karité.",
+      `Des produits naturels et/ou biologiques, de fabrication française, sélectionnés pour leur efficacité et les engagements des marques : *Ekia* pour les soins du visage bio, *1944 Paris* pour le maquillage et le vernis semi-permanent vegan. Nos cires d'épilation contiennent de la résine de pin et du beurre de karité. Les produits sont aussi en vente dans la [boutique en ligne](${booking.shop}), à retirer à l'institut.`,
   },
   {
     question: "Mes soins seront-ils adaptés à ma peau ?",
@@ -317,7 +325,7 @@ export const faq: { question: string; answer: string }[] = [
   },
   {
     question: "Proposez-vous des soins pour les enfants et les adolescents ?",
-    answer: `Oui : la *Mini-escale bien-être* (${find("250-100").duration}, ${find("250-100").priceLabel}) dès 6 ans, puis le *Soin du dos anti-stress* et le *Soin du visage détox* dès 12 ans.`,
+    answer: `Oui : la *Mini-escale bien-être* (${find("250-100").duration}, ${find("250-100").priceLabel}) dès 6 ans, puis le *Soin du dos anti-stress* et le *Soin visage bio-actif purifiant* dès 12 ans.`,
   },
   {
     question: "Comment se passe une cure minceur ?",
@@ -325,7 +333,20 @@ export const faq: { question: string; answer: string }[] = [
   },
   {
     question: "Existe-t-il des abonnements ?",
-    answer: `Oui : le *Passeport* (5 massages d'une heure au choix pendant 1 an, ${find("200-50").priceLabel}), l'*Abonnement annuel soin visage* (${find("100-400").priceLabel}) et l'*Abonnement sauna japonais* (12 séances dont 2 offertes, ${find("150-280").priceLabel}).`,
+    answer: `Oui : le *Passeport* (5 massages d'une heure au choix pendant 1 an, ${find("200-50").priceLabel}), les cures de 6 soins visage (*Sublime & Ridoki*, *Dermo Soin Perfecteur*), l'*Abonnement sauna japonais* (12 séances dont 2 offertes, ${find("150-280").priceLabel}), et des forfaits en épilation définitive et en photorajeunissement.`,
+  },
+  {
+    question: "Peut-on venir à deux ?",
+    answer: `Oui : le *Hammam Duo* (${find("150-310").duration}, ${find("150-310").priceLabel}) se partage, et le hammam est privatisable jusqu'à 3 personnes.`,
+  },
+  {
+    question: "Comment se passe l'épilation définitive ?",
+    answer: `La première visite commence par un *diagnostic et un test flash* (${find("310-50").priceLabel}). Les séances se font ensuite à la lumière pulsée (IPL), à l'unité ou en forfait.`,
+  },
+  {
+    question: "Le hammam et le sauna sont-ils déconseillés dans certains cas ?",
+    answer:
+      "Oui. Le hammam est déconseillé aux femmes enceintes et en cas de maladies cardiovasculaires, troubles respiratoires, affections cutanées, fièvre ou symptômes grippaux. Le sauna japonais est déconseillé notamment pendant la grossesse, avec un pacemaker, en cas d'insuffisance cardiaque, d'épilepsie ou de problèmes veineux. En cas de doute, demandez conseil à l'institut.",
   },
   {
     question: "Peut-on offrir un soin ?",

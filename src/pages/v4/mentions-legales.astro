@@ -1,0 +1,48 @@
+---
+// V4 : mentions légales et politique de confidentialité.
+// MODÈLE À COMPLÉTER ET À FAIRE VALIDER : les passages surlignés sont à renseigner.
+import { contact, content } from "../../lib/site";
+import Layout from "../../mockups/v4/Layout.astro";
+---
+
+<Layout title="Mentions légales">
+  <header class="page-head wrap">
+    <p class="eyebrow">Informations légales</p>
+    <h1 class="title">Mentions légales <em>& confidentialité</em></h1>
+    <p class="lead"><span class="todo">Modèle à compléter et à faire valider</span></p>
+  </header>
+
+  <article class="wrap-narrow legal section" style="padding-top:0">
+    <h2>Mentions légales</h2>
+    <h3>Éditeur du site</h3>
+    <p>
+      {content.home.title}, <span class="todo">forme juridique</span><br />
+      {contact.fullAddress}<br />
+      Téléphone : {contact.phone} · E-mail : {contact.email}<br />
+      SIRET : <span class="todo">à compléter</span><br />
+      Directrice de la publication : Marine <span class="todo">nom</span>
+    </p>
+    <h3>Hébergement</h3>
+    <p>GitHub Pages, GitHub Inc., 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, États-Unis.</p>
+    <h3>Photographies</h3>
+    <p><span class="todo">Crédits des photographies (photos de l'institut, banques d'images…)</span></p>
+
+    <h2 id="confidentialite">Politique de confidentialité</h2>
+    <h3>Cookies</h3>
+    <p>
+      Ce site ne dépose aucun cookie et n'utilise aucun outil de mesure d'audience. La carte Google Maps de la page
+      Contact n'est chargée que si vous cliquez dessus : Google peut alors déposer ses propres cookies.
+    </p>
+    <h3>Réservation et cartes cadeaux</h3>
+    <p>
+      La prise de rendez-vous et l'achat de cartes cadeaux passent par le service Kalendes. Les informations saisies
+      (nom, coordonnées, rendez-vous) sont traitées par l'institut et par Kalendes, uniquement pour gérer vos
+      réservations.
+    </p>
+    <h3>Vos droits</h3>
+    <p>
+      Vous pouvez demander l'accès, la rectification ou la suppression de vos données en écrivant à
+      <a href={contact.mailto}>{contact.email}</a>. Vous pouvez aussi adresser une réclamation à la CNIL (cnil.fr).
+    </p>
+  </article>
+</Layout>

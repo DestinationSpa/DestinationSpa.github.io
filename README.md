@@ -24,7 +24,7 @@ Pour rendre le site officiel : supprimer `src/pages/index.astro`, renommer
 
 ## Maquettes de refonte : /v1, /v2, /v3
 
-Trois propositions de direction artistique, construites à partir du même
+Quatre propositions de direction artistique, construites à partir du même
 `src/content.ts`. Sommaire : http://localhost:4321/maquettes/ (un bouton en bas
 à gauche de chaque page permet aussi de passer de l'une à l'autre).
 
@@ -33,14 +33,16 @@ Trois propositions de direction artistique, construites à partir du même
 | `/v1/`   | Éditorial : ivoire & terracotta, plusieurs pages (soins, une page par univers, institut, infos). |
 | `/v2/`   | Botanique : vert olive & bois, une seule page avec carte des soins interactive.                 |
 | `/v3/`   | Carnet de voyage : tableau des départs, cartes d'embarquement, une page par soin.              |
+| `/v4/`   | Destination : d'après le cahier des charges de Marine. Couleurs de l'institut (#CA9178, #E3BBAA), Playfair Display & Aleo, accueil en itinéraire, une page par destination, tarifs, contact. |
 
 ```
 src/lib/site.ts          ← données dérivées du contenu : durées, prix, liens d'itinéraire,
                            horaires, FAQ (nouveau texte, à relire), données Google (schema.org)
 src/lib/open-status.ts   ← « Ouvert / Fermé » en direct (heure de Paris)
 src/mockups/shared/      ← composants communs : <head>, icônes, carte, sélecteur de maquette
-src/mockups/v1|v2|v3/    ← mise en page et styles de chaque maquette
-src/pages/v1|v2|v3/      ← les pages
+src/mockups/v1…v4/       ← mise en page et styles de chaque maquette
+                           (v4/data.ts : destinations, rituels, valeurs, avis d'exemple de la V4)
+src/pages/v1…v4/         ← les pages
 src/pages/destination-spa.vcf.ts ← fiche contact à enregistrer dans le téléphone
 ```
 
@@ -158,6 +160,11 @@ remplacer `/reserver/reglages/` par `/reserver/` en haut de `src/content.ts`.
 Pour ouvrir directement une famille ou une prestation Kalendes :
 `/reserver/?famille=<id>` ou `/reserver/?article=<id>` (identifiants dans
 Kalendes : Paramètres avancés > Promotions > Liens externes).
+
+Dans `src/content.ts`, chaque prestation réservable en ligne a son lien direct :
+`bookingUrl: book(2743049)`, où le numéro est l'identifiant de la prestation
+dans Kalendes. Les prestations, prix et durées ont été alignés sur Kalendes le
+29 novembre 2026 ; celles qui n'y figurent plus sont marquées « À CONFIRMER ».
 
 Documentation Kalendes : [marque blanche](https://help.kalendes.com/fr/article/marque-blanche-13h9u79/),
 [ancien widget](https://www.kalendes.com/widget/exemples).
