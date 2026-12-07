@@ -1,9 +1,11 @@
 ---
-// V5 : horaires & accès — carte (chargée au clic), itinéraires, horaires, contact, questions fréquentes.
-import { contact, directions, faq, hours, hoursJson, md } from "../../lib/site";
+// V5 : horaires & accès — carte (chargée au clic), itinéraires, horaires, contact, réseaux sociaux.
+import { contact, directions, hours, hoursJson } from "../../lib/site";
 import Icon from "../../mockups/shared/Icon.astro";
 import MapEmbed from "../../mockups/shared/MapEmbed.astro";
 import Layout from "../../mockups/v5/Layout.astro";
+import { socialLinks } from "../../mockups/v5/data";
+import Logo from "../../mockups/v5/Logo.astro";
 ---
 
 <Layout
@@ -56,23 +58,17 @@ import Layout from "../../mockups/v5/Layout.astro";
           <a href={contact.vcard} download><Icon name="user-plus" /> Enregistrer le contact dans mon téléphone</a>
         </div>
       </div>
-    </div>
-  </section>
-
-  <section class="section-sm">
-    <div class="wrap-narrow">
-      <h2 class="title title-sm">Questions fréquentes</h2>
-      <div class="faq">
-        {
-          faq.map((f) => (
-            <details>
-              <summary>{f.question}</summary>
-              <div class="answer">
-                <p set:html={md(f.answer)} />
-              </div>
-            </details>
-          ))
-        }
+      <div class="card">
+        <h2>Nous suivre</h2>
+        <div class="contact-lines">
+          {
+            socialLinks.map((r) => (
+              <a href={r.url} target="_blank" rel="noopener">
+                <Logo name={r.id} /> {r.name}
+              </a>
+            ))
+          }
+        </div>
       </div>
     </div>
   </section>

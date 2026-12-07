@@ -1,12 +1,13 @@
 ---
-// V5 : « Offrir un soin » — le billet cadeau, comment ça marche, des idées.
+// V5 : « Offrir un soin » — le billet cadeau, comment ça marche, et quatre idées côte à côte
+// qui changent chacune à leur tour, comme les affiches d'un cinéma (voir giftIdeas dans data.ts).
 // À VÉRIFIER avec Marine : le déroulé (montant libre ou soin, envoi par e-mail) d'après le module Kalendes.
 import { booking, contact, content } from "../../lib/site";
 import Icon from "../../mockups/shared/Icon.astro";
 import Lotus from "../../mockups/shared/Lotus.astro";
 import Layout from "../../mockups/v5/Layout.astro";
 import Pass from "../../mockups/v5/Pass.astro";
-import { giftIdeas } from "../../mockups/v5/data";
+import { giftIdeas, giftThemes } from "../../mockups/v5/data";
 
 const steps = [
   { title: "Choisissez", text: "Un soin précis, ou un montant à utiliser librement." },
@@ -64,11 +65,52 @@ const steps = [
     </ol>
   </section>
 
-  <section class="section-sm wrap" aria-labelledby="idees-title">
-    <h2 class="title title-sm" id="idees-title">Quelques idées</h2>
-    <div class="passes passes-list">
-      {giftIdeas.map((s) => <Pass soin={s} showDestination action={{ href: booking.giftCards, label: "Offrir" }} />)}
+  <section class="section-sm wrap gift-ideas" aria-labelledby="idees-title" data-gift-board>
+    <div class="gift-ideas-head">
+      <div>
+        <h2 class="title title-sm" id="idees-title">Quelques idées</h2>
+        <p class="gift-ideas-intro">Quatre idées à la fois, qui changent chacune à leur tour.</p>
+      </div>
+      <button type="button" class="btn btn-ghost btn-sm" data-gift-toggle hidden>
+        <span data-when="playing">Mettre en pause</span>
+        <span data-when="paused" hidden>Reprendre le défilement</span>
+      </button>
     </div>
+
+    <ul class="gift-board" aria-live="off" data-gift-slots>
+      {
+        giftIdeas.map((g) => (
+          <li class="gift-slot" data-gift-slot>
+            <p class="gift-slot-head">
+              <span class="gift-slot-type">{g.type}</span>
+              {g.soins.length > 1 && (
+                <span class="gift-dots" aria-hidden="true">
+                  {g.soins.map((_, j) => (
+                    <span class:list={{ "is-current": j === 0 }} />
+                  ))}
+                </span>
+              )}
+            </p>
+            <span class="gift-slot-progress" aria-hidden="true">
+              <span data-gift-progress />
+            </span>
+            <div class="gift-slot-stage">
+              {g.soins.map((soin, j) => (
+                <div
+                  class:list={["gift-slide", { "is-current": j === 0 }]}
+                  data-gift-slide
+                  data-theme={giftThemes[soin.key]}
+                  aria-hidden={j === 0 ? undefined : "true"}
+                  inert={j !== 0}
+                >
+                  <Pass soin={soin} showDestination action={{ href: booking.giftCards, label: "Offrir" }} />
+                </div>
+              ))}
+            </div>
+          </li>
+        ))
+      }
+    </ul>
   </section>
 
   <section class="section-sm wrap">
@@ -85,10 +127,93 @@ const steps = [
         <Icon name="sparkles" size={28} />
         <div>
           <strong>Vous ne savez pas quel soin offrir ?</strong>
-          <p>Le quiz vous propose des idées en quatre questions.</p>
+          <p>Le quiz vous guide en cinq questions, en pensant à la personne qui recevra le soin.</p>
           <a href="/v5/quiz/" class="link">Faire le quiz <Icon name="arrow" /></a>
         </div>
       </div>
     </div>
   </section>
 </Layout>
+
+<script>
+  // Les quatre cartes changent chacune à leur tour, comme les affiches d'un cinéma :
+  // chaque carte reste PERIOD millisecondes, et les cartes sont décalées de PERIOD / 4,
+  // pour qu'une seule change à la fois. Tout s'arrête au survol, au clavier, ou avec le bouton.
+  const root = document.querySelector<HTMLElement>("[data-gift-board]");
+  if (root) {
+    const PERIOD = 10_000;
+    const toggle = root.querySelector<HTMLButtonElement>("[data-gift-toggle]")!;
+    const board = root.querySelector<HTMLElement>("[data-gift-slots]")!;
+    const slots = [...root.querySelectorAll<HTMLElement>("[data-gift-slot]")].map((el, i, all) => ({
+      slides: [...el.querySelectorAll<HTMLElement>("[data-gift-slide]")],
+      dots: [...el.querySelectorAll<HTMLElement>(".gift-dots span")],
+      progress: el.querySelector<HTMLElement>("[data-gift-progress]")!,
+      index: 0,
+      // Décalage de départ : la première carte change après PERIOD, la deuxième un quart plus tard…
+      elapsed: -(i * PERIOD) / all.length,
+    }));
+    let paused = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let hovered = false;
+    let last = performance.now();
+
+    type Slot = (typeof slots)[number];
+    const themeOf = (slot: Slot, index: number) => slot.slides[index]!.dataset.theme;
+
+    /** Le soin suivant, en sautant ceux dont le thème est déjà affiché sur une autre carte. */
+    function nextIndex(slot: Slot) {
+      const shown = new Set(slots.filter((o) => o !== slot).map((o) => themeOf(o, o.index)).filter(Boolean));
+      for (let step = 1; step <= slot.slides.length; step++) {
+        const index = (slot.index + step) % slot.slides.length;
+        const theme = themeOf(slot, index);
+        if (!theme || !shown.has(theme)) return index;
+      }
+      return slot.index;
+    }
+
+    function show(slot: Slot, index: number) {
+      slot.index = index;
+      slot.slides.forEach((slide, j) => {
+        const current = j === index;
+        slide.classList.toggle("is-current", current);
+        slide.inert = !current;
+        if (current) slide.removeAttribute("aria-hidden");
+        else slide.setAttribute("aria-hidden", "true");
+      });
+      slot.dots.forEach((dot, j) => dot.classList.toggle("is-current", j === index));
+    }
+
+    function setPaused(value: boolean) {
+      paused = value;
+      toggle.querySelector<HTMLElement>("[data-when=playing]")!.hidden = paused;
+      toggle.querySelector<HTMLElement>("[data-when=paused]")!.hidden = !paused;
+      // À l'arrêt, un lecteur d'écran peut annoncer les changements ; pas pendant le défilement.
+      board.setAttribute("aria-live", paused ? "polite" : "off");
+    }
+
+    function frame(now: number) {
+      const delta = now - last;
+      last = now;
+      for (const slot of slots) {
+        if (slot.slides.length < 2) continue;
+        if (!paused && !hovered) slot.elapsed += delta;
+        if (slot.elapsed >= PERIOD) {
+          slot.elapsed = 0;
+          show(slot, nextIndex(slot));
+        }
+        slot.progress.style.width = `${(Math.max(0, slot.elapsed) / PERIOD) * 100}%`;
+      }
+      requestAnimationFrame(frame);
+    }
+
+    toggle.addEventListener("click", () => setPaused(!paused));
+    board.addEventListener("mouseenter", () => (hovered = true));
+    board.addEventListener("mouseleave", () => (hovered = false));
+    board.addEventListener("focusin", () => (hovered = true));
+    board.addEventListener("focusout", () => (hovered = false));
+
+    root.classList.add("is-rotating");
+    toggle.hidden = false;
+    setPaused(paused);
+    requestAnimationFrame(frame);
+  }
+</script>

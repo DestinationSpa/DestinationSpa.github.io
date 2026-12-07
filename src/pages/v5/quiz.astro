@@ -1,27 +1,64 @@
 ---
-// V5 : « Quel soin est fait pour moi ? » — une question par écran, puis trois suggestions.
-// Questions et soins proposés : src/mockups/v5/data.ts (quizQuestions, quizCandidates).
-import { allSoins, booking, contact } from "../../lib/site";
+// V5 : « Quel soin est fait pour vous ? » — d'après le document de Marine : cinq questions au plus, une par écran,
+// puis un soin principal et un soin complémentaire.
+// Questions et tableau des résultats : src/mockups/v5/data.ts (quizQuestions, quizRecommend).
+// Tous les parcours sont calculés ici, au build ; le script n'a plus qu'à afficher le bon.
+// Les réponses sont gardées dans l'adresse (#r=detente.tensions.douceur.heure.aucune) : le bouton retour
+// du navigateur fonctionne, et un résultat peut se partager (lien).
+import { imageUrls } from "../../images";
+import { booking, contact, md } from "../../lib/site";
 import Icon from "../../mockups/shared/Icon.astro";
 import Layout from "../../mockups/v5/Layout.astro";
 import Pass from "../../mockups/v5/Pass.astro";
-import { quizCandidates, quizQuestions } from "../../mockups/v5/data";
+import {
+  quizAnswerOrder,
+  quizPathKey,
+  quizPaths,
+  quizQuestions,
+  quizRecommend,
+  shortDuration,
+} from "../../mockups/v5/data";
 
-const candidates = quizCandidates.map((c) => ({ ...c, soin: allSoins.find((s) => s.key === c.key)! }));
+// Textes partagés entre parcours, numérotés pour alléger la page.
+const texts: string[] = [];
+const textIndex = (t: string) => (texts.includes(t) ? texts.indexOf(t) : texts.push(t) - 1);
+
+const recommendations = quizPaths().map((answers) => ({ key: quizPathKey(answers), ...quizRecommend(answers) }));
+const results = Object.fromEntries(
+  recommendations.map((r) => [
+    r.key,
+    {
+      t: textIndex(r.title),
+      s: r.soins.map((s) => s.key),
+      r: textIndex(r.reason),
+      n: r.notes.map(textIndex),
+      g: r.gift ? 1 : 0,
+    },
+  ]),
+);
+// Chaque soin proposé, une fois : en grand (soin principal) et en petit (« Vous pourriez aussi aimer »).
+const soins = [...new Map(recommendations.flatMap((r) => r.soins).map((s) => [s.key, s])).values()];
 const questionsJson = JSON.stringify(quizQuestions.map(({ id, when }) => ({ id, when })));
 ---
 
 <Layout
-  title="Quel soin est fait pour moi ?"
-  description="Quatre questions pour trouver le soin Destination Spa qui vous ressemble."
-  crumbs={[{ label: "Quel soin pour moi ?" }]}
+  title="Quel soin est fait pour vous ?"
+  description="Cinq questions, une minute : trouvez le soin Destination Spa qui vous correspond."
+  crumbs={[{ label: "Quel soin pour vous ?" }]}
 >
   <header class="page-head wrap">
-    <h1 class="title">Quel soin est <em>fait pour moi ?</em></h1>
-    <p class="lead">Répondez à quelques questions : nous vous suggérons les soins qui vous correspondent.</p>
+    <h1 class="title">Quel soin est <em>fait pour vous ?</em></h1>
+    <p class="lead">Cinq questions, une minute : nous vous guidons vers le soin qui vous correspond.</p>
   </header>
 
-  <section class="wrap quiz" data-quiz data-questions={questionsJson}>
+  <section
+    class="wrap quiz"
+    data-quiz
+    data-questions={questionsJson}
+    data-order={JSON.stringify(quizAnswerOrder)}
+    data-results={JSON.stringify(results)}
+    data-texts={JSON.stringify(texts)}
+  >
     <noscript>
       <p class="card">
         Le quiz a besoin de JavaScript. Vous pouvez aussi <a href="/v5/reserver/">parcourir tous les soins</a> ou
@@ -51,194 +88,291 @@ const questionsJson = JSON.stringify(quizQuestions.map(({ id, when }) => ({ id, 
         ))
       }
 
-      <button type="button" class="quiz-back" data-back hidden><Icon name="arrow-left" /> Question précédente</button>
+      <button type="button" class="quiz-back" data-back hidden><Icon name="arrow-left" /> Retour</button>
     </div>
 
     <div class="quiz-result" data-result hidden tabindex="-1">
-      <h2 class="title title-sm">Nos suggestions pour vous</h2>
+      <div class="quiz-result-head">
+        <h2 class="title title-sm" data-result-title>Voici le soin qui vous correspond</h2>
+        <p class="quiz-reason" data-reason></p>
+      </div>
 
-      <div class="quiz-note" data-note="cadeau" hidden>
+      <div class="quiz-recap">
+        <p class="quiz-recap-label" id="quiz-recap-label">Vos réponses <span>(touchez une réponse pour la modifier)</span></p>
+        <ol class="quiz-recap-list" aria-labelledby="quiz-recap-label" data-recap></ol>
+      </div>
+
+      <div class="passes passes-list quiz-main" data-main></div>
+
+      <div class="quiz-note" data-gift-note hidden>
         <Icon name="gift" size={28} />
         <div>
           <strong>Pour offrir, choisissez la carte cadeau.</strong>
-          <p>Elle peut porter sur l'un de ces soins, ou sur un montant libre.</p>
+          <p>Elle peut porter sur ce soin, ou sur un montant libre.</p>
           <a href={booking.giftCards} class="btn"><Icon name="gift" /> Commander une carte cadeau</a>
         </div>
       </div>
-      <div class="quiz-note" data-note="duo" hidden>
-        <Icon name="heart" size={28} />
-        <div>
-          <strong>À deux, le hammam se partage.</strong>
-          <p>
-            Il est privatisable jusqu'à trois personnes. Pour un autre soin à deux, appelez l'institut au{" "}
-            <a href={contact.tel}>{contact.phone}</a>.
-          </p>
-        </div>
-      </div>
+      <div class="quiz-notes" data-notes></div>
 
-      <div class="passes passes-list" data-result-list></div>
+      <section class="quiz-more" data-more aria-labelledby="quiz-more-title">
+        <h3 class="quiz-more-title" id="quiz-more-title">Vous pourriez aussi aimer</h3>
+        <div class="quiz-minis" data-complement></div>
+      </section>
+
+      <div class="quiz-share">
+        <p class="quiz-share-label">Garder ce résultat</p>
+        <div class="quiz-share-actions">
+          <button type="button" class="btn btn-ghost btn-sm" data-share>
+            <Icon name="arrow-up-right" />
+            <span data-share-label>Copier le lien</span>
+          </button>
+        </div>
+        <p class="quiz-share-status" role="status" data-share-status></p>
+      </div>
 
       <div class="help">
         <div class="help-item">
           <Icon name="phone" size={28} />
           <div>
-            <strong>Besoin d'un conseil ?</strong>
-            <p>Marine adapte chaque soin à vos besoins. N'hésitez pas à l'appeler.</p>
-            <a href={contact.tel} class="link">{contact.phone} <Icon name="arrow" /></a>
-          </div>
-        </div>
-        <div class="help-item">
-          <Icon name="list" size={28} />
-          <div>
-            <strong>Voir tous les soins</strong>
-            <p>Parcourez toutes les destinations, avec leurs prix.</p>
-            <a href="/v5/reserver/" class="link">Réserver un soin <Icon name="arrow" /></a>
+            <strong>Un doute ?</strong>
+            <p>Nous prenons toujours le temps d'échanger avant chaque soin pour l'adapter à vous.</p>
+            <a href="/v5/contact/" class="btn btn-ghost btn-sm">Nous contacter</a>
           </div>
         </div>
       </div>
 
-      <p class="center-link">
-        <button type="button" class="btn btn-ghost" data-restart>Recommencer le quiz</button>
+      <p class="quiz-end">
+        <button type="button" class="quiz-restart" data-restart><Icon name="arrow-left" /> Refaire le quiz</button>
       </p>
+      <p class="quiz-signature">Bien plus qu'un institut… <em>un lieu pour se retrouver.</em></p>
     </div>
 
     <div hidden data-pool>
       {
-        candidates.map((c) => (
-          <div data-candidate data-tags={c.tags.join(" ")} data-minutes={c.soin.minutes ?? 0}>
-            <Pass soin={c.soin} showDestination />
+        soins.map((soin) => (
+          <div data-soin={soin.key}>
+            <div data-variant="main">
+              <Pass
+                soin={soin}
+                showDestination
+                action={{ href: soin.bookingUrl, label: "Réserver ce soin", icon: "calendar" }}
+              />
+            </div>
+            <div data-variant="mini">
+              <article class="quiz-mini">
+                {soin.image && <img src={imageUrls[soin.image]} alt="" loading="lazy" class="quiz-mini-img" />}
+                <div class="quiz-mini-body">
+                  <h4 class="quiz-mini-title">{soin.name}</h4>
+                  <p class="quiz-mini-facts">
+                    {soin.minutes ? `${shortDuration(soin.minutes)} · ${soin.priceLabel}` : soin.priceLabel}
+                  </p>
+                  {soin.summary && <p class="quiz-mini-text" set:html={md(soin.summary)} />}
+                </div>
+                <a href={soin.bookingUrl} class="btn btn-ghost btn-sm" data-pass-button>
+                  <Icon name="calendar" /> Réserver<span class="sr-only"> : {soin.name}</span>
+                </a>
+              </article>
+            </div>
           </div>
         ))
       }
     </div>
-    <template data-gift-button><Icon name="gift" /> Offrir</template>
+    <template data-gift-button-main><Icon name="gift" /> Offrir ce soin</template>
+    <template data-gift-button-mini><Icon name="gift" /> Offrir</template>
+    <template data-note-template>
+      <div class="quiz-note"><Icon name="sparkles" size={28} /><p></p></div>
+    </template>
     <input type="hidden" data-gift-href value={booking.giftCards} />
   </section>
 </Layout>
 
 <script>
-  type Answers = Record<string, string>;
   interface Question {
     id: string;
     when?: Record<string, string[]>;
   }
+  interface Result {
+    /** Titre, phrase d'explication et notes (numéros dans data-texts). */
+    t: number;
+    r: number;
+    n: number[];
+    /** Soins : le principal, puis les autres possibilités. */
+    s: string[];
+    /** 1 pour offrir. */
+    g: 0 | 1;
+  }
 
   const root = document.querySelector<HTMLElement>("[data-quiz]")!;
   const questions: Question[] = JSON.parse(root.dataset.questions!);
-  const card = root.querySelector<HTMLElement>("[data-questions-card]")!;
+  const order: string[] = JSON.parse(root.dataset.order!);
+  const results: Record<string, Result> = JSON.parse(root.dataset.results!);
+  const texts: string[] = JSON.parse(root.dataset.texts!);
+  const $ = <T extends HTMLElement = HTMLElement>(selector: string) => root.querySelector<T>(selector)!;
+  const card = $("[data-questions-card]");
   const steps = [...root.querySelectorAll<HTMLFieldSetElement>("[data-step]")];
-  const back = root.querySelector<HTMLButtonElement>("[data-back]")!;
-  const progressText = root.querySelector<HTMLElement>("[data-progress-text]")!;
-  const progressBar = root.querySelector<HTMLElement>("[data-progress-bar]")!;
-  const result = root.querySelector<HTMLElement>("[data-result]")!;
-  const resultList = root.querySelector<HTMLElement>("[data-result-list]")!;
-  const pool = root.querySelector<HTMLElement>("[data-pool]")!;
-  const candidates = [...pool.querySelectorAll<HTMLElement>("[data-candidate]")];
-  const giftButton = root.querySelector<HTMLTemplateElement>("[data-gift-button]")!;
-  const giftHref = root.querySelector<HTMLInputElement>("[data-gift-href]")!.value;
+  const back = $<HTMLButtonElement>("[data-back]");
+  const result = $("[data-result]");
+  const pool = $("[data-pool]");
+  const giftHref = $<HTMLInputElement>("[data-gift-href]").value;
+  const template = (name: string) => $<HTMLTemplateElement>(`[data-${name}]`).content;
 
-  let answers: Answers = {};
-  let history: number[] = [];
+  /** Les réponses données, dans l'ordre (c'est l'état du quiz, gardé dans l'adresse). */
+  let values: string[] = [];
+  let answers: Record<string, string> = {};
+  /** La question posée à chaque réponse (numéro de l'étape). */
+  let asked: number[] = [];
 
-  // Une question peut-elle encore être posée ? (ses conditions portent sur des réponses données ou encore possibles)
-  const possible = (q: Question): boolean =>
-    !q.when ||
-    Object.entries(q.when).every(([key, values]) =>
-      key in answers ? values.includes(answers[key]!) : questions.some((o) => o.id === key && possible(o)),
-    );
-  const applicable = (q: Question) =>
-    !q.when || Object.entries(q.when).every(([key, values]) => key in answers && values.includes(answers[key]!));
+  const applicable = (q: Question, given = answers) =>
+    !q.when || Object.entries(q.when).every(([key, list]) => key in given && list.includes(given[key]!));
 
-  function nextIndex() {
-    return questions.findIndex((q) => !(q.id in answers) && applicable(q));
+  const nextIndex = (given = answers) => questions.findIndex((q) => !(q.id in given) && applicable(q, given));
+
+  /** Questions qui restent au plus (le parcours le plus long à partir des réponses données). */
+  function remaining(given: Record<string, string>): number {
+    const index = nextIndex(given);
+    if (index === -1) return 0;
+    const values = [...steps[index]!.querySelectorAll<HTMLElement>("[data-value]")].map((o) => o.dataset.value!);
+    return 1 + Math.max(...values.map((value) => remaining({ ...given, [questions[index]!.id]: value })));
   }
+  const optionOf = (index: number, value: string) =>
+    steps[index]!.querySelector<HTMLButtonElement>(`[data-value="${value}"]`);
 
-  function show(index: number, focus = true) {
-    steps.forEach((s, i) => (s.hidden = i !== index));
-    back.hidden = history.length === 0;
-    const remaining = new Set(questions.filter((q) => !(q.id in answers) && possible(q)).map((q) => q.id));
-    const total = history.length + remaining.size;
-    progressText.textContent = `Question ${history.length + 1} sur ${total}`;
-    progressBar.style.width = `${(history.length / total) * 100}%`;
-    if (focus) steps[index]!.querySelector<HTMLElement>("button")?.focus({ preventScroll: true });
-  }
-
-  const band = (minutes: number) => (minutes <= 40 ? 0 : minutes <= 75 ? 1 : 2);
-  const wanted = { court: 0, heure: 1, long: 2 } as Record<string, number>;
-
-  function score(el: HTMLElement): number | null {
-    const tags = el.dataset.tags!.split(" ");
-    const { qui, envie, precision, temps } = answers;
-    if ((qui === "ado") !== tags.includes("ado")) return null;
-    if ((qui === "duo") !== tags.includes("duo")) return null;
-    if (envie && !tags.includes(envie)) return null;
-    let points = 0;
-    if (precision && tags.includes(precision)) points += 5;
-    if (tags.includes("minceur-debut")) points += 4;
-    if (temps) {
-      const gap = Math.abs(band(Number(el.dataset.minutes)) - wanted[temps]!);
-      points += gap === 0 ? 3 : gap === 1 ? 1 : 0;
-    }
-    return points;
-  }
-
-  function showResult() {
-    const ranked = candidates
-      .map((el, order) => ({ el, order, points: score(el) }))
-      .filter((c) => c.points !== null)
-      .sort((a, b) => b.points! - a.points! || a.order - b.order)
-      .slice(0, 3);
-
-    resultList.replaceChildren(
-      ...ranked.map(({ el }) => {
-        const pass = el.firstElementChild!.cloneNode(true) as HTMLElement;
-        if (answers.qui === "cadeau") {
-          const button = pass.querySelector<HTMLAnchorElement>("[data-pass-button]")!;
-          button.href = giftHref;
-          button.replaceChildren(giftButton.content.cloneNode(true));
-        }
-        return pass;
-      }),
-    );
-    for (const note of result.querySelectorAll<HTMLElement>("[data-note]")) note.hidden = note.dataset.note !== answers.qui;
-    card.hidden = true;
-    result.hidden = false;
-    result.focus({ preventScroll: true });
-    root.scrollIntoView({ behavior: "smooth", block: "start" });
-  }
-
-  function advance() {
-    const index = nextIndex();
-    if (index === -1) showResult();
-    else show(index);
-  }
-
-  steps.forEach((step, index) => {
-    for (const option of step.querySelectorAll<HTMLButtonElement>("[data-value]")) {
-      option.addEventListener("click", () => {
-        answers[questions[index]!.id] = option.dataset.value!;
-        history.push(index);
-        advance();
-      });
-    }
-  });
-
-  back.addEventListener("click", () => {
-    const index = history.pop();
-    if (index === undefined) return;
-    delete answers[questions[index]!.id];
-    show(index);
-  });
-
-  root.querySelector("[data-restart]")!.addEventListener("click", () => {
+  /** Rejoue les réponses (celles d'un lien partagé peuvent être fausses : on s'arrête à la première). */
+  function replay(list: string[]) {
     answers = {};
-    history = [];
+    asked = [];
+    values = [];
+    for (const value of list) {
+      const index = nextIndex();
+      if (index === -1 || !optionOf(index, value)) break;
+      answers[questions[index]!.id] = value;
+      asked.push(index);
+      values.push(value);
+    }
+  }
+
+  // ------------------------------------------------------------ adresse (#r=…)
+
+  const readHash = () => (location.hash.startsWith("#r=") ? location.hash.slice(3).split(".").filter(Boolean) : []);
+  const urlFor = (list: string[]) => `${location.pathname}${location.search}${list.length ? `#r=${list.join(".")}` : ""}`;
+
+  /** Nouvelle étape : une entrée dans l'historique, pour que le retour du navigateur revienne d'une question. */
+  function go(list: string[], focus = true) {
+    history.pushState(null, "", urlFor(list));
+    render(list, focus);
+  }
+
+  // ------------------------------------------------------------ affichage
+
+  function showQuestion(index: number, focus: boolean) {
+    const step = steps[index]!;
+    steps.forEach((s, i) => (s.hidden = i !== index));
+    back.hidden = values.length === 0;
+    // Nombre de questions du parcours : celles déjà posées, et celles qui restent au plus.
+    const total = values.length + remaining(answers);
+    $("[data-progress-text]").textContent = `Question ${values.length + 1} sur ${total}`;
+    $("[data-progress-bar]").style.width = `${(values.length / total) * 100}%`;
     result.hidden = true;
     card.hidden = false;
-    show(0);
+    if (focus) step.querySelector<HTMLElement>("button")?.focus({ preventScroll: true });
+  }
+
+  /** Copie d'un soin du réservoir ; pour offrir, le bouton mène à la carte cadeau. */
+  function soinCard(key: string, variant: "main" | "mini", gift: boolean) {
+    const el = pool.querySelector(`[data-soin="${key}"] [data-variant="${variant}"]`)!.firstElementChild!;
+    const copy = el.cloneNode(true) as HTMLElement;
+    if (gift) {
+      const button = copy.querySelector<HTMLAnchorElement>("[data-pass-button]")!;
+      button.href = giftHref;
+      button.replaceChildren(template(variant === "main" ? "gift-button-main" : "gift-button-mini").cloneNode(true));
+    }
+    return copy;
+  }
+
+  function showResult(found: Result, focus: boolean) {
+    const [first, ...others] = found.s;
+    const gift = found.g === 1;
+
+    $("[data-result-title]").textContent = texts[found.t]!;
+    $("[data-reason]").textContent = texts[found.r]!;
+    $("[data-main]").replaceChildren(soinCard(first!, "main", gift));
+    $("[data-more]").hidden = others.length === 0;
+    $("[data-complement]").replaceChildren(...others.map((key) => soinCard(key, "mini", gift)));
+    $("[data-gift-note]").hidden = !gift;
+    $("[data-notes]").replaceChildren(
+      ...found.n.map((i) => {
+        const note = template("note-template").cloneNode(true) as DocumentFragment;
+        note.querySelector("p")!.textContent = texts[i]!;
+        return note;
+      }),
+    );
+
+    // Rappel des réponses : chacune ramène à sa question.
+    $("[data-recap]").replaceChildren(
+      ...values.map((value, i) => {
+        const index = asked[i]!;
+        const item = document.createElement("li");
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "quiz-recap-item";
+        button.textContent = optionOf(index, value)!.querySelector("strong")!.textContent;
+        button.title = `Modifier : ${steps[index]!.querySelector("legend")!.textContent}`;
+        button.addEventListener("click", () => go(values.slice(0, i)));
+        item.append(button);
+        return item;
+      }),
+    );
+
+    $("[data-share-status]").textContent = "";
+
+    card.hidden = true;
+    result.hidden = false;
+    if (focus) {
+      result.focus({ preventScroll: true });
+      root.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  }
+
+  function render(list: string[], focus = true) {
+    replay(list);
+    const index = nextIndex();
+    const found = index === -1 ? results[order.map((id) => answers[id] ?? "").join("|")] : undefined;
+    if (found) showResult(found, focus);
+    else showQuestion(index === -1 ? 0 : index, focus);
+  }
+
+  // ------------------------------------------------------------ actions
+
+  steps.forEach((step) => {
+    for (const option of step.querySelectorAll<HTMLButtonElement>("[data-value]")) {
+      option.addEventListener("click", () => go([...values, option.dataset.value!]));
+    }
+  });
+
+  back.addEventListener("click", () => go(values.slice(0, -1)));
+
+  $("[data-restart]").addEventListener("click", () => {
+    go([]);
     root.scrollIntoView({ behavior: "smooth", block: "start" });
   });
 
-  card.hidden = false;
-  show(0, false);
+  $("[data-share]").addEventListener("click", async () => {
+    const link = location.href;
+    const status = $("[data-share-status]");
+    try {
+      if (navigator.share) await navigator.share({ title: "Mon soin Destination Spa", url: link });
+      else {
+        await navigator.clipboard.writeText(link);
+        status.textContent = "Le lien est copié : vous pouvez le coller dans un message.";
+      }
+    } catch {
+      // Partage annulé, ou presse-papiers refusé : on laisse le lien à copier à la main.
+      if (!navigator.share) status.textContent = `Lien de ce résultat : ${link}`;
+    }
+  });
+  if (navigator.share) $("[data-share-label]").textContent = "Partager ce résultat";
+
+  window.addEventListener("popstate", () => render(readHash()));
+
+  render(readHash(), false);
 </script>

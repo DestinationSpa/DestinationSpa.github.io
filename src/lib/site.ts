@@ -232,14 +232,33 @@ const englishDays: Record<Day, string> = {
  * Description de l'institut pour Google (schema.org) : adresse, horaires, téléphone, position…
  * Permet d'afficher ces informations directement dans les résultats de recherche.
  */
-export function jsonLd(siteUrl: string, image?: string) {
+export function jsonLd(
+  siteUrl: string,
+  image?: string,
+  options: {
+    /** Les soins par catégorie (par défaut : toutes les catégories de content.ts). */
+    catalog?: { name: string; soins: Soin[] }[];
+    /** Note moyenne et nombre d'avis (Google). */
+    rating?: { value: number; count: number };
+  } = {},
+) {
+  const catalog = options.catalog ?? univers.map((u) => ({ name: u.name, soins: u.soins }));
   return JSON.stringify({
     "@context": "https://schema.org",
     "@type": ["BeautySalon", "DaySpa"],
+    "@id": `${siteUrl}#institut`,
     name: content.home.title,
     description: plain(content.home.subtitle),
     url: siteUrl,
     image,
+    ...(options.rating && {
+      aggregateRating: {
+        "@type": "AggregateRating",
+        ratingValue: options.rating.value,
+        reviewCount: options.rating.count,
+        bestRating: 5,
+      },
+    }),
     telephone: `+33${phoneDigits.replace(/^0/, "")}`,
     email: contacts.email,
     priceRange: "€€",
@@ -264,14 +283,15 @@ export function jsonLd(siteUrl: string, image?: string) {
     hasOfferCatalog: {
       "@type": "OfferCatalog",
       name: plain(content.benefits.title),
-      itemListElement: univers.map((u) => ({
+      itemListElement: catalog.map((c) => ({
         "@type": "OfferCatalog",
-        name: u.name,
-        itemListElement: u.soins.map((s) => ({
+        name: c.name,
+        itemListElement: c.soins.map((s) => ({
           "@type": "Offer",
           price: s.price,
           priceCurrency: "EUR",
-          itemOffered: { "@type": "Service", name: s.name },
+          itemOffered: { "@type": "Service", name: s.name, ...(s.summary && { description: plain(s.summary) }) },
+          ...(s.bookingUrl && { url: new URL(s.bookingUrl, siteUrl).href }),
         })),
       })),
     },
@@ -316,12 +336,12 @@ export const faq: { question: string; answer: string }[] = [
   {
     question: "Quels produits utilisez-vous ?",
     answer:
-      `Des produits naturels et/ou biologiques, de fabrication française, sélectionnés pour leur efficacité et les engagements des marques : *Ekia* pour les soins du visage bio, *1944 Paris* pour le maquillage et le vernis semi-permanent vegan. Nos cires d'épilation contiennent de la résine de pin et du beurre de karité. Les produits sont aussi en vente dans la [boutique en ligne](${booking.shop}), à retirer à l'institut.`,
+      `Des produits naturels et/ou biologiques, de fabrication française, sélectionnés pour leur efficacité et les engagements des marques : *Estime & Sens* pour les soins du visage bio et les produits, *1944 Paris* pour le maquillage et le vernis semi-permanent vegan. Nos cires d'épilation contiennent de la résine de pin et du beurre de karité. Les produits sont aussi en vente dans la [boutique en ligne](${booking.shop}), à retirer à l'institut.`,
   },
   {
     question: "Mes soins seront-ils adaptés à ma peau ?",
     answer:
-      "Chaque personne est unique : un diagnostic est réalisé ensemble au début du soin, afin de choisir le protocole adapté et de vous donner des conseils personnalisés. Les soins *Ekia* sont spécialisés dans le vieillissement cutané et les peaux ménopausées.",
+      "Chaque personne est unique : un diagnostic est réalisé ensemble au début du soin, afin de choisir le protocole adapté et de vous donner des conseils personnalisés. Les soins *Estime & Sens* s'adaptent à chaque type de peau et à chaque âge, jusqu'aux peaux matures.",
   },
   {
     question: "Proposez-vous des soins pour les enfants et les adolescents ?",

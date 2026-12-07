@@ -1,13 +1,26 @@
 ---
 // V5 « Départs » — accueil court : qui on est, que voulez-vous faire, le tableau des départs,
-// trois cartes d'embarquement, les avis, et l'essentiel pour venir.
+// trois cartes d'embarquement et les avis (l'adresse et les horaires sont dans le pied de page).
 import { imageUrls, imageUrlsLarge } from "../../images";
-import { contact, content, directions, hours, hoursJson, maps } from "../../lib/site";
+import { contact } from "../../lib/site";
 import Icon from "../../mockups/shared/Icon.astro";
 import Board from "../../mockups/v5/Board.astro";
 import Layout from "../../mockups/v5/Layout.astro";
 import Pass from "../../mockups/v5/Pass.astro";
-import { avis, destinations, highlights, notes, sections } from "../../mockups/v5/data";
+import Reviews from "../../mockups/v5/Reviews.astro";
+import { destinations, highlights, sections, soinsDeSaison } from "../../mockups/v5/data";
+
+/**
+ * Le soin de saison à montrer à une date (AAAA-MM-JJ) : celui qui est disponible, sinon le prochain.
+ * Même règle dans le script en bas de page, avec la date du jour de la visite.
+ */
+function saisonDu(today: string) {
+  const now = soinsDeSaison.find((s) => (!s.from || s.from <= today) && today <= s.until);
+  if (now) return { item: now, now: true };
+  const next = soinsDeSaison.filter((s) => s.from && s.from > today).sort((a, b) => a.from!.localeCompare(b.from!))[0];
+  return next ? { item: next, now: false } : undefined;
+}
+const saisonAuBuild = saisonDu(new Date().toISOString().slice(0, 10));
 ---
 
 <Layout>
@@ -24,10 +37,35 @@ import { avis, destinations, highlights, notes, sections } from "../../mockups/v
       </p>
       <div class="actions">
         <a href="/v5/reserver/" class="btn btn-lg"><Icon name="calendar" /> Prendre rendez-vous</a>
-        <a href="/v5/quiz/" class="btn btn-lg btn-ghost"><Icon name="sparkles" /> Quel soin est fait pour moi ?</a>
+        <a href="/v5/quiz/" class="btn btn-lg btn-ghost"><Icon name="sparkles" /> Trouvez votre soin en 1 minute</a>
       </div>
     </div>
   </section>
+
+  {
+    saisonAuBuild && (
+      <section class="section-sm saison" aria-labelledby="saison-title" data-saison>
+        <div class="wrap">
+          <div class="section-head">
+            <p class="eyebrow">Le soin de saison</p>
+            <h2 class="title" id="saison-title" data-now="En ce moment à l'institut" data-soon="Bientôt à l'institut">
+              {saisonAuBuild.now ? "En ce moment à l'institut" : "Bientôt à l'institut"}
+            </h2>
+          </div>
+          {soinsDeSaison.map((s) => (
+            <div class="saison-item" data-from={s.from} data-until={s.until} hidden={s !== saisonAuBuild.item}>
+              <p class="saison-when">
+                <Icon name="clock" /> {s.availability}
+              </p>
+              <div class="passes passes-list">
+                <Pass soin={s.soin} />
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+    )
+  }
 
   <section class="section" aria-labelledby="choix-title">
     <div class="wrap">
@@ -86,68 +124,32 @@ import { avis, destinations, highlights, notes, sections } from "../../mockups/v
       <div class="section-head">
         <p class="eyebrow">Ils en parlent</p>
         <h2 class="title" id="avis-title">Ce que disent nos clientes</h2>
-        <p class="notes">
-          {
-            notes.map((n) => (
-              <a href={n.url} target="_blank" rel="noopener" class="note">
-                <span class="stars" aria-hidden="true">★★★★★</span>
-                <strong>{n.note.toLocaleString("fr-FR")} / 5</strong> sur {n.source}
-                {n.count && <span> · {n.count} avis</span>}
-              </a>
-            ))
-          }
-        </p>
       </div>
-      <ul class="avis-list">
-        {
-          avis.slice(0, 2).map((a) => (
-            <li class="avis" data-reveal>
-              <span class="stars" aria-label={`${a.stars} étoiles sur 5`}>{"★".repeat(a.stars)}</span>
-              <blockquote>« {a.text} »</blockquote>
-              <p class="avis-meta">Avis vérifié Kalendes · {a.date}</p>
-            </li>
-          ))
-        }
-      </ul>
+      <Reviews limit={4} />
       <p class="center-link">
         <a href="/v5/institut/#avis" class="link">Lire plus d'avis <Icon name="arrow" /></a>
       </p>
     </div>
   </section>
-
-  <section class="section" aria-labelledby="venir-title">
-    <div class="wrap venir">
-      <div>
-        <p class="eyebrow">Nous rendre visite</p>
-        <h2 class="title" id="venir-title">L'institut <em>vous attend</em></h2>
-        <p class="lead">
-          {contact.street}, {contact.postcode} {contact.city}.<br />Au sud de Bordeaux, sur la route nationale 113.
-        </p>
-        <p><span class="status status-lg" data-open-status={hoursJson}></span></p>
-        <div class="actions">
-          <a href={contact.tel} class="btn btn-ghost"><Icon name="phone" /> {contact.phone}</a>
-          <a href={directions[0].href} target="_blank" rel="noopener" class="btn btn-ghost"><Icon name="navigation" /> Itinéraire</a>
-        </div>
-        <p><a href="/v5/contact/" class="link">Carte, accès et questions fréquentes <Icon name="arrow" /></a></p>
-      </div>
-      <div class="card">
-        <h3>Horaires</h3>
-        <table class="hours">
-          <tbody>
-            {
-              hours.map((h) => (
-                <tr data-day={h.day} class:list={{ "is-closed": !h.hours }}>
-                  <th scope="row">{h.label}</th>
-                  <td>{h.text}</td>
-                </tr>
-              ))
-            }
-          </tbody>
-        </table>
-        <p class="muted small">
-          <a href={maps.google} target="_blank" rel="noopener">{content.home.title} sur Google</a>
-        </p>
-      </div>
-    </div>
-  </section>
 </Layout>
+
+<script>
+  // Le soin de saison du jour de la visite (le site est construit à l'avance : la date du build peut être passée).
+  const section = document.querySelector<HTMLElement>("[data-saison]");
+  if (section) {
+    const d = new Date();
+    const today = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    const items = [...section.querySelectorAll<HTMLElement>(".saison-item")];
+    const now = items.find((el) => (!el.dataset.from || el.dataset.from <= today) && today <= el.dataset.until!);
+    const next = items
+      .filter((el) => el.dataset.from && el.dataset.from > today)
+      .sort((a, b) => a.dataset.from!.localeCompare(b.dataset.from!))[0];
+    const shown = now ?? next;
+    if (!shown) section.hidden = true;
+    else {
+      items.forEach((el) => (el.hidden = el !== shown));
+      const title = section.querySelector<HTMLElement>("#saison-title")!;
+      title.textContent = now ? title.dataset.now! : title.dataset.soon!;
+    }
+  }
+</script>

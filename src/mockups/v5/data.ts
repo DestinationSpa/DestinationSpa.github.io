@@ -1,14 +1,17 @@
 // Maquette V5 « Départs » : les prestations regroupées en destinations, affichées comme
 // un tableau des départs et des cartes d'embarquement, et le quiz « quel soin pour moi ».
 //
-// NOUVEAU CONTENU (à relire) : noms des destinations, phrases d'accroche, questions du quiz.
+// Les destinations reprennent les catégories (et sous-catégories) de la réservation
+// Kalendes, dans le même ordre, relevées le 6 décembre 2026.
 // Les durées, prix, descriptions et liens de réservation viennent toujours de content.ts.
+//
+// NOUVEAU CONTENU (à relire) : phrases d'accroche, textes des marques, questions du quiz.
 import { KALENDES_PUBLIC_URL } from "../../kalendes";
 import { allSoins, contact, maps, univers, type Soin } from "../../lib/site";
 
 export interface Destination {
   slug: string;
-  /** Ce que c'est, en clair : « Massages du monde ». */
+  /** Le nom de la catégorie Kalendes : « Massages bien-être ». */
   title: string;
   /** Mot court du tableau des départs (10 lettres maximum) : « MASSAGES ». */
   board: string;
@@ -19,6 +22,8 @@ export interface Destination {
   image: string;
   /** Textes de content.ts (descriptions des catégories). */
   intro: string[];
+  /** Les sous-catégories Kalendes (une seule, sans titre, s'il n'y en a pas). */
+  groups: { title?: string; soins: Soin[] }[];
   soins: Soin[];
 }
 
@@ -27,98 +32,117 @@ const byKey = (key: string) => {
   if (!soin) throw new Error(`V5 : prestation ${key} introuvable dans content.ts`);
   return soin;
 };
-const byCategory = (id: number) => univers.find((u) => u.id === id);
+const descriptionOf = (id: number) => univers.find((u) => u.id === id)?.description ?? [];
 
-type Config = Omit<Destination, "soins" | "intro" | "gate"> & {
-  /** Catégories entières de content.ts… */
-  categories?: number[];
-  /** …ou prestations choisies ("catégorie-prestation"). */
-  keys?: string[];
-  /** Prestations à retirer d'une catégorie (montrées dans une autre destination). */
-  except?: string[];
+type Config = Omit<Destination, "soins" | "intro" | "gate" | "groups"> & {
+  /** Catégories de content.ts dont la description sert d'introduction. */
+  introFrom?: number[];
+  /** Sous-catégories, avec les prestations de content.ts ("catégorie-prestation"). */
+  groups: { title?: string; keys: string[] }[];
 };
 
+// Prestations de content.ts volontairement absentes : celles qui ne sont pas (ou plus) sur
+// Kalendes (Soins Absolus, Primordial, Précision, abonnements, Passeport, Escale Japonaise,
+// Été Indien, Éclat Express, Yoga Lips, Sourcils création de ligne) et les doublons
+// (Massage indien du visage et Soin du regard flash, rangés comme sur Kalendes).
 const config: Config[] = [
   {
-    slug: "massages",
-    title: "Massages du monde",
-    board: "MASSAGES",
-    phrase: "Des modelages venus des quatre coins du monde, pour relâcher chaque tension.",
-    image: "MODG_0",
-    categories: [200],
-    except: ["200-450", "200-500"],
-  },
-  {
-    slug: "rituels",
-    title: "Rituels du monde",
-    board: "RITUELS",
-    phrase: "Gommage, enveloppement et modelage : un soin complet du corps, aux senteurs d'ailleurs.",
-    image: "MODG_polynesien",
-    keys: ["150-100", "150-150", "150-200", "150-250", "150-260"],
-  },
-  {
-    slug: "hammam-sauna",
-    title: "Hammam & sauna japonais",
-    board: "HAMMAM",
-    phrase: "La vapeur parfumée du hammam ou la chaleur douce du sauna japonais, seul ou à deux.",
-    image: "PRES_hammam",
-    keys: ["150-300", "150-310", "150-270", "150-280", "200-450", "200-500"],
-  },
-  {
-    slug: "visage",
-    title: "Soins du visage bio",
-    board: "VISAGE",
-    phrase: "Des soins bio sur mesure, adaptés à votre peau, à chaque âge de la vie.",
-    image: "absolu_lift",
-    categories: [100],
-  },
-  {
-    slug: "head-spa",
-    title: "Head Spa japonais",
-    board: "HEAD SPA",
-    phrase: "Visage, cuir chevelu, infusion de plantes et vapeur : 1 h 30 pour tout relâcher.",
-    image: "HEAD_0",
-    categories: [120],
-  },
-  {
     slug: "soin-de-saison",
-    title: "Le soin de saison",
+    title: "Soin de saison",
     board: "SAISON",
     phrase: "Chaque saison, un soin nouveau, à découvrir avant qu'il ne change.",
     image: "SAIS_0",
-    categories: [50],
+    introFrom: [50],
+    groups: [{ keys: ["50-50", "50-100"] }],
   },
   {
-    slug: "minceur",
-    title: "Minceur",
-    board: "MINCEUR",
-    phrase: "Un accompagnement personnalisé, qui commence toujours par un bilan.",
-    image: "SNMC_madero",
-    categories: [220],
+    slug: "head-spa",
+    title: "Head Spa",
+    board: "HEAD SPA",
+    phrase: "Visage, cuir chevelu, infusion de plantes et vapeur : 1 h 30 pour tout relâcher.",
+    image: "HEAD_0",
+    introFrom: [120],
+    groups: [{ keys: ["120-50"] }],
   },
   {
-    slug: "regard-maquillage",
-    title: "Regard & maquillage",
-    board: "REGARD",
-    phrase: "Cils, sourcils et mise en beauté, pour le quotidien comme pour les grands jours.",
-    image: "BTRG_rehaussement",
-    categories: [260, 270],
+    slug: "rituels",
+    title: "Rituels et expériences spa",
+    board: "RITUELS",
+    phrase: "Les rituels du monde, le hammam et le sauna japonais, seul ou à deux.",
+    image: "MODG_polynesien",
+    introFrom: [150],
+    groups: [
+      { title: "Rituels corps", keys: ["150-260", "150-100", "150-150", "150-200", "150-250"] },
+      { title: "Hammam et sauna japonais", keys: ["150-300", "150-270"] },
+      { title: "À deux", keys: ["150-310"] },
+    ],
   },
   {
-    slug: "mains-pieds",
-    title: "Mains & pieds",
-    board: "MAINS",
-    phrase: "Soins des ongles, des mains et des pieds, et vernis semi-permanent.",
-    image: "SOMP_0",
-    categories: [280],
+    slug: "visage",
+    title: "Soins du visage",
+    board: "VISAGE",
+    phrase: "Des soins bio sur mesure, le regard et le maquillage.",
+    image: "absolu_lift",
+    introFrom: [100],
+    groups: [
+      { title: "Rides et fermeté", keys: ["100-50", "100-225", "100-420"] },
+      { title: "Teint terne", keys: ["100-440", "100-480"] },
+      { title: "Taches et grain de peau", keys: ["100-430", "100-470"] },
+      { title: "Hydratation et apaisement", keys: ["100-410"] },
+      { title: "Femmes enceintes", keys: ["100-450"] },
+      { title: "Soin visage homme", keys: ["100-460"] },
+      { title: "Beauté du regard", keys: ["260-150", "260-200", "260-250", "260-100"] },
+      { title: "Maquillage", keys: ["270-100", "270-150", "270-200", "270-250"] },
+    ],
+  },
+  {
+    slug: "massages",
+    title: "Massages bien-être",
+    board: "MASSAGES",
+    phrase: "Des modelages venus des quatre coins du monde, pour relâcher chaque tension.",
+    image: "MODG_0",
+    introFrom: [200],
+    groups: [{ keys: ["200-200", "200-250", "200-300", "200-100", "200-350", "200-150", "200-400"] }],
   },
   {
     slug: "enfants-ados",
-    title: "Enfants & ados",
+    title: "Soins enfants et ados",
     board: "ENFANTS",
     phrase: "Des soins doux pour les peaux jeunes, dès 6 ans.",
     image: "SEEA_0",
-    categories: [250],
+    introFrom: [250],
+    groups: [{ keys: ["250-300", "250-100", "250-150", "250-250"] }],
+  },
+  {
+    slug: "epilation-definitive",
+    title: "Épilation définitive (IPL)",
+    board: "DÉFINITIVE",
+    phrase: "La lumière pulsée (IPL), après un diagnostic et un test flash.",
+    image: "IPL_0",
+    introFrom: [310],
+    groups: [
+      {
+        keys: ["310-50", "310-100", "310-150", "310-200", "310-250", "310-300", "310-350", "310-400", "310-450", "310-500", "310-550"],
+      },
+    ],
+  },
+  {
+    slug: "minceur",
+    title: "Soins minceur",
+    board: "MINCEUR",
+    phrase: "Un accompagnement personnalisé, qui commence par un bilan.",
+    image: "SNMC_madero",
+    introFrom: [220],
+    groups: [{ keys: ["220-100", "220-150", "220-200", "220-250", "220-300"] }],
+  },
+  {
+    slug: "mains-pieds",
+    title: "Soins des mains et pieds",
+    board: "MAINS",
+    phrase: "Soins des ongles, des mains et des pieds, et vernis semi-permanent.",
+    image: "SOMP_0",
+    introFrom: [280],
+    groups: [{ keys: ["280-100", "280-150", "280-200", "280-250", "280-300", "280-350"] }],
   },
   {
     slug: "epilations",
@@ -126,48 +150,56 @@ const config: Config[] = [
     board: "ÉPILATION",
     phrase: "Des cires à la résine de pin et au beurre de karité, pour les peaux sensibles.",
     image: "EPIL_0",
-    categories: [300],
-  },
-  {
-    slug: "epilation-definitive",
-    title: "Épilation définitive",
-    board: "DÉFINITIVE",
-    phrase: "La lumière pulsée (IPL), après un diagnostic et un test flash.",
-    image: "IPL_0",
-    categories: [310],
+    introFrom: [300],
+    groups: [
+      {
+        title: "À l'unité",
+        keys: ["300-100", "300-200", "300-250", "300-300", "300-350", "300-375", "300-400", "300-450", "300-500", "300-550", "300-600"],
+      },
+      { title: "Forfaits", keys: ["300-700", "300-720", "300-730", "300-750", "300-800"] },
+      { title: "Homme", keys: ["300-650", "300-660"] },
+    ],
   },
 ];
 
-const assigned = new Set<string>();
-
-export const destinations: Destination[] = config.map(({ categories = [], keys = [], except = [], ...d }, i) => {
-  const soins = [...categories.flatMap((id) => byCategory(id)?.soins ?? []), ...keys.map(byKey)].filter(
-    (s) => !except.includes(s.key),
-  );
-  soins.forEach((s) => assigned.add(s.key));
-  const intro = categories.flatMap((id) => byCategory(id)?.description ?? []);
-  return { ...d, gate: String.fromCharCode(65 + i), soins, intro };
+export const destinations: Destination[] = config.map(({ introFrom = [], groups, ...d }, i) => {
+  const resolved = groups.map((g) => ({ title: g.title, soins: g.keys.map(byKey) }));
+  return {
+    ...d,
+    gate: String.fromCharCode(65 + i),
+    intro: introFrom.flatMap(descriptionOf),
+    groups: resolved,
+    soins: resolved.flatMap((g) => g.soins),
+  };
 });
 
-// Une catégorie ajoutée plus tard dans content.ts apparaît automatiquement comme une destination.
-for (const u of univers) {
-  const rest = u.soins.filter((s) => !assigned.has(s.key));
-  if (rest.length === 0) continue;
-  destinations.push({
-    slug: u.slug,
-    title: u.name,
-    board: u.name.toUpperCase().slice(0, 10),
-    gate: String.fromCharCode(65 + destinations.length),
-    phrase: u.description[0] ?? "",
-    image: u.image ?? rest.find((s) => s.image)?.image ?? "PRES_cabine_soin",
-    intro: u.description,
-    soins: rest,
-  });
-}
-
-export const destinationOf = (soin: Soin) => destinations.find((d) => d.soins.includes(soin))!;
+export const findDestination = (soin: Soin) => destinations.find((d) => d.soins.includes(soin));
+export const destinationOf = (soin: Soin) => {
+  const found = findDestination(soin);
+  if (!found) throw new Error(`V5 : la prestation ${soin.key} n'est dans aucune destination`);
+  return found;
+};
 export const destinationUrl = (d: Destination) => `/v5/reserver/${d.slug}/`;
-export const soinUrl = (soin: Soin) => `${destinationUrl(destinationOf(soin))}#soin-${soin.key}`;
+/**
+ * Mise en ligne : passer à `true` quand la V5 devient le site. Ses pages deviennent alors indexables
+ * par Google (sinon, `noindex` comme toutes les maquettes).
+ */
+export const enLigne = false;
+
+/** Les pages de la V5, pour le plan du site (sitemap.xml), de la plus importante à la moins importante. */
+export const pagesV5 = () => [
+  "/v5/",
+  "/v5/reserver/",
+  ...destinations.map(destinationUrl),
+  "/v5/offrir/",
+  "/v5/quiz/",
+  "/v5/institut/",
+  "/v5/boutique/",
+  "/v5/contact/",
+  "/v5/mentions-legales/",
+];
+
+export const soinUrl = (soin: Soin) =>`${destinationUrl(destinationOf(soin))}#soin-${soin.key}`;
 
 /** Prix « à partir de » d'une destination. */
 export const fromPrice = (d: Destination) => Math.min(...d.soins.map((s) => s.price));
@@ -204,14 +236,71 @@ export const sections = [
   { href: "/v5/offrir/", label: "Offrir un soin", text: "La carte cadeau, à offrir en quelques minutes.", icon: "gift", image: "RICO_spa" },
   { href: "/v5/boutique/", label: "Nos produits", text: "La boutique en ligne, à retirer à l'institut.", icon: "leaf", image: "PRES_accueil" },
   { href: "/v5/institut/", label: "L'institut", text: "Marine, le lieu, et ce qui nous tient à cœur.", icon: "heart", image: "PRES_salle_attente" },
-  { href: "/v5/quiz/", label: "Quel soin pour moi ?", text: "Quatre questions, et nos suggestions.", icon: "sparkles", image: "PRES_cabine_soin" },
+  { href: "/v5/quiz/", label: "Quel soin pour vous ?", text: "Trouvez votre soin en 1 minute.", icon: "sparkles", image: "PRES_cabine_soin" },
 ] as const;
 
 /** Trois soins mis en avant sur l'accueil, en cartes d'embarquement. */
 export const highlights = ["120-50", "150-200", "150-100"].map(byKey);
 
-/** Idées de cartes cadeaux. */
-export const giftIdeas = ["200-350", "150-310", "120-50", "150-100"].map(byKey);
+const moisFr = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"];
+
+/**
+ * Les soins de saison et leurs dates, lues dans la ligne « `SAISON` Disponible … » de content.ts
+ * (« jusqu'au 12 décembre 2026 », « du 1er janvier au 31 mars 2027 »). Dates au format AAAA-MM-JJ.
+ * L'accueil montre celui qui est disponible le jour de la visite, sinon le prochain.
+ */
+export const soinsDeSaison = ["50-50", "50-100"].map(byKey).map((soin) => {
+  const line = soin.description?.find((d) => d.includes("`SAISON`")) ?? "";
+  const found = [...line.matchAll(new RegExp(`(\\d{1,2})(?:er)?\\s+(${moisFr.join("|")})(?:\\s+(\\d{4}))?`, "g"))];
+  const lastYear = found.at(-1)?.[3];
+  const dates = found.map(([, day, month, year]) => {
+    const m = String(moisFr.indexOf(month!) + 1).padStart(2, "0");
+    return `${year ?? lastYear}-${m}-${day!.padStart(2, "0")}`;
+  });
+  if (dates.length === 0 || !lastYear) throw new Error(`V5 : dates du soin de saison ${soin.key} illisibles : « ${line} »`);
+  return {
+    soin,
+    from: dates.length > 1 ? dates[0]! : undefined,
+    until: dates.at(-1)!,
+    /** « Disponible jusqu'au 12 décembre 2026. Places limitées. » */
+    availability: line.replace(/`SAISON`\s*/, ""),
+  };
+});
+
+/**
+ * Idées de cadeaux (page Offrir) : quatre cartes côte à côte, comme les affiches d'un
+ * cinéma. Chacune passe au soin suivant de sa liste, à tour de rôle.
+ * Aucun soin n'apparaît dans deux listes.
+ */
+export const giftIdeas = [
+  { type: "Soin du corps", soins: ["150-200", "150-100", "150-150", "150-250", "150-260"].map(byKey) },
+  {
+    type: "Massage",
+    // 250-100 : Ma mini-escale bien-être (enfants et ados)
+    soins: ["200-100", "200-150", "200-350", "200-300", "200-250", "250-100", "200-200"].map(byKey),
+  },
+  {
+    type: "Soin du visage",
+    // 250-250 : Soin visage bio-actif purifiant (enfants et ados)
+    soins: ["100-50", "100-225", "100-410", "250-250", "100-420", "100-430"].map(byKey),
+  },
+  { type: "Head Spa & tête", soins: ["120-50", "200-400"].map(byKey) },
+];
+
+/**
+ * Soins trop proches pour être affichés en même temps sur la page Offrir : deux soins du
+ * même thème ne se montrent jamais ensemble (la carte passe alors au soin suivant).
+ */
+export const giftThemes: Record<string, string> = {
+  "150-200": "polynesie", // Croisière bien-être en Polynésie
+  "200-150": "polynesie", // Modelage Polynésien
+  "150-250": "amazonie", // Rite holistic en Amazonie
+  "200-300": "amazonie", // Modelage Holistic au bambou
+  "150-150": "afrique", // Rituel Sabi Sabi en terre d'Afrique
+  "200-250": "afrique", // Modelage Africain
+  "150-100": "orient", // Rite du hammam
+  "200-200": "orient", // Modelage Oriental
+};
 
 export const valeurs = [
   { title: "Écoute", text: "Un moment pensé pour vous." },
@@ -220,57 +309,127 @@ export const valeurs = [
   { title: "Déconnexion", text: "Quelques heures loin du quotidien." },
 ];
 
-/**
- * Notes et avis publiés (relevés le 29 novembre 2026).
- * Google n'affiche pas la liste de ses avis sans compte : seule la note est reprise.
- * Les avis ci-dessous sont des avis vérifiés Kalendes (extraits, sans nom : Kalendes n'en publie pas).
- */
-export const notes = [
-  { source: "Google", note: 4.9, url: maps.reviews },
-  { source: "Kalendes", note: 4.8, count: 13, url: KALENDES_PUBLIC_URL },
+// ---------------------------------------------------------------- avis
+
+export type ReviewSource = "google" | "kalendes";
+
+/** Notes publiées, relevées le 6 décembre 2026. */
+export const notes: { source: ReviewSource; name: string; note: number; count: number; url: string }[] = [
+  { source: "google", name: "Google", note: 4.9, count: 99, url: maps.reviews },
+  { source: "kalendes", name: "Kalendes", note: 4.8, count: 13, url: KALENDES_PUBLIC_URL },
 ];
 
-export const avis = [
+/**
+ * Extraits d'avis (relevés le 6 décembre 2026), les mots clés en **gras**.
+ * Google affiche le nom de l'auteur (repris ici en prénom + initiale) ;
+ * Kalendes ne publie pas de nom, seulement « avis vérifié ».
+ */
+export const avis: { source: ReviewSource; author?: string; stars: number; text: string; date: string }[] = [
   {
+    source: "google",
+    author: "Josyane",
     stars: 5,
-    text: "Tout est fait pour se sentir bien, les brumes, les lumières douces, la table de massage chauffée, le calme et la douceur de Marine. […] Le seul moment désagréable, c'est quand Marine dit « le soin est terminé » !",
+    text: "L'accueil est vraiment **exceptionnel** : beaucoup de **gentillesse**, de **bienveillance** et surtout un véritable **côté humain** qui fait toute la différence. On s'y sent tout de suite à l'aise. Je **recommande les yeux fermés** !",
+    date: "novembre 2026",
+  },
+  {
+    source: "kalendes",
+    stars: 5,
+    text: "Tout est fait pour se sentir bien : les brumes, les **lumières douces**, la **table de massage chauffée**, le calme et la **douceur de Marine**. […] Le seul moment désagréable, c'est quand Marine dit « le soin est terminé » !",
     date: "octobre 2026",
   },
   {
+    source: "google",
+    author: "Christine L.",
     stars: 5,
-    text: "Dès mon arrivée, l'ambiance est apaisante, on se sent tout de suite dans une bulle. Marine est douce, à l'écoute, et prend le temps de poser des questions avant le soin. […] Une vraie parenthèse pour soi, je reviendrai c'est sûr.",
+    text: "Marine est **très professionnelle et de bons conseils**. J'ai choisi un soin du visage Absolu Lift, une séance particulièrement **relaxante** que je compte renouveler. **Un lâcher-prise** de près d'une heure, **un vrai bonheur** !",
+    date: "juin 2026",
+  },
+  {
+    source: "kalendes",
+    stars: 5,
+    text: "Dès mon arrivée, l'ambiance est apaisante, **on se sent tout de suite dans une bulle**. Marine est **douce, à l'écoute**, et prend le temps de poser des questions avant le soin. […] **Une vraie parenthèse pour soi**, je reviendrai c'est sûr.",
     date: "avril 2026",
   },
   {
+    source: "google",
+    author: "Ced C.",
     stars: 5,
-    text: "Un moment très reposant, dans un lieu calme, avec une petite musique relaxante, un ciel étoilé, des lumières douces, et Marine toujours à l'écoute.",
+    text: "**Prestation impeccable** du début à la fin ! Un **massage de grande qualité**, réalisé avec professionnalisme. **Très à l'écoute**, attentive aux besoins, elle sait mettre à l'aise. Je **recommande vivement**.",
+    date: "novembre 2026",
+  },
+  {
+    source: "kalendes",
+    stars: 5,
+    text: "**Un moment très reposant**, dans un lieu calme, avec une petite musique relaxante, **un ciel étoilé**, des lumières douces, et **Marine toujours à l'écoute**.",
+    date: "août 2026",
+  },
+  {
+    source: "google",
+    author: "Fanny B.",
+    stars: 5,
+    text: "« Ma mini escale bien-être » de 30 minutes pour mon fils : **au top** ! Il s'est assoupi, **détendu**, et a profité de l'instant. Comme d'habitude, **il est parti heureux** de son soin.",
+    date: "juin 2026",
+  },
+  {
+    source: "kalendes",
+    stars: 5,
+    text: "De **très bons produits**, de **très bons conseils**, des **prestations remarquables**, Marine est très professionnelle. Merci.",
     date: "août 2026",
   },
 ];
 
-/** Les univers de la boutique (d'après la boutique en ligne Kalendes). */
+// ---------------------------------------------------------------- boutique
+
+/**
+ * Les trois marques principales de l'institut (Marine, 7 décembre 2026 : Misencil, Pur Eden et Biodance
+ * restent sur la boutique Kalendes mais ne sont pas présentées ici). Pas de lien vers les sites des marques :
+ * la cliente achète à l'institut. Les photos ont toutes la même taille à l'affichage (carrées).
+ * Histoires rédigées d'après les sites des marques (pour vérifier) :
+ *   estime-et-sens.fr/la-marque/ · equatoriaspa.fr/creatrice-marie-francoise-tessier/,
+ *   /fabrication-francaise/, /entreprise-familiale-independante/ · 1944.paris/qui-sommes-nous/
+ * Photos : visuels des marques (images/MARQ_*). À RELIRE avec Marine, qui a peut-être des visuels officiels.
+ */
 export const marques = [
   {
-    name: "Les rituels du monde",
-    text: "Gommage au sable fin de Bora Bora, huiles de douche Sabi Sabi ou Mille et Une Nuits, nectars… les senteurs de votre rituel, chez vous.",
-    image: "RICO_spa",
+    name: "Estime & Sens",
+    image: "MARQ_estime_et_sens",
+    imageAlt: "Le logo Estime & Sens au-dessus d'un pot de crème Sublime",
+    tagline: "Le soin bio du visage, né en Bretagne",
+    story: [
+      "Estime & Sens naît en 2009 de l'envie de Yann Maurel-Loré, esthéticien de formation, et de son épouse Nathalie : prendre soin des autres avec des cosmétiques bio haut de gamme, au prix le plus juste.",
+      "Les soins sont fabriqués dans deux laboratoires en Bretagne, à partir d'actifs en majorité cultivés en France. Ils sont certifiés bio (Cosmos Organic, Cosmébio), avec au moins 95 % d'ingrédients d'origine naturelle, dans des pots recyclés et rechargeables.",
+      "C'est la marque des soins du visage de l'institut : Marine vous conseille la routine adaptée à votre peau, à emporter chez vous.",
+    ],
   },
   {
-    name: "Ekia",
-    text: "Les soins visage bio de l'institut, à prolonger chez soi : Sublime pour les peaux matures, Éclat & Hydratation, Pureté, cosméceutiques…",
-    image: "SVGE_0",
+    name: "Equatoria",
+    image: "MARQ_equatoria",
+    imageAlt: "Les coffrets des Nectars Equatoria",
+    tagline: "Les rituels de beauté du monde",
+    story: [
+      "Equatoria est créée en 2006 par Marie-Françoise Tessier, qui imagine elle-même toutes les formules. Sa première inspiration : l'Indonésie. Depuis, la marque propose un voyage sensoriel au cœur des rituels ancestraux de beauté, de la Polynésie à l'Amazonie, du Japon aux Mille et une nuits.",
+      "Entreprise familiale et indépendante, elle fabrique ses soins dans ses laboratoires en Normandie et en Seine-et-Marne, avec en moyenne plus de 93 % d'ingrédients d'origine naturelle.",
+      "Ce sont les senteurs des rituels du monde de l'institut, à retrouver chez vous : huiles sèches, gels douche, gommages et les fameux Nectars.",
+    ],
   },
   {
     name: "1944 Paris",
-    text: "Maquillage et vernis vegan, fabriqués en France : rouges à lèvres, mascaras, teint, et toute une palette de vernis.",
-    image: "SOMP_vernis",
+    image: "MARQ_1944_paris",
+    imageAlt: "Des sticks de maquillage 1944 Paris",
+    tagline: "Le maquillage vegan, libre et belle",
+    story: [
+      "1944, c'est l'année où les Françaises ont obtenu le droit de vote : un symbole de liberté et d'émancipation. La maison de maquillage française, familiale et indépendante, est fondée en 2017 par la famille Delrieu, avec une ambition : que chaque femme se sente aussi libre que belle.",
+      "Ses produits sont vegan et non testés sur les animaux.",
+      "Marine l'utilise pour les mises en beauté et les poses de vernis semi-permanent de l'institut. Son maquillage, pour le teint, les yeux et les lèvres, est à retrouver dans la boutique.",
+    ],
   },
 ];
 
 /** Ce que l'on trouve sur chaque réseau. */
 const reseaux = [
-  { id: "instagram", name: "Instagram", text: "L'atmosphère de l'institut, les soins, les nouveautés." },
   { id: "facebook", name: "Facebook", text: "Les actualités, les offres et les informations pratiques." },
+  { id: "instagram", name: "Instagram", text: "L'atmosphère de l'institut, les soins, les nouveautés." },
   { id: "tiktok", name: "TikTok", text: "Des vidéos courtes : soins, détente, découvertes." },
 ] as const;
 
@@ -281,138 +440,391 @@ export const socialLinks = reseaux.flatMap((r) => {
 });
 
 // ---------------------------------------------------------------- quiz
+// D'après le document de Marine « Quiz : quel soin est fait pour vous ? » (décembre 2026), avec ces ajustements :
+// - « Offrir un soin » est un choix de la question 1, et le cadeau suit les parcours détente, peau ou corps
+//   (questions tournées vers la personne qui le recevra, sans question sur le temps : elle choisira son créneau) ;
+// - « Partager un moment » mène directement au hammam privatisable (seul soin à plusieurs sur Kalendes) ;
+// - le Soin Human (« je suis un homme ») ne remplace que les soins du visage : massages, rituels, sauna sont mixtes ;
+// - l'âge de l'enfant est demandé dans la question 5 (dès 6 ans / dès 12 ans) ;
+// - « Un soin court et efficace » dispense de la question sur le temps.
+// Q4 (le temps) change seulement l'ordre des deux soins ; Q5 (enceinte, homme, enfant) passe avant le tableau.
+
+export type QuizAnswer = "envie" | "plaisir" | "besoin" | "ambiance" | "temps" | "precision";
+export type QuizAnswers = Partial<Record<QuizAnswer, string>>;
+
+/** L'ordre des réponses dans le lien d'un résultat (#r=…) et dans la clé des résultats. */
+export const quizAnswerOrder: QuizAnswer[] = ["envie", "plaisir", "besoin", "ambiance", "temps", "precision"];
 
 export interface QuizQuestion {
-  /** Nom de la réponse. Plusieurs questions peuvent partager un id si leurs conditions s'excluent. */
-  id: "qui" | "envie" | "precision" | "temps";
+  /** Nom de la réponse. Plusieurs questions partagent un id quand leurs conditions s'excluent. */
+  id: QuizAnswer;
   title: string;
   /** La question n'est posée que si les réponses précédentes correspondent (toutes les clés). */
-  when?: Partial<Record<QuizQuestion["id"], string[]>>;
+  when?: Partial<Record<QuizAnswer, string[]>>;
   options: { value: string; label: string; hint?: string }[];
 }
 
+const ambianceVoyage: QuizQuestion["options"] = [
+  { value: "evasion", label: "Évasion et voyage", hint: "Les rituels et modelages du monde" },
+  { value: "douceur", label: "Douceur et simplicité", hint: "Un soin enveloppant, sans détour" },
+  { value: "chaleur", label: "Chaleur et lâcher-prise", hint: "Hammam, sauna, bambous chauds" },
+];
+
 const temps: QuizQuestion["options"] = [
-  { value: "court", label: "Environ 30 minutes", hint: "Une pause entre deux rendez-vous" },
-  { value: "heure", label: "Environ une heure", hint: "Le temps de vraiment souffler" },
+  { value: "court", label: "Moins de 45 minutes" },
+  { value: "heure", label: "Environ 1 heure" },
   { value: "long", label: "1 h 30 ou plus", hint: "Une vraie parenthèse" },
+];
+
+const pourSoi = ["detente", "peau", "corps"];
+const pourOffrir = (plaisir: string) => ({ envie: ["offrir"], plaisir: [plaisir] });
+
+/** Les questions 2 et 3 de chaque parcours, pour soi (« vous ») ou pour offrir (« lui », « sa peau »). */
+function parcours(
+  branch: string,
+  self: { besoin: string; ambiance: string },
+  gift: { besoin: string; ambiance: string },
+  besoin: QuizQuestion["options"],
+  ambiance: QuizQuestion["options"],
+  besoinGift: QuizQuestion["options"] = besoin,
+): QuizQuestion[] {
+  return [
+    { id: "besoin", title: self.besoin, when: { envie: [branch] }, options: besoin },
+    { id: "besoin", title: gift.besoin, when: pourOffrir(branch), options: besoinGift },
+    { id: "ambiance", title: self.ambiance, when: { envie: [branch] }, options: ambiance },
+    { id: "ambiance", title: gift.ambiance, when: pourOffrir(branch), options: ambiance },
+  ];
+}
+
+const besoinCorps = (detox: string): QuizQuestion["options"] => [
+  { value: "jambes", label: "Des jambes lourdes", hint: "De la rétention d'eau" },
+  { value: "remodeler", label: "Remodeler le ventre ou les jambes" },
+  { value: "detox", label: detox, hint: "Retrouver de l'énergie" },
 ];
 
 export const quizQuestions: QuizQuestion[] = [
   {
-    id: "qui",
-    title: "Pour qui est ce moment ?",
-    options: [
-      { value: "moi", label: "Pour moi", hint: "Un moment rien qu'à moi" },
-      { value: "duo", label: "Pour nous deux", hint: "À partager" },
-      { value: "ado", label: "Pour mon enfant ou mon ado", hint: "Dès 6 ans" },
-      { value: "cadeau", label: "Pour l'offrir", hint: "Une carte cadeau" },
-    ],
-  },
-  {
     id: "envie",
-    title: "De quoi avez-vous le plus envie ?",
-    when: { qui: ["moi", "cadeau"] },
+    title: "De quoi avez-vous envie aujourd'hui ?",
     options: [
-      { value: "detente", label: "Me détendre complètement", hint: "Massage, rituel, hammam…" },
-      { value: "visage", label: "Prendre soin de mon visage", hint: "Éclat, fermeté, détente" },
-      { value: "minceur", label: "Retrouver de la légèreté", hint: "Silhouette, jambes légères" },
-      { value: "beaute", label: "Une mise en beauté", hint: "Regard, ongles, épilation, maquillage" },
+      { value: "detente", label: "Me détendre et souffler" },
+      { value: "peau", label: "Prendre soin de ma peau" },
+      { value: "corps", label: "Me sentir mieux dans mon corps" },
+      { value: "partage", label: "Partager un moment", hint: "À deux ou à trois" },
+      { value: "offrir", label: "Offrir un soin", hint: "Une carte cadeau" },
+    ],
+  },
+  {
+    id: "plaisir",
+    title: "Qu'est-ce qui lui ferait plaisir ?",
+    when: { envie: ["offrir"] },
+    options: [
+      { value: "detente", label: "Se détendre et souffler" },
+      { value: "peau", label: "Prendre soin de sa peau" },
+      { value: "corps", label: "Se sentir mieux dans son corps" },
+    ],
+  },
+
+  // Parcours A : détente
+  ...parcours(
+    "detente",
+    { besoin: "Qu'est-ce qui pèse le plus en ce moment ?", ambiance: "Quelle ambiance vous attire ?" },
+    { besoin: "Qu'est-ce qui lui pèse le plus en ce moment ?", ambiance: "Quelle ambiance lui plairait ?" },
+    [
+      { value: "stress", label: "Le stress et la charge mentale" },
+      { value: "tensions", label: "Les tensions", hint: "Nuque, épaules, dos" },
+      { value: "fatigue", label: "La fatigue", hint: "Le besoin de couper avec le quotidien" },
+    ],
+    ambianceVoyage,
+  ),
+
+  // Parcours B : la peau
+  ...parcours(
+    "peau",
+    { besoin: "Comment décririez-vous votre peau en ce moment ?", ambiance: "Qu'attendez-vous de ce soin ?" },
+    { besoin: "Comment décririez-vous sa peau ?", ambiance: "Qu'aimeriez-vous lui offrir ?" },
+    // Les besoins de la catégorie « Soins visage » de Kalendes.
+    [
+      { value: "fermete", label: "Rides et fermeté", hint: "Traits relâchés, signes de l'âge" },
+      { value: "eclat", label: "Teint terne", hint: "Fatigué, en manque d'éclat" },
+      { value: "taches", label: "Taches et grain de peau", hint: "Pour une peau plus lisse et unifiée" },
+      { value: "apaise", label: "Hydratation et apaisement", hint: "Peau sèche, sensible ou réactive" },
+    ],
+    [
+      { value: "resultat", label: "Un résultat visible" },
+      { value: "relaxation", label: "Un vrai moment de relaxation" },
+      { value: "court", label: "Un soin court et efficace", hint: "45 minutes au plus" },
+    ],
+  ),
+
+  // Parcours C : le corps
+  ...parcours(
+    "corps",
+    { besoin: "Quel est votre besoin principal ?", ambiance: "Quelle approche préférez-vous ?" },
+    { besoin: "Quel serait son besoin principal ?", ambiance: "Quelle approche lui plairait ?" },
+    besoinCorps("Me détoxifier"),
+    [
+      { value: "modelage", label: "Un modelage", hint: "Un travail manuel" },
+      { value: "chaleur", label: "De la chaleur", hint: "Sauna, hammam" },
+      { value: "seances", label: "Un accompagnement sur plusieurs séances" },
+    ],
+    besoinCorps("Se détoxifier"),
+  ),
+
+  // Question 4 : pas pour un cadeau, ni après « un soin court et efficace », ni pour le hammam à partager.
+  {
+    id: "temps",
+    title: "De quel temps disposez-vous ?",
+    when: { envie: pourSoi, ambiance: ["evasion", "douceur", "chaleur", "resultat", "relaxation", "modelage", "seances"] },
+    options: temps,
+  },
+
+  // Question 5
+  {
+    id: "precision",
+    title: "Une précision qui compte ?",
+    when: { envie: pourSoi },
+    options: [
+      { value: "aucune", label: "Non, aucune" },
+      { value: "enceinte", label: "Je suis enceinte" },
+      { value: "homme", label: "Je suis un homme" },
+      { value: "enfant", label: "C'est pour un enfant", hint: "De 6 à 11 ans" },
+      { value: "ado", label: "C'est pour un adolescent", hint: "12 ans ou plus" },
     ],
   },
   {
     id: "precision",
-    title: "Qu'est-ce qui vous attire le plus ?",
-    when: { envie: ["detente"] },
+    title: "Une précision qui compte ?",
+    when: { envie: ["partage"] },
     options: [
-      { value: "massage", label: "Un massage", hint: "Des mains expertes, du dos aux pieds" },
-      { value: "rituel", label: "Un rituel complet", hint: "Gommage, enveloppement, massage" },
-      { value: "chaleur", label: "La chaleur", hint: "Hammam ou sauna japonais" },
-      { value: "tete", label: "Le visage et la tête", hint: "Cuir chevelu, nuque, visage" },
+      { value: "aucune", label: "Non, aucune" },
+      { value: "enceinte", label: "L'une de nous est enceinte" },
     ],
   },
   {
     id: "precision",
-    title: "Pour votre visage, vous cherchez plutôt…",
-    when: { envie: ["visage"] },
+    title: "Une précision sur la personne qui le recevra ?",
+    when: { envie: ["offrir"] },
     options: [
-      { value: "eclat", label: "Un coup d'éclat", hint: "Une peau fraîche et lumineuse" },
-      { value: "fermete", label: "De la fermeté", hint: "Rides, ovale du visage, taches" },
-      { value: "detente", label: "Un moment de détente", hint: "Massage du visage, lâcher-prise" },
+      { value: "aucune", label: "Non, aucune" },
+      { value: "enceinte", label: "Elle est enceinte" },
+      { value: "homme", label: "C'est un homme" },
+      { value: "enfant", label: "C'est un enfant", hint: "De 6 à 11 ans" },
+      { value: "ado", label: "C'est un adolescent", hint: "12 ans ou plus" },
     ],
   },
-  {
-    id: "precision",
-    title: "Que souhaitez-vous sublimer ?",
-    when: { envie: ["beaute"] },
-    options: [
-      { value: "regard", label: "Le regard", hint: "Cils, sourcils" },
-      { value: "mains", label: "Les mains ou les pieds", hint: "Soin, vernis semi-permanent" },
-      { value: "epilation", label: "Une peau douce", hint: "Épilation à la cire ou définitive" },
-      { value: "maquillage", label: "Le teint", hint: "Maquillage jour, soirée, mariage" },
-    ],
-  },
-  { id: "temps", title: "Combien de temps avez-vous ?", when: { envie: ["detente", "visage", "minceur"] }, options: temps },
-  { id: "temps", title: "Combien de temps avez-vous ?", when: { qui: ["ado"] }, options: temps },
 ];
 
+const cure = "Ces soins donnent le meilleur d'eux-mêmes en cure : le nombre de séances se décide ensemble, à l'institut.";
+const abonnementSauna =
+  "Le sauna japonais existe aussi en abonnement de 12 séances, dont 2 offertes : renseignez-vous à l'institut.";
+const eclatCourt = "Le Rituel Éclat Coréen, en 30 minutes, apporte un coup d'éclat.";
+
 /**
- * Les soins que le quiz peut proposer, avec les réponses qui leur correspondent.
- * Les soins proposés en complément d'un autre (Éclat Express, Regard Flash…) n'y figurent pas.
+ * Le tableau du document, revu avec les retours de Marine : pour « besoin / ambiance », trois soins (le principal,
+ * puis deux autres possibilités) ; `long` : les soins si la personne a 1 h 30 ou plus (rituels corps en priorité) ;
+ * pour « environ 1 heure », chaque rituel de plus d'1 h devient son modelage, sauf le Rite du Hammam en détox
+ * ou en chaleur ; `fixe` : l'ordre ne change pas avec la durée.
+ * - Chaleur : la Célébration Japonaise (enveloppement au beurre de karité chauffé, apprécié des hommes comme des femmes) ;
+ * - Peau : les besoins et les soins de la catégorie « Soins visage » de Kalendes ;
+ * - Corps : pas de bilan minceur ; Soin Jambes Légères pour les jambes lourdes ; Madérothérapie et
+ *   Bioslimming Active Wrap en priorité pour remodeler ; détox et modelage : D-TOX puis Rite du Hammam ;
+ * - « Abonnement sauna 12 séances » et « Passeport » : cités dans une note (ils ne se réservent pas en ligne).
  */
-export const quizCandidates: { key: string; tags: string[] }[] = [
-  // Détente
-  { key: "200-350", tags: ["detente", "massage"] },
-  { key: "200-150", tags: ["detente", "massage"] },
-  { key: "200-200", tags: ["detente", "massage"] },
-  { key: "200-250", tags: ["detente", "massage"] },
-  { key: "200-300", tags: ["detente", "massage"] },
-  { key: "200-100", tags: ["detente", "massage"] },
-  { key: "50-100", tags: ["detente", "massage"] },
-  { key: "150-100", tags: ["detente", "rituel", "chaleur"] },
-  { key: "150-150", tags: ["detente", "rituel"] },
-  { key: "150-200", tags: ["detente", "rituel"] },
-  { key: "150-250", tags: ["detente", "rituel"] },
-  { key: "150-260", tags: ["detente", "rituel"] },
-  { key: "50-50", tags: ["detente", "rituel"] },
-  { key: "150-300", tags: ["detente", "chaleur"] },
-  { key: "150-270", tags: ["detente", "chaleur"] },
-  { key: "120-50", tags: ["detente", "tete", "visage"] },
-  { key: "200-400", tags: ["detente", "tete"] },
-  // Visage
-  { key: "100-50", tags: ["visage", "detente", "eclat"] },
-  { key: "100-410", tags: ["visage", "eclat"] },
-  { key: "100-420", tags: ["visage", "fermete"] },
-  { key: "100-430", tags: ["visage", "fermete", "eclat"] },
-  { key: "100-225", tags: ["visage", "fermete"] },
-  { key: "100-470", tags: ["visage", "fermete"] },
-  { key: "100-440", tags: ["visage", "eclat"] },
-  { key: "100-480", tags: ["visage", "eclat", "detente"] },
-  { key: "100-250", tags: ["visage", "detente", "fermete"] },
-  // Minceur : le bilan est toujours conseillé pour commencer.
-  { key: "220-100", tags: ["minceur", "minceur-debut"] },
-  { key: "220-150", tags: ["minceur"] },
-  { key: "220-200", tags: ["minceur"] },
-  { key: "220-250", tags: ["minceur"] },
-  { key: "220-300", tags: ["minceur"] },
-  // Mise en beauté
-  { key: "260-150", tags: ["beaute", "regard"] },
-  { key: "260-200", tags: ["beaute", "regard"] },
-  { key: "260-250", tags: ["beaute", "regard"] },
-  { key: "280-150", tags: ["beaute", "mains"] },
-  { key: "280-200", tags: ["beaute", "mains"] },
-  { key: "280-250", tags: ["beaute", "mains"] },
-  { key: "300-750", tags: ["beaute", "epilation"] },
-  { key: "300-100", tags: ["beaute", "epilation"] },
-  { key: "310-50", tags: ["beaute", "epilation"] },
-  { key: "270-150", tags: ["beaute", "maquillage"] },
-  { key: "270-200", tags: ["beaute", "maquillage"] },
-  { key: "270-250", tags: ["beaute", "maquillage"] },
-  // À deux
-  { key: "150-310", tags: ["duo"] },
-  // Enfants et ados
-  { key: "250-100", tags: ["ado"] },
-  { key: "250-150", tags: ["ado"] },
-  { key: "250-250", tags: ["ado"] },
-  { key: "250-300", tags: ["ado"] },
-];
-quizCandidates.forEach((c) => byKey(c.key));
+const quizTable: Record<string, { soins: string[]; long?: string[]; fixe?: boolean; note?: string }> = {
+  // A : détente
+  "stress/evasion": { soins: ["200-100", "120-50", "200-250"], long: ["150-150", "200-100", "120-50"] },
+  "stress/douceur": { soins: ["120-50", "200-150", "200-350"], long: ["150-200", "120-50", "200-100"] },
+  "stress/chaleur": { soins: ["150-270", "150-260", "150-100"], long: ["150-100", "150-270", "150-260"] },
+  "tensions/evasion": { soins: ["150-260", "200-350", "200-300"], long: ["150-250", "150-260", "200-100"] },
+  "tensions/douceur": { soins: ["200-350", "120-50", "200-150"], long: ["150-200", "200-350", "120-50"] },
+  "tensions/chaleur": { soins: ["150-260", "200-300", "150-270"], long: ["150-250", "150-260", "150-100"] },
+  "fatigue/evasion": { soins: ["150-200", "150-250", "150-150"] },
+  "fatigue/douceur": { soins: ["200-150", "200-400", "120-50"], long: ["150-200", "120-50", "200-400"] },
+  "fatigue/chaleur": { soins: ["150-100", "150-260", "150-270"] },
+  // B : la peau (« court » : la réponse à la question 3 tient lieu de durée)
+  "fermete/resultat": { soins: ["100-420", "100-225", "100-50"] },
+  "fermete/relaxation": { soins: ["100-50", "100-225", "100-420"] },
+  "fermete/court": {
+    soins: ["100-225", "100-480", "100-440"],
+    note: `Les soins rides et fermeté demandent un peu de temps : le plus court dure 1 h. ${eclatCourt}`,
+  },
+  "eclat/resultat": { soins: ["100-440", "100-480", "100-430"] },
+  "eclat/relaxation": { soins: ["100-440", "100-50", "100-480"] },
+  "eclat/court": { soins: ["100-480", "100-440", "200-400"] },
+  "taches/resultat": { soins: ["100-430", "100-470", "100-440"] },
+  "taches/relaxation": { soins: ["100-430", "100-470", "100-50"] },
+  "taches/court": { soins: ["100-470", "100-480", "100-430"] },
+  "apaise/resultat": { soins: ["100-410", "100-480", "100-440"] },
+  "apaise/relaxation": { soins: ["100-410", "200-400", "100-50"] },
+  "apaise/court": {
+    soins: ["100-410", "100-480", "200-400"],
+    note: `Le soin hydratation et apaisement dure 1 h 15. ${eclatCourt}`,
+  },
+  // C : le corps
+  "jambes/modelage": { soins: ["220-250", "220-300", "220-200"], fixe: true },
+  "jambes/chaleur": { soins: ["220-200", "220-250", "220-300"], fixe: true },
+  "jambes/seances": { soins: ["220-250", "220-200", "220-300"], fixe: true, note: cure },
+  "remodeler/modelage": { soins: ["220-150", "220-200", "220-300"], fixe: true },
+  "remodeler/chaleur": { soins: ["220-200", "220-150", "150-270"], fixe: true },
+  "remodeler/seances": { soins: ["220-150", "220-200", "220-250"], fixe: true, note: cure },
+  "detox/modelage": { soins: ["220-300", "150-100", "200-100"], fixe: true },
+  "detox/chaleur": { soins: ["150-100", "150-270", "150-300"], note: abonnementSauna },
+  "detox/seances": { soins: ["220-300", "150-270", "150-100"], note: abonnementSauna },
+};
+
+/** Ce qui pèse, ce que l'on décrit, ce dont on a besoin : la fin de la phrase d'explication. */
+const quizMotifs: Record<string, string> = {
+  stress: "le stress et la charge mentale",
+  tensions: "les tensions, dans la nuque, les épaules ou le dos,",
+  fatigue: "la fatigue",
+  fermete: "des rides et un manque de fermeté",
+  eclat: "un teint terne, en manque d'éclat",
+  taches: "des taches et un grain de peau irrégulier",
+  apaise: "une peau qui a besoin d'hydratation et d'apaisement",
+  jambes: "jambes légères",
+  remodeler: "remodelage",
+  detox: "détox et d'énergie",
+};
+
+/** La phrase d'explication, selon le parcours et la réponse à la question 2. */
+function quizReason(branch: string, besoin: string, gift: boolean): string {
+  const motif = quizMotifs[besoin]!;
+  const pluriel = besoin === "stress" || besoin === "tensions";
+  if (branch === "detente") {
+    return gift
+      ? `Vous nous dites que ${motif} ${pluriel ? "pèsent" : "pèse"} sur la personne à qui vous l'offrez. Ce soin lui offrira une vraie parenthèse.`
+      : `Vous cherchez à vous détendre, et vos réponses nous disent que ${motif} ${pluriel ? "pèsent" : "pèse"} le plus en ce moment. Ce soin a été pensé pour vous offrir une vraie parenthèse.`;
+  }
+  if (branch === "peau") {
+    return `${gift ? "Sa" : "Votre"} peau mérite une attention particulière. Ce soin répond à ce que vous nous décrivez : ${motif}.`;
+  }
+  return gift
+    ? `Un soin pour se sentir mieux dans son corps, qui répond à un besoin de ${motif}.`
+    : `Vous souhaitez vous sentir mieux dans votre corps. Ce soin répond à votre besoin de ${motif}.`;
+}
+
+export interface QuizRecommendation {
+  title: string;
+  /** Un à trois soins : le principal, puis d'autres possibilités. */
+  soins: Soin[];
+  reason: string;
+  notes: string[];
+  /** Pour offrir : les boutons mènent à la carte cadeau. */
+  gift: boolean;
+}
+
+const minutesOf = (key: string) => byKey(key).minutes ?? 0;
+
+/** Question 4 : les deux soins restent, seul l'ordre change (à égalité, le soin principal reste devant). */
+function orderByTime(keys: string[], time: string | undefined): string[] {
+  const distance: Record<string, (minutes: number) => number> = {
+    court: (m) => m,
+    heure: (m) => Math.abs(m - 60),
+    long: (m) => -m,
+  };
+  const by = time ? distance[time] : undefined;
+  return by ? [...keys].sort((a, b) => by(minutesOf(a)) - by(minutesOf(b))) : keys;
+}
+
+/** Le modelage d'1 h qui correspond à chaque rituel corps d'1 h 45 (même voyage). */
+const modelageDuRituel: Record<string, string> = {
+  "150-200": "200-150", // Croisière en Polynésie → Modelage Polynésien
+  "150-250": "200-300", // Rite Holistic en Amazonie → Modelage Holistic au Bambou
+  "150-150": "200-250", // Rituel Sabi Sabi → Modelage Africain
+  "150-100": "200-200", // Rite du Hammam → Modelage Oriental
+};
+
+/** Le résultat du quiz pour des réponses complètes. */
+export function quizRecommend(a: QuizAnswers): QuizRecommendation {
+  const gift = a.envie === "offrir";
+  const branch = gift ? a.plaisir! : a.envie!;
+  // Question 4. Après « un soin court et efficace », elle n'est pas posée : le tableau en tient compte.
+  const time = a.temps;
+  const notes: string[] = [];
+  let title = gift ? "Voici le soin que nous vous suggérons d'offrir" : "Voici le soin qui vous correspond";
+  let keys: string[];
+  let reason: string;
+  let fixe = false;
+
+  if (a.precision === "enceinte") {
+    // Question 5 avant tout : jamais de sauna, hammam, Célébration Japonaise, madérothérapie,
+    // photorajeunissement ni épilation définitive.
+    keys = ["100-450", "200-400"];
+    fixe = true;
+    reason =
+      "Pendant la grossesse, certains soins sont à éviter. La Pause Sérénité a été pensée pour les futures mamans, à partir du 4ᵉ mois.";
+    notes.push(
+      gift || branch === "partage"
+        ? "Contactez-nous pour connaître les autres soins adaptés à la grossesse."
+        : "Contactez-nous pour connaître les autres soins adaptés à votre grossesse.",
+    );
+  } else if (a.precision === "enfant") {
+    keys = ["250-100", "250-300"];
+    reason = "Pour les plus jeunes, nous proposons des soins tout en douceur, pensés pour leur âge.";
+    notes.push(
+      "Nos soins sont adaptés à l'âge et à la peau de chacun : la Mini-escale dès 6 ans, le sauna japonais dès 8 ans, les autres soins enfants à partir de 12 ans.",
+    );
+  } else if (a.precision === "ado") {
+    keys = branch === "peau" ? ["250-250", "250-150", "250-300"] : ["250-150", "250-300", "250-250"];
+    reason = "Pour les adolescents, nous proposons des soins pensés pour leur âge et leur peau.";
+    notes.push("Nos soins sont adaptés à l'âge et à la peau de chacun.");
+  } else if (branch === "partage") {
+    title = "Voici le moment que nous vous suggérons de partager";
+    // Seul le hammam se partage (à deux ou à trois) : le sauna japonais et les autres soins sont individuels.
+    keys = ["150-310"];
+    reason = "Un moment partagé est toujours un beau cadeau. Le hammam se privatise pour vous, jusqu'à trois personnes.";
+  } else {
+    const row = quizTable[`${a.besoin}/${a.ambiance}`];
+    if (!row) throw new Error(`V5 : pas de résultat de quiz pour ${a.besoin}/${a.ambiance}`);
+    // 1 h 30 ou plus : les rituels corps passent devant.
+    // Environ 1 heure : le modelage de chaque rituel plutôt que le rituel (1 h 45),
+    // sauf le Rite du Hammam pour la détox et la chaleur.
+    keys = (time === "long" && row.long) || row.soins;
+    const garderHammam = a.besoin === "detox" || a.ambiance === "chaleur";
+    if (time === "heure") {
+      keys = [...new Set(keys.map((k) => (garderHammam && k === "150-100" ? k : (modelageDuRituel[k] ?? k))))];
+    }
+    fixe = row.fixe ?? false;
+    reason = quizReason(branch, a.besoin!, gift);
+    if (row.note) notes.push(row.note);
+    // Soin du visage pour un homme : le Soin Human, le Head Spa et le massage du visage (les autres soins sont mixtes).
+    if (a.precision === "homme" && branch === "peau") {
+      keys = ["100-460", "120-50", "200-400"];
+      reason = `${reason} Pour la peau des hommes, nous avons pensé le Soin Human.`;
+    }
+    if (gift && branch === "detente") {
+      const passeport = byKey("200-50");
+      notes.push(
+        `Pour un cadeau plus généreux, le Passeport : 5 massages d'une heure au choix, valables un an (${passeport.priceLabel}).`,
+      );
+    }
+  }
+
+  if (branch === "peau" && a.precision !== "enceinte") {
+    notes.unshift(
+      gift
+        ? "Lors de sa venue, un diagnostic de peau permet d'adapter le soin à ses besoins."
+        : "Lors de votre venue, un diagnostic de peau permet d'adapter le soin à vos besoins.",
+    );
+  }
+
+  return { title, soins: orderByTime(keys, fixe ? undefined : time).map(byKey), reason, notes, gift };
+}
+
+/** Tous les parcours possibles (chaque suite de réponses complète), pour préparer les résultats. */
+export function quizPaths(): QuizAnswers[] {
+  const applicable = (q: QuizQuestion, a: QuizAnswers) =>
+    !q.when || Object.entries(q.when).every(([key, values]) => values.includes(a[key as QuizAnswer] ?? ""));
+  const walk = (a: QuizAnswers): QuizAnswers[] => {
+    const next = quizQuestions.find((q) => !(q.id in a) && applicable(q, a));
+    return next ? next.options.flatMap((o) => walk({ ...a, [next.id]: o.value })) : [a];
+  };
+  return walk({});
+}
+
+/** Clé d'un parcours, la même côté page et côté script. */
+export const quizPathKey = (a: QuizAnswers) => quizAnswerOrder.map((id) => a[id] ?? "").join("|");
+
+// Vérifie au build que chaque parcours a un résultat (et que les soins existent).
+quizPaths().forEach(quizRecommend);

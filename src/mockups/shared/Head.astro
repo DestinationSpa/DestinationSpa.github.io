@@ -1,18 +1,25 @@
 ---
-// <head> commun aux maquettes : titre, noindex, données structurées pour Google, icône.
+// <head> commun aux maquettes : titre, indexation, partage (Facebook, WhatsApp…), données structurées
+// pour Google, icône.
 import { content, jsonLd, plain } from "../../lib/site";
-import { imageUrlsLarge } from "../../images";
+import { imageUrlsLarge, shareImage } from "../../images";
 
 interface Props {
   /** Titre de la page ; le nom de l'institut est ajouté après. */
   title?: string;
   description?: string;
   themeColor: string;
+  /** Les moteurs de recherche peuvent-ils indexer la page ? Non pour les maquettes (par défaut). */
+  indexable?: boolean;
+  /** Données structurées (JSON) ; par défaut, la fiche de l'institut avec tous les soins de content.ts. */
+  structuredData?: string;
 }
 
-const { title, description = plain(content.home.subtitle), themeColor } = Astro.props;
+const { title, description = plain(content.home.subtitle), themeColor, indexable = false, structuredData } = Astro.props;
 const siteName = content.home.title;
 const fullTitle = title ? `${title} · ${siteName}` : `${siteName} · ${plain(content.home.subtitle)}`;
+const canonical = new URL(Astro.url.pathname, Astro.site).href;
+const image = new URL(shareImage.src, Astro.site).href;
 const favicon =
   "data:image/svg+xml," +
   encodeURIComponent(
@@ -21,16 +28,32 @@ const favicon =
 ---
 
 <meta charset="utf-8" />
-<!-- Maquette : ne pas indexer dans Google. -->
-<meta name="robots" content="noindex" />
+{
+  /* Maquette : ne pas indexer dans Google (à la mise en ligne, la page passe indexable). */
+  !indexable && <meta name="robots" content="noindex" />
+}
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>{fullTitle}</title>
 <meta name="description" content={description} />
+<link rel="canonical" href={canonical} />
 <meta name="theme-color" content={themeColor} />
 <link rel="icon" href={favicon} />
+
+<!-- Aperçu lors d'un partage (Facebook, WhatsApp, Messenger, SMS…). -->
+<meta property="og:site_name" content={siteName} />
 <meta property="og:title" content={fullTitle} />
 <meta property="og:description" content={description} />
 <meta property="og:type" content="website" />
 <meta property="og:locale" content="fr_FR" />
-<meta property="og:image" content={new URL(imageUrlsLarge.PRES_salle_attente!, Astro.site).href} />
-<script type="application/ld+json" set:html={jsonLd(Astro.site!.href, imageUrlsLarge.PRES_salle_attente)} />
+<meta property="og:url" content={canonical} />
+<meta property="og:image" content={image} />
+<meta property="og:image:type" content="image/jpeg" />
+<meta property="og:image:width" content={String(shareImage.width)} />
+<meta property="og:image:height" content={String(shareImage.height)} />
+<meta property="og:image:alt" content={shareImage.alt} />
+<meta name="twitter:card" content="summary_large_image" />
+
+<script
+  type="application/ld+json"
+  set:html={structuredData ?? jsonLd(Astro.site!.href, new URL(imageUrlsLarge.PRES_salle_attente!, Astro.site).href)}
+/>

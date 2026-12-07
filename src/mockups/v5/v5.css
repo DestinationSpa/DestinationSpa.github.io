@@ -684,23 +684,42 @@ p {
 
 /* Notes et avis */
 .notes {
+  list-style: none;
+  padding: 0;
   display: flex;
   flex-wrap: wrap;
-  gap: 10px 14px;
-  margin: 16px 0 0;
+  gap: 12px 16px;
+  margin: 0 0 24px;
 }
 .note {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  padding: 8px 16px;
+  gap: 14px;
+  padding: 12px 22px 12px 14px;
   background: var(--paper);
   border: 1px solid var(--line);
-  border-radius: 999px;
+  border-radius: var(--radius);
   text-decoration: none;
 }
 .note:hover {
   border-color: var(--terra);
+}
+.note-body {
+  display: grid;
+  line-height: 1.25;
+}
+.note-score {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
+}
+.note-score strong {
+  font: 600 1.6rem/1 var(--serif);
+  color: var(--ink);
+}
+.note-count {
+  color: var(--ink-soft);
+  font-size: 1rem;
 }
 .stars {
   color: var(--terra);
@@ -719,9 +738,20 @@ p {
   padding: 24px;
   border: 1px solid var(--line);
 }
+.avis-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+}
 .avis blockquote {
-  margin: 10px 0 14px;
+  margin: 12px 0 14px;
   font: italic 400 1.15rem/1.6 var(--slab);
+}
+.avis blockquote strong {
+  font-style: normal;
+  font-weight: 700;
+  color: var(--terra-deep);
 }
 .avis-meta {
   margin: 0;
@@ -732,28 +762,22 @@ p {
   .avis-list {
     grid-template-columns: repeat(2, 1fr);
   }
-  .avis-list-3 {
-    grid-template-columns: repeat(3, 1fr);
-  }
 }
-
-/* Venir */
-.venir {
+/* Avis qui défilent (page L'institut) : mêmes mécanismes que les idées cadeaux (.gift-slide, .gift-slot-progress). */
+.avis-rotate-head {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 12px;
+}
+.avis-slot {
+  min-width: 0;
+}
+.avis-stage {
   display: grid;
-  gap: 32px;
+  grid-template-columns: minmax(0, 1fr);
 }
-.venir .title {
-  margin-bottom: 14px;
-}
-.venir .actions {
-  margin: 20px 0;
-}
-@media (min-width: 900px) {
-  .venir {
-    grid-template-columns: 1.1fr 0.9fr;
-    gap: 64px;
-    align-items: start;
-  }
+.avis-dots {
+  margin-left: auto;
 }
 
 .hours {
@@ -789,12 +813,17 @@ p {
 
 /* ---------------------------------------------------------------- tableau des départs */
 
+/* Le panneau : un cadre sombre, une ombre portée, des volets plus contrastés, des noms plus grands,
+   et une flèche en pastille pour montrer que chaque ligne s'ouvre. */
 .board {
   background: var(--board);
   color: var(--ivory);
-  border-radius: var(--radius);
+  border: 6px solid #3a2a23;
+  border-radius: calc(var(--radius) + 4px);
   padding: 14px 10px 8px;
-  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.05);
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.06),
+    0 24px 48px -22px rgb(69 51 43 / 0.6);
 }
 .board-head {
   display: flex;
@@ -804,14 +833,14 @@ p {
   padding: 4px 8px 14px;
 }
 .board-title {
-  font: italic 400 1.25rem/1.2 var(--slab);
+  font: italic 400 1.4rem/1.2 var(--slab);
   color: var(--rose);
 }
 .board-from {
   color: color-mix(in srgb, var(--rose) 70%, var(--board));
 }
 .board-clock {
-  font: 500 1.15rem/1 var(--sans);
+  font: 600 1.3rem/1 var(--sans);
   font-variant-numeric: tabular-nums;
   letter-spacing: 0.08em;
   color: var(--rose);
@@ -823,18 +852,23 @@ p {
 }
 .board-row {
   display: grid;
-  grid-template-columns: 1fr auto 28px;
+  grid-template-columns: 1fr auto 34px;
   gap: 12px;
   align-items: center;
-  padding: 12px 8px;
-  border-top: 1px solid rgb(255 255 255 / 0.09);
+  padding: 14px 8px;
+  border-top: 1px solid rgb(255 255 255 / 0.12);
   border-radius: 6px;
   text-decoration: none;
   transition: background 0.3s var(--ease);
 }
 a.board-row:hover,
 a.board-row:focus-visible {
-  background: rgb(255 255 255 / 0.06);
+  background: rgb(255 255 255 / 0.09);
+}
+a.board-row:hover .board-go,
+a.board-row:focus-visible .board-go {
+  background: var(--terra);
+  transform: translateX(3px);
 }
 a.board-row[aria-current="page"] {
   background: rgb(227 187 170 / 0.14);
@@ -842,8 +876,11 @@ a.board-row[aria-current="page"] {
 .board-labels {
   border-top: 0;
   padding-block: 0 8px;
-  font-size: 0.85rem;
-  color: color-mix(in srgb, var(--rose) 75%, var(--board));
+  font-size: 0.78rem;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--rose);
 }
 .board-col-time,
 .board-col-gate {
@@ -855,18 +892,27 @@ a.board-row[aria-current="page"] {
   min-width: 0;
 }
 .board-name {
-  font-size: 1rem;
-  color: var(--rose);
+  font-size: 1.08rem;
+  font-weight: 500;
+  color: var(--ivory);
   line-height: 1.3;
 }
 .board-price {
-  font: 500 1.15rem/1 var(--sans);
+  font: 600 1.25rem/1 var(--sans);
   white-space: nowrap;
+  color: #fff;
 }
 .board-go {
-  color: var(--rose);
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--terra-btn);
+  color: var(--ivory);
   display: grid;
   place-items: center;
+  transition:
+    background 0.3s var(--ease),
+    transform 0.3s var(--ease);
 }
 .board-gate {
   font: 400 1.4rem/1 var(--serif);
@@ -900,6 +946,22 @@ a.board-row[aria-current="page"] {
   height: 1px;
   background: rgb(40 25 20 / 0.45);
 }
+/* Dans le tableau, des volets plus sombres que le panneau et des lettres plus franches : on lit de loin. */
+/* Sur téléphone, les volets suivent la largeur de l'écran, pour que « DÉFINITIVE » (10 lettres) tienne à côté du prix. */
+.board .flap {
+  font-size: clamp(0.72rem, 3.2vw, 1rem);
+}
+.board .flap span {
+  background: #2e211c;
+  color: #fff6ea;
+  font-weight: 600;
+  box-shadow:
+    inset 0 -1px 0 rgb(0 0 0 / 0.4),
+    inset 0 1px 0 rgb(255 255 255 / 0.08);
+}
+.board .flap span::after {
+  background: rgb(0 0 0 / 0.55);
+}
 @media (prefers-reduced-motion: no-preference) {
   .board .flap span {
     animation: flip 0.7s steps(4) both;
@@ -923,9 +985,16 @@ a.board-row[aria-current="page"] {
     padding: 18px 16px 10px;
   }
   .board-row {
-    grid-template-columns: 1fr 150px 90px 64px 28px;
+    grid-template-columns: 1fr 150px 90px 64px 38px;
     gap: 18px;
-    padding: 14px 10px;
+    padding: 16px 10px;
+  }
+  .board-name {
+    font-size: 1.2rem;
+  }
+  .board-go {
+    width: 38px;
+    height: 38px;
   }
   .board-col-time,
   .board-col-gate {
@@ -939,13 +1008,14 @@ a.board-row[aria-current="page"] {
     align-items: center;
     gap: 18px;
   }
-  .flap {
-    font-size: 1.1rem;
+  .flap,
+  .board .flap {
+    font-size: 1.2rem;
     min-width: calc(10 * 1.45em);
   }
   .board-col-time:not(.board-labels *) {
-    color: color-mix(in srgb, var(--ivory) 80%, var(--board));
-    font-size: 1rem;
+    color: color-mix(in srgb, var(--ivory) 88%, var(--board));
+    font-size: 1.05rem;
   }
 }
 
@@ -1209,20 +1279,23 @@ a.board-row[aria-current="page"] {
 }
 .steps li {
   display: grid;
-  grid-template-columns: 44px 1fr;
-  column-gap: 14px;
+  grid-template-columns: 56px 1fr;
+  column-gap: 16px;
   align-items: start;
 }
+/* Numéro d'étape : chiffre droit et gras (les chiffres de Playfair, « à l'ancienne », paraissent trop petits). */
 .step-num {
   grid-row: span 2;
   display: grid;
   place-items: center;
-  width: 44px;
-  height: 44px;
+  width: 56px;
+  height: 56px;
   border-radius: 50%;
-  background: var(--terra);
-  color: var(--paper);
-  font: 500 1.25rem/1 var(--serif);
+  background: var(--terra-btn);
+  box-shadow: 0 0 0 4px var(--rose-pale);
+  color: var(--ivory);
+  font: 700 1.75rem/1 var(--sans);
+  font-variant-numeric: lining-nums;
 }
 .steps strong {
   font: 400 1.3rem/1.3 var(--serif);
@@ -1516,46 +1589,52 @@ a.board-row[aria-current="page"] {
   gap: 16px;
 }
 .marque {
-  display: grid;
-  grid-template-columns: 96px 1fr;
-  gap: 18px;
-  align-items: start;
-  padding: 16px;
   background: var(--paper);
   border: 1px solid var(--line);
+  border-top: 4px solid var(--terra);
   border-radius: var(--radius);
+  overflow: hidden;
 }
-.marque img {
-  width: 96px;
-  height: 96px;
+.marque-img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
   object-fit: cover;
-  border-radius: 6px;
+  background: #f6f6f6;
+}
+.marque-body {
+  padding: 22px 22px 20px;
 }
 .marque h3 {
-  font-size: 1.4rem;
-  margin-bottom: 6px;
+  font-size: 1.6rem;
+  margin-bottom: 12px;
 }
 .marque p {
-  margin: 0;
+  margin: 0 0 12px;
   color: var(--ink-soft);
 }
+.marque .eyebrow {
+  margin-bottom: 4px;
+  color: var(--terra-deep);
+}
 @media (min-width: 860px) {
+  /* Une marque par ligne, photo et histoire côte à côte, en alternance. Photos carrées, toutes de la même taille. */
   .marques {
-    grid-template-columns: repeat(3, 1fr);
-    gap: 20px;
+    gap: 28px;
   }
   .marque {
-    grid-template-columns: 1fr;
-    padding: 0 0 20px;
-    overflow: hidden;
+    display: grid;
+    grid-template-columns: 400px minmax(0, 1fr);
+    align-items: center;
   }
-  .marque img {
-    width: 100%;
-    height: 180px;
-    border-radius: 0;
+  .marque:nth-child(even) {
+    grid-template-columns: minmax(0, 1fr) 400px;
   }
-  .marque div {
-    padding: 0 20px;
+  .marque:nth-child(even) .marque-img {
+    order: 2;
+  }
+  .marque-body {
+    padding: 32px 40px;
   }
 }
 
@@ -1627,9 +1706,6 @@ a.board-row[aria-current="page"] {
   }
 }
 
-.notes-left {
-  margin: -8px 0 20px;
-}
 
 .reseaux {
   list-style: none;
@@ -1885,6 +1961,182 @@ a.board-row[aria-current="page"] {
   font: 400 1.3rem/1.3 var(--serif);
   margin-bottom: 4px;
 }
+.quiz-note p {
+  margin: 0;
+}
+.quiz-notes {
+  display: grid;
+  gap: 12px;
+}
+.quiz-notes:empty {
+  display: none;
+}
+.quiz-result-head {
+  display: grid;
+  gap: 12px;
+  max-width: 760px;
+}
+.quiz-reason {
+  margin: 0;
+  font-size: 1.15rem;
+  color: var(--ink-soft);
+}
+/* Soin principal : le résumé tient en trois lignes. */
+.quiz-main .pass-text {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  overflow: hidden;
+}
+.quiz-more[hidden] {
+  display: none;
+}
+.quiz-more-title {
+  margin: 0 0 12px;
+  font: italic 400 1.3rem/1.3 var(--slab);
+  color: var(--terra-deep);
+}
+.quiz-minis {
+  display: grid;
+  gap: 12px;
+}
+/* Autres possibilités : des cartes plus discrètes. */
+.quiz-mini {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr);
+  gap: 14px 18px;
+  align-items: center;
+  max-width: 760px;
+  padding: 14px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+.quiz-mini-img {
+  width: 96px;
+  height: 96px;
+  object-fit: cover;
+  border-radius: calc(var(--radius) - 4px);
+}
+.quiz-mini-body {
+  min-width: 0;
+}
+.quiz-mini-title {
+  margin: 0;
+  font: 400 1.25rem/1.25 var(--serif);
+}
+.quiz-mini-facts {
+  margin: 4px 0 0;
+  font-weight: 500;
+  color: var(--terra-deep);
+}
+.quiz-mini-text {
+  margin: 4px 0 0;
+  color: var(--ink-soft);
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+}
+.quiz-mini .btn {
+  grid-column: 1 / -1;
+}
+@media (min-width: 640px) {
+  .quiz-mini {
+    grid-template-columns: 96px minmax(0, 1fr) auto;
+  }
+  .quiz-mini .btn {
+    grid-column: auto;
+  }
+}
+/* Rappel des réponses : chaque réponse ramène à sa question. */
+.quiz-recap-label {
+  margin: 0 0 8px;
+  font: italic 400 1.1rem/1.3 var(--slab);
+  color: var(--terra-deep);
+}
+.quiz-recap-label span {
+  font: 400 0.95rem/1.3 var(--sans);
+  color: var(--ink-soft);
+}
+.quiz-recap-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.quiz-recap-item {
+  min-height: 44px;
+  padding: 8px 16px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--paper);
+  color: var(--ink);
+  font: 400 1rem/1.2 var(--sans);
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color 0.3s var(--ease),
+    background 0.3s var(--ease);
+}
+.quiz-recap-item:hover,
+.quiz-recap-item:focus-visible {
+  border-color: var(--terra);
+  background: var(--rose-pale);
+}
+.quiz-share {
+  display: grid;
+  gap: 10px;
+}
+.quiz-share-label {
+  margin: 0;
+  font: italic 400 1.3rem/1.3 var(--slab);
+  color: var(--terra-deep);
+}
+.quiz-share-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.quiz-share-status {
+  margin: 0;
+  color: var(--ink-soft);
+  overflow-wrap: anywhere;
+}
+.quiz-share-status:empty {
+  display: none;
+}
+.quiz-end {
+  margin: 0;
+  text-align: center;
+}
+.quiz-restart {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 0 8px;
+  border: 0;
+  background: none;
+  color: var(--ink-soft);
+  font: 500 1rem/1 var(--sans);
+  text-decoration: underline;
+  text-underline-offset: 5px;
+  cursor: pointer;
+}
+.quiz-restart:hover {
+  color: var(--terra-deep);
+}
+.quiz-signature {
+  margin: 0;
+  text-align: center;
+  font: italic 400 1.3rem/1.4 var(--slab);
+  color: var(--terra-deep);
+}
 
 /* ---------------------------------------------------------------- mentions légales */
 
@@ -2034,4 +2286,350 @@ a.board-row[aria-current="page"] {
   -webkit-line-clamp: 5;
   line-clamp: 5;
   overflow: hidden;
+}
+
+/* ---------------------------------------------------------------- logos (réseaux, avis) */
+
+.logo {
+  flex: none;
+  display: inline-block;
+  vertical-align: middle;
+}
+.logo-img {
+  border-radius: 22%;
+}
+
+/* Réseaux dans le bandeau du haut : petits logos, mais de grandes zones à toucher. */
+.topbar-social {
+  list-style: none;
+  margin: 0 -8px 0 0;
+  padding: 0;
+  display: flex;
+  gap: 2px;
+}
+.topbar-social a {
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  color: var(--terra-deep);
+}
+.topbar-social a:hover {
+  background: var(--rose-pale);
+  color: var(--ink);
+}
+@media (max-width: 560px) {
+  .topbar-link {
+    margin-left: 0;
+  }
+  .topbar-social {
+    margin-left: auto;
+  }
+}
+
+/* ---------------------------------------------------------------- sous-catégories d'une destination */
+
+.dest-groups {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin-top: 28px;
+}
+.dest-groups > span {
+  color: var(--ink-soft);
+}
+.dest-groups ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.dest-groups a {
+  display: inline-block;
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: var(--rose-pale);
+  text-decoration: none;
+}
+.dest-groups a:hover {
+  background: var(--rose);
+}
+.dest-groups small {
+  color: var(--ink-soft);
+}
+.dest-group {
+  scroll-margin-top: 140px;
+}
+.dest-group + .dest-group {
+  padding-top: 0;
+}
+.dest-group-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 14px;
+  margin: 0 0 18px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--line);
+  font: 500 clamp(1.5rem, 4vw, 1.9rem) / 1.2 var(--serif);
+}
+.dest-group-title small {
+  font: 400 1rem var(--sans);
+  color: var(--ink-soft);
+}
+
+/* ---------------------------------------------------------------- idées cadeaux (page Offrir) */
+/* Quatre cartes côte à côte qui changent chacune à leur tour, comme les affiches d'un cinéma. */
+
+.gift-ideas-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 12px 24px;
+  margin-bottom: 20px;
+}
+.gift-ideas-intro {
+  margin: -6px 0 0;
+  color: var(--ink-soft);
+}
+.gift-board {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 28px 20px;
+}
+.gift-slot {
+  min-width: 0;
+  display: grid;
+  grid-template-rows: auto auto 1fr;
+}
+.gift-slot-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 0 0 8px;
+}
+.gift-slot-type {
+  font: italic 500 1.15rem var(--slab);
+  color: var(--terra-deep);
+}
+.gift-dots {
+  display: inline-flex;
+  gap: 5px;
+}
+.gift-dots span {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--taupe);
+  transition: background 0.6s var(--ease);
+}
+.gift-dots .is-current {
+  background: var(--terra);
+}
+/* Le temps restant avant le prochain soin. */
+.gift-slot-progress {
+  display: block;
+  height: 3px;
+  margin-bottom: 10px;
+  border-radius: 2px;
+  background: var(--sand);
+  overflow: hidden;
+}
+.gift-slot-progress span {
+  display: block;
+  height: 100%;
+  width: 0;
+  background: var(--terra);
+}
+/* Tous les soins d'une carte occupent la même place : la carte garde la hauteur du plus long. */
+.gift-slot-stage {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+/* Billet en paysage : la photo à gauche sur toute la hauteur, le texte et le talon à droite. */
+.gift-board .pass {
+  height: 100%;
+  grid-template-columns: 40% minmax(0, 1fr);
+  grid-template-rows: 1fr auto;
+}
+.gift-board .pass-no-img {
+  grid-template-columns: minmax(0, 1fr);
+}
+/* La photo remplit la hauteur de la carte sans l'imposer : c'est le texte qui la décide. */
+.gift-board .pass-img {
+  grid-row: 1 / -1;
+  position: relative;
+  min-height: 160px;
+}
+.gift-board .pass-img img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: var(--radius) 0 0 var(--radius);
+}
+.gift-board .pass-text {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+  line-clamp: 4;
+  overflow: hidden;
+}
+.gift-board .pass-stub {
+  border-radius: 0 0 var(--radius) 0;
+}
+.gift-board .pass:not(.pass-no-img) .pass-stub::before {
+  display: none; /* pas d'encoche sur la photo */
+}
+@media (max-width: 599px) {
+  .gift-board .pass {
+    grid-template-columns: 34% minmax(0, 1fr);
+  }
+  .gift-board .pass-body {
+    padding: 14px 14px 12px;
+  }
+  .gift-board .pass-route,
+  .gift-board .pass-dest {
+    display: none; /* place comptée : le type est déjà écrit au-dessus de la carte */
+  }
+  .gift-board .pass-title {
+    font-size: 1.25rem;
+  }
+  .gift-board .pass-text {
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
+    font-size: 1rem;
+  }
+  .gift-board .pass-stub {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+    padding: 14px;
+  }
+  .gift-board .pass-stub .btn {
+    width: 100%;
+  }
+  .gift-board .barcode {
+    display: none;
+  }
+}
+/* Grand écran : une carte par ligne, billet couché avec le talon à droite (comme les pages de soins). */
+@media (min-width: 860px) {
+  .gift-board .pass {
+    grid-template-columns: 280px minmax(0, 1fr) 250px;
+    grid-template-rows: auto;
+  }
+  .gift-board .pass-no-img {
+    grid-template-columns: minmax(0, 1fr) 250px;
+  }
+  .gift-board .pass-img {
+    grid-row: auto;
+  }
+  .gift-board .pass-img {
+    min-height: 210px;
+  }
+  .gift-board .pass-body {
+    padding: 22px 28px;
+  }
+  .gift-board .pass-text {
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
+  }
+  .gift-board .pass-stub {
+    grid-template-columns: minmax(0, 1fr);
+    align-content: center;
+    border-top: 0;
+    border-left: 2px dashed var(--terra);
+    border-radius: 0 var(--radius) var(--radius) 0;
+    padding: 22px;
+  }
+  .gift-board .pass:not(.pass-no-img) .pass-stub::before {
+    display: block;
+  }
+  .gift-board .pass-stub::before,
+  .gift-board .pass-stub::after {
+    left: -12px;
+    right: auto;
+  }
+  .gift-board .pass-stub::before {
+    top: -12px;
+    clip-path: inset(50% 0 0 0);
+  }
+  .gift-board .pass-stub::after {
+    top: auto;
+    bottom: -12px;
+    clip-path: inset(0 0 50% 0);
+  }
+  .gift-board .pass-stub .btn {
+    width: 100%;
+  }
+}
+.gift-slide {
+  grid-area: 1 / 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(10px);
+  transition:
+    opacity 0.9s var(--ease),
+    transform 0.9s var(--ease),
+    visibility 0s 0.9s;
+}
+.gift-slide.is-current {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition:
+    opacity 0.9s var(--ease) 0.2s,
+    transform 0.9s var(--ease) 0.2s;
+}
+@media (prefers-reduced-motion: reduce) {
+  .gift-slide,
+  .gift-slide.is-current {
+    transform: none;
+    transition: none;
+  }
+}
+
+/* Quiz : durées sans soin correspondant */
+.quiz-option[hidden] {
+  display: none;
+}
+
+/* ---------------------------------------------------------------- soin de saison (accueil) */
+
+.saison {
+  background: var(--rose-pale);
+}
+.saison .section-head {
+  margin-bottom: 18px;
+}
+.saison-item[hidden] {
+  display: none;
+}
+.saison-when {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 14px;
+  font: italic 400 1.15rem/1.35 var(--slab);
+  color: var(--terra-deep);
+}
+.saison-when .icon {
+  flex: none;
+}
+
+/* Mots clés en gras dans le texte de Marine (page L'institut), dans la couleur d'accent, comme dans les avis. */
+.split-head p strong {
+  font-weight: 600;
+  color: var(--terra-deep);
 }

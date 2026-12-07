@@ -3,7 +3,7 @@
 import { imageUrls } from "../../images";
 import { md, type Soin } from "../../lib/site";
 import Icon from "../shared/Icon.astro";
-import { destinationOf, destinationUrl, shortDuration } from "./data";
+import { destinationUrl, findDestination, shortDuration } from "./data";
 
 interface Props {
   soin: Soin;
@@ -15,13 +15,15 @@ interface Props {
   full?: boolean;
   /** Ancre #soin-… (une seule fois par page). */
   anchor?: boolean;
-  /** Bouton : réserver le soin, ou l'offrir en carte cadeau. */
-  action?: { href: string; label: string };
+  /** Bouton : réserver le soin (icône calendrier), ou l'offrir en carte cadeau (icône cadeau, par défaut). */
+  action?: { href?: string; label: string; icon?: "calendar" | "gift" };
 }
 const { soin, heading: H = "h3", showDestination = false, full = false, anchor = false, action } = Astro.props;
-const destination = destinationOf(soin);
+// Le Passeport (quiz, « offrir ») n'est dans aucune destination.
+const destination = findDestination(soin);
 const [summary, ...rest] = soin.description ?? [];
-const button = action ?? { href: soin.bookingUrl, label: "Réserver" };
+const button = action ?? { href: soin.bookingUrl, label: "Réserver", icon: "calendar" };
+const icon = button.icon ?? "gift";
 ---
 
 <article class:list={["pass", { "pass-no-img": !soin.image }]} id={anchor ? `soin-${soin.key}` : undefined}>
@@ -34,14 +36,14 @@ const button = action ?? { href: soin.bookingUrl, label: "Réserver" };
   }
   <div class="pass-body">
     <p class="pass-route" aria-hidden="true">
-      <span>Beautiran</span><span class="pass-line"></span><span>{destination.title}</span>
+      <span>Beautiran</span><span class="pass-line"></span><span>{destination?.title ?? "Destination Spa"}</span>
     </p>
     <H class="pass-title">
       {soin.name}
       {soin.tags.map((t) => <span class="tag">{t.toLowerCase()}</span>)}
     </H>
     {
-      showDestination && (
+      showDestination && destination && (
         <a href={destinationUrl(destination)} class="pass-dest">
           Porte {destination.gate} · {destination.title}
         </a>
@@ -73,7 +75,7 @@ const button = action ?? { href: soin.bookingUrl, label: "Réserver" };
       </div>
     </dl>
     <a href={button.href} class="btn btn-block" data-pass-button>
-      {button.label === "Réserver" ? <Icon name="calendar" /> : <Icon name="gift" />}
+      <Icon name={icon} />
       {button.label}
       <span class="sr-only"> : {soin.name}</span>
     </a>

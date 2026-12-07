@@ -24,3 +24,24 @@ export const imageUrls = await optimize(Infinity, 555, 88);
 
 /** Versions grand format (1800 px maximum), pour les images plein écran des maquettes /v1, /v2, /v3. */
 export const imageUrlsLarge = await optimize(1800, 1800, 80);
+
+/**
+ * Image de partage (Facebook, WhatsApp, Google…) : 1200 × 630, en JPEG (le webp n'est pas lu partout).
+ * L'accueil de l'institut, recadré.
+ */
+export const shareImage = {
+  src: (
+    await getImage({
+      src: files["/images/PRES_salle_attente.jpg"]!,
+      width: 1200,
+      height: 630,
+      fit: "cover",
+      position: "center",
+      format: "jpeg",
+      quality: 82,
+    })
+  ).src,
+  width: 1200,
+  height: 630,
+  alt: "L'accueil de l'institut Destination Spa à Beautiran",
+};

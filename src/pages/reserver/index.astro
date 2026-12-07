@@ -17,7 +17,7 @@ import "../../styles/kalendes.css";
   </head>
   <body class="kalendes-page">
     <header class="kalendes-header">
-      <a href="/home/">← Destination Spa</a>
+      <a href="/v5/" id="back-link">← Destination Spa</a>
       <a id="settings-link" href="/reserver/reglages/">Réglages de test</a>
     </header>
     <main class="kalendes-main">
@@ -40,6 +40,10 @@ import "../../styles/kalendes.css";
       if (settings.integration === "widget") location.replace(`/reserver/ancien-widget/${location.search}`);
 
       document.querySelector<HTMLAnchorElement>("#settings-link")!.search = location.search;
+
+      // « ← Destination Spa » ramène à la page d'où vient le visiteur (la fiche du soin, le quiz…).
+      const back = document.querySelector<HTMLAnchorElement>("#back-link")!;
+      if (document.referrer && new URL(document.referrer).origin === location.origin) back.href = document.referrer;
       document.body.classList.toggle("theme-site", settings.theme === "site");
 
       const button = (name: string) => (settings.buttons.includes(name as never) ? 1 : 0);
@@ -52,7 +56,15 @@ import "../../styles/kalendes.css";
         isPopup: popup ? 1 : 0,
         onLoaded() {
           if (famille) kalendes.goTo("famille", famille);
-          if (article) kalendes.goTo("article", article);
+          // Une prestation : on la met dans la sélection et on ouvre directement le choix de la date et de
+          // l'heure (sinon Kalendes n'affiche que sa fiche, par-dessus toute la liste des soins).
+          if (article) {
+            const already = () =>
+              (kalendes.getCommande?.()?.articles ?? []).some((a: any) => String(a?.article?._id ?? a?._id) === article);
+            Promise.resolve(already() ? undefined : kalendes.addArticle(article))
+              .then(() => kalendes.goTo("page", "basket"))
+              .catch(() => kalendes.goTo("article", article));
+          }
         },
       };
       (window as any).kalendes = kalendes;

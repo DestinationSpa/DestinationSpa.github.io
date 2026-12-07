@@ -7,9 +7,9 @@ import type { Content } from "./types";
 // (destinationspa.kalendes.com) le 29 novembre 2026.
 
 // Réservation et cartes cadeaux : Kalendes, intégré au site (voir src/kalendes.ts).
-// Phase de test : les boutons passent d'abord par la page de choix des réglages.
-// Une fois les réglages choisis, remplacer "/reserver/reglages/" par "/reserver/".
-const BOOKING = "/reserver/reglages/";
+// Les boutons ouvrent directement la réservation (réglages : DEFAULT_SETTINGS de src/kalendes.ts) ;
+// la page /reserver/reglages/ reste disponible pour comparer d'autres réglages.
+const BOOKING = "/reserver/";
 const GIFT_CARDS = `${BOOKING}?pageAtStart=gift`;
 
 /**
@@ -108,6 +108,7 @@ export const content: Content = {
             image: "eteindien",
             price: 75,
             more: true,
+            bookingUrl: book(2743155),
             description: [
               "Une invitation à l'évasion vers les îles au sable chaud, bordées de cocotiers et synonymes d'éternel été. Le massage aux coquillages chauds, réalisé avec le nectar créole à la noix de coco, détend en profondeur les muscles, relâche les tensions et nourrit la peau, pour un moment de bien-être intense et dépaysant.",
               "`SAISON` Disponible du 1er janvier au 31 mars 2027.",
@@ -120,7 +121,7 @@ export const content: Content = {
         title: "Soins du Visage Bio",
         image: "SVGE_0",
         description: [
-          "Soins du visage bio, avec la marque *Ekia*, l'experte des peaux ménopausées. Personnalisables car aucune peau ne ressemble à la vôtre.",
+          "Soins du visage bio, avec la marque *Estime & Sens*, des cosmétiques certifiés bio pour chaque type de peau et chaque âge. Personnalisables car aucune peau ne ressemble à la vôtre.",
         ],
         benefits: [
           {

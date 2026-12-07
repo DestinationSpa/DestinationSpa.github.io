@@ -2,7 +2,7 @@
 // V5 : une page par destination, avec une carte d'embarquement par soin.
 import type { GetStaticPaths } from "astro";
 import { imageUrlsLarge } from "../../../images";
-import { contact, formatPrice, md } from "../../../lib/site";
+import { contact, formatPrice, md, slugify } from "../../../lib/site";
 import Icon from "../../../mockups/shared/Icon.astro";
 import Layout from "../../../mockups/v5/Layout.astro";
 import Pass from "../../../mockups/v5/Pass.astro";
@@ -63,11 +63,52 @@ const range = durationRange(d);
     </div>
   </header>
 
-  <section class="section-sm">
-    <div class="wrap passes passes-list">
-      {d.soins.map((s) => <Pass soin={s} heading="h2" full anchor />)}
-    </div>
-  </section>
+  {
+    d.groups.length > 1 && (
+      <nav class="wrap dest-groups" aria-label={`Dans « ${d.title} »`}>
+        <span>Dans cette destination :</span>
+        <ul>
+          {d.groups.map((g) => (
+            <li>
+              <a href={`#${slugify(g.title!)}`}>
+                {g.title} <small>({g.soins.length})</small>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    )
+  }
+
+  {
+    d.groups.map((g) =>
+      g.title ? (
+        <section class="section-sm dest-group" id={slugify(g.title)} aria-labelledby={`${slugify(g.title)}-title`}>
+          <div class="wrap">
+            <h2 class="dest-group-title" id={`${slugify(g.title)}-title`}>
+              {g.title}
+              <small>
+                {g.soins.length} soin{g.soins.length > 1 && "s"}
+              </small>
+            </h2>
+            <div class="passes passes-list">
+              {g.soins.map((s) => (
+                <Pass soin={s} heading="h3" full anchor />
+              ))}
+            </div>
+          </div>
+        </section>
+      ) : (
+        <section class="section-sm">
+          <div class="wrap passes passes-list">
+            {g.soins.map((s) => (
+              <Pass soin={s} heading="h2" full anchor />
+            ))}
+          </div>
+        </section>
+      ),
+    )
+  }
 
   <nav class="wrap pager" aria-label="Destinations voisines">
     {

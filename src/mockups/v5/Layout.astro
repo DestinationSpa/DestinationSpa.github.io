@@ -9,12 +9,14 @@ import "@fontsource-variable/aleo/wght-italic.css";
 import "@fontsource-variable/jost";
 import "@fontsource/parisienne";
 import "./v5.css";
-import { booking, contact, content, directions, hoursJson, hoursSummary } from "../../lib/site";
+import { imageUrlsLarge } from "../../images";
+import { booking, contact, content, directions, hoursJson, hoursSummary, jsonLd } from "../../lib/site";
 import Head from "../shared/Head.astro";
 import Icon from "../shared/Icon.astro";
 import Lotus from "../shared/Lotus.astro";
 import VersionSwitcher from "../shared/VersionSwitcher.astro";
-import { socialLinks } from "./data";
+import { destinations, enLigne, notes, socialLinks } from "./data";
+import Logo from "./Logo.astro";
 
 interface Props {
   title?: string;
@@ -31,15 +33,22 @@ const nav = [
   { href: "/v5/offrir/", label: "Offrir" },
   { href: "/v5/boutique/", label: "Boutique" },
   { href: "/v5/institut/", label: "L'institut" },
-  { href: "/v5/quiz/", label: "Quel soin pour moi ?" },
+  { href: "/v5/quiz/", label: "Quel soin pour vous ?" },
 ];
 const isCurrent = (href: string) => (href === "/v5/" ? path === href : path.startsWith(href));
+
+// Fiche de l'institut pour Google : adresse, horaires, note Google, et les soins rangés comme sur Kalendes.
+const google = notes.find((n) => n.source === "google")!;
+const structuredData = jsonLd(Astro.site!.href, new URL(imageUrlsLarge.PRES_salle_attente!, Astro.site).href, {
+  catalog: destinations.map((d) => ({ name: d.title, soins: d.soins })),
+  rating: { value: google.note, count: google.count },
+});
 ---
 
 <!doctype html>
 <html lang="fr">
   <head>
-    <Head title={title} description={description} themeColor="#fbf7f1" />
+    <Head title={title} description={description} themeColor="#fbf7f1" indexable={enLigne} structuredData={structuredData} />
   </head>
   <body>
     <a class="skip" href="#contenu">Aller au contenu</a>
@@ -49,6 +58,17 @@ const isCurrent = (href: string) => (href === "/v5/" ? path === href : path.star
         <span class="status" data-open-status={hoursJson}></span>
         <a href={contact.tel} class="topbar-phone"><Icon name="phone" /> {contact.phone}</a>
         <a href="/v5/contact/" class="topbar-link"><Icon name="pin" /> Horaires & accès</a>
+        <ul class="topbar-social" aria-label="L'institut sur les réseaux sociaux">
+          {
+            socialLinks.map((s) => (
+              <li>
+                <a href={s.url} target="_blank" rel="noopener" aria-label={`${s.name} de l'institut (nouvel onglet)`} title={s.name}>
+                  <Logo name={s.id} size={18} />
+                </a>
+              </li>
+            ))
+          }
+        </ul>
       </div>
     </div>
 
@@ -171,7 +191,7 @@ const isCurrent = (href: string) => (href === "/v5/" ? path === href : path.star
                 socialLinks.map((s) => (
                   <li>
                     <a href={s.url} target="_blank" rel="noopener" class="footer-social">
-                      <Icon name={s.id} /> {s.name}
+                      <Logo name={s.id} size={18} /> {s.name}
                     </a>
                   </li>
                 ))

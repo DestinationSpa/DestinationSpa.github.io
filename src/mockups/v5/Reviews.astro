@@ -1,0 +1,177 @@
+---
+// Notes Google et Kalendes (logo, note, nombre d'avis) et extraits d'avis, mots clés en gras.
+// Avec `rotate`, les avis défilent comme les idées cadeaux de la page « Offrir » : deux cartes (Google, Kalendes) qui changent
+// chacune à leur tour, avec une barre de progression, des points et un bouton pause.
+import { md } from "../../lib/site";
+import { avis, notes } from "./data";
+import Logo from "./Logo.astro";
+
+interface Props {
+  /** Nombre d'avis affichés (tous par défaut). Les avis alternent Google et Kalendes. */
+  limit?: number;
+  /** Faire défiler les avis dans deux cartes, au lieu de tous les afficher. */
+  rotate?: boolean;
+}
+const { limit, rotate = false } = Astro.props;
+const shown = limit ? avis.slice(0, limit) : avis;
+const sourceName = { google: "Google", kalendes: "Kalendes" };
+
+// Deux cartes : les avis Google à gauche, les avis Kalendes à droite (on voit toujours les deux sources).
+const slots = [shown.filter((a) => a.source === "google"), shown.filter((a) => a.source === "kalendes")].filter(
+  (list) => list.length > 0,
+);
+---
+
+<ul class="notes">
+  {
+    notes.map((n) => (
+      <li>
+        <a href={n.url} target="_blank" rel="noopener" class="note">
+          <Logo name={n.source} size={34} />
+          <span class="note-body">
+            <span class="note-score">
+              <strong>{n.note.toLocaleString("fr-FR")}</strong>
+              <span class="stars" aria-hidden="true">★★★★★</span>
+            </span>
+            <span class="note-count">
+              {n.count} avis {n.name}
+            </span>
+          </span>
+          <span class="sr-only">: note de {n.note.toLocaleString("fr-FR")} sur 5 (nouvel onglet)</span>
+        </a>
+      </li>
+    ))
+  }
+</ul>
+
+{
+  rotate ? (
+    <div class="avis-rotate" data-avis-board>
+      <div class="avis-rotate-head">
+        <button type="button" class="btn btn-ghost btn-sm" data-avis-toggle hidden>
+          <span data-when="playing">Mettre en pause</span>
+          <span data-when="paused" hidden>
+            Reprendre le défilement
+          </span>
+        </button>
+      </div>
+      <ul class="avis-list" aria-live="off" data-avis-slots>
+        {slots.map((list) => (
+          <li class="avis-slot" data-avis-slot>
+            <span class="gift-slot-progress" aria-hidden="true">
+              <span data-avis-progress />
+            </span>
+            <div class="avis-stage">
+              {list.map((a, j) => (
+                <div
+                  class:list={["avis", "gift-slide", { "is-current": j === 0 }]}
+                  data-avis-slide
+                  aria-hidden={j === 0 ? undefined : "true"}
+                  inert={j !== 0}
+                >
+                  <p class="avis-head">
+                    <Logo name={a.source} size={22} />
+                    <span class="stars" aria-label={`${a.stars} étoiles sur 5`}>
+                      {"★".repeat(a.stars)}
+                    </span>
+                    <span class="gift-dots avis-dots" aria-hidden="true">
+                      {list.map((_, k) => (
+                        <span class:list={{ "is-current": k === j }} />
+                      ))}
+                    </span>
+                  </p>
+                  <blockquote set:html={`« ${md(a.text)} »`} />
+                  <p class="avis-meta">
+                    {a.author ? `${a.author}, avis ${sourceName[a.source]}` : `Avis vérifié ${sourceName[a.source]}`} ·{" "}
+                    {a.date}
+                  </p>
+                </div>
+              ))}
+            </div>
+          </li>
+        ))}
+      </ul>
+    </div>
+  ) : (
+    <ul class="avis-list">
+      {shown.map((a) => (
+        <li class="avis" data-reveal>
+          <p class="avis-head">
+            <Logo name={a.source} size={22} />
+            <span class="stars" aria-label={`${a.stars} étoiles sur 5`}>
+              {"★".repeat(a.stars)}
+            </span>
+          </p>
+          <blockquote set:html={`« ${md(a.text)} »`} />
+          <p class="avis-meta">
+            {a.author ? `${a.author}, avis ${sourceName[a.source]}` : `Avis vérifié ${sourceName[a.source]}`} · {a.date}
+          </p>
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+<script>
+  // Les deux cartes changent chacune à leur tour : chaque avis reste PERIOD millisecondes, et la seconde
+  // carte est décalée d'une demi-période, pour qu'une seule change à la fois. Tout s'arrête au survol,
+  // au clavier, avec le bouton, ou si le visiteur a demandé moins d'animations.
+  const root = document.querySelector<HTMLElement>("[data-avis-board]");
+  if (root) {
+    const PERIOD = 9_000;
+    const toggle = root.querySelector<HTMLButtonElement>("[data-avis-toggle]")!;
+    const board = root.querySelector<HTMLElement>("[data-avis-slots]")!;
+    const slots = [...root.querySelectorAll<HTMLElement>("[data-avis-slot]")].map((el, i, all) => ({
+      slides: [...el.querySelectorAll<HTMLElement>("[data-avis-slide]")],
+      progress: el.querySelector<HTMLElement>("[data-avis-progress]")!,
+      index: 0,
+      elapsed: -(i * PERIOD) / all.length,
+    }));
+    let paused = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let hovered = false;
+    let last = performance.now();
+
+    function show(slot: (typeof slots)[number], index: number) {
+      slot.index = index;
+      slot.slides.forEach((slide, j) => {
+        const current = j === index;
+        slide.classList.toggle("is-current", current);
+        slide.inert = !current;
+        if (current) slide.removeAttribute("aria-hidden");
+        else slide.setAttribute("aria-hidden", "true");
+      });
+    }
+
+    function setPaused(value: boolean) {
+      paused = value;
+      toggle.querySelector<HTMLElement>("[data-when=playing]")!.hidden = paused;
+      toggle.querySelector<HTMLElement>("[data-when=paused]")!.hidden = !paused;
+      board.setAttribute("aria-live", paused ? "polite" : "off");
+    }
+
+    function frame(now: number) {
+      const delta = now - last;
+      last = now;
+      for (const slot of slots) {
+        if (slot.slides.length < 2) continue;
+        if (!paused && !hovered) slot.elapsed += delta;
+        if (slot.elapsed >= PERIOD) {
+          slot.elapsed = 0;
+          show(slot, (slot.index + 1) % slot.slides.length);
+        }
+        slot.progress.style.width = `${(Math.max(0, slot.elapsed) / PERIOD) * 100}%`;
+      }
+      requestAnimationFrame(frame);
+    }
+
+    toggle.addEventListener("click", () => setPaused(!paused));
+    board.addEventListener("mouseenter", () => (hovered = true));
+    board.addEventListener("mouseleave", () => (hovered = false));
+    board.addEventListener("focusin", () => (hovered = true));
+    board.addEventListener("focusout", () => (hovered = false));
+
+    toggle.hidden = false;
+    setPaused(paused);
+    requestAnimationFrame(frame);
+  }
+</script>
