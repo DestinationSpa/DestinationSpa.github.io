@@ -813,37 +813,46 @@ p {
 
 /* ---------------------------------------------------------------- tableau des départs */
 
-/* Le panneau : un cadre sombre, une ombre portée, des volets plus contrastés, des noms plus grands,
-   et une flèche en pastille pour montrer que chaque ligne s'ouvre. */
+/* Option B choisie par Marine : bandeau sombre en haut (volets « DÉPARTS », horloge), tableau clair dessous,
+   comme les écrans récents d'aéroport. Le nom de chaque destination est écrit en grand ; une ligne sur deux
+   est teintée pour suivre la ligne jusqu'au prix ; la porte est un volet. Sur téléphone, le prix passe sous
+   le nom (le nom tient sur une ligne) ; sur ordinateur, il a sa colonne. */
 .board {
-  background: var(--board);
-  color: var(--ivory);
-  border: 6px solid #3a2a23;
+  background: var(--paper);
+  color: var(--ink);
+  border: 6px solid var(--board);
   border-radius: calc(var(--radius) + 4px);
-  padding: 14px 10px 8px;
-  box-shadow:
-    inset 0 0 0 1px rgb(255 255 255 / 0.06),
-    0 24px 48px -22px rgb(69 51 43 / 0.6);
+  overflow: hidden;
+  box-shadow: 0 24px 48px -22px rgb(69 51 43 / 0.55);
 }
 .board-head {
   display: flex;
   justify-content: space-between;
-  align-items: baseline;
+  align-items: center;
   gap: 12px;
-  padding: 4px 8px 14px;
+  padding: 14px;
+  background: var(--board);
+  color: var(--ivory);
 }
 .board-title {
-  font: italic 400 1.4rem/1.2 var(--slab);
-  color: var(--rose);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+  margin: 0;
 }
 .board-from {
-  color: color-mix(in srgb, var(--rose) 70%, var(--board));
+  font: italic 400 1.05rem/1.2 var(--slab);
+  color: var(--rose);
 }
 .board-clock {
-  font: 600 1.3rem/1 var(--sans);
+  padding: 6px 8px;
+  border-radius: 4px;
+  background: #2e211c;
+  color: #fff6ea;
+  font: 600 1.1rem/1 var(--sans);
   font-variant-numeric: tabular-nums;
-  letter-spacing: 0.08em;
-  color: var(--rose);
+  letter-spacing: 0.06em;
 }
 .board-list {
   list-style: none;
@@ -852,59 +861,79 @@ p {
 }
 .board-row {
   display: grid;
-  grid-template-columns: 1fr auto 34px;
+  grid-template-columns: 40px minmax(0, 1fr) 36px;
   gap: 12px;
   align-items: center;
-  padding: 14px 8px;
-  border-top: 1px solid rgb(255 255 255 / 0.12);
-  border-radius: 6px;
+  padding: 13px 14px;
+  border-top: 1px solid var(--line);
+  color: inherit;
   text-decoration: none;
   transition: background 0.3s var(--ease);
 }
-a.board-row:hover,
-a.board-row:focus-visible {
-  background: rgb(255 255 255 / 0.09);
+.board-list li:nth-child(even) .board-row {
+  background: var(--cream);
+}
+.board-list li a.board-row:hover,
+.board-list li a.board-row:focus-visible {
+  background: var(--rose-pale);
+}
+.board-list li a.board-row[aria-current="page"] {
+  background: var(--rose-pale);
+  box-shadow: inset 4px 0 0 var(--terra);
 }
 a.board-row:hover .board-go,
 a.board-row:focus-visible .board-go {
-  background: var(--terra);
+  background: var(--terra-deep);
   transform: translateX(3px);
 }
-a.board-row[aria-current="page"] {
-  background: rgb(227 187 170 / 0.14);
-}
 .board-labels {
+  padding: 10px 14px 8px;
   border-top: 0;
-  padding-block: 0 8px;
-  font-size: 0.78rem;
+  font-size: 0.75rem;
   font-weight: 500;
   text-transform: uppercase;
   letter-spacing: 0.12em;
-  color: var(--rose);
+  color: var(--terra-deep);
 }
-.board-col-time,
-.board-col-gate {
+.board-labels .board-col-price,
+.board-labels span:last-child {
   display: none;
 }
 .board-dest {
   display: grid;
-  gap: 6px;
+  gap: 3px;
   min-width: 0;
 }
 .board-name {
-  font-size: 1.08rem;
-  font-weight: 500;
-  color: var(--ivory);
-  line-height: 1.3;
+  font: 500 1.15rem/1.25 var(--sans);
+  color: var(--ink);
+}
+.board-meta {
+  font-size: 0.98rem;
+  color: var(--ink-soft);
+}
+.board-price-inline {
+  font-weight: 600;
+  color: var(--terra-deep);
+}
+.board-price-inline + .board-time::before {
+  content: " · ";
 }
 .board-price {
-  font: 600 1.25rem/1 var(--sans);
+  display: none;
+  font: 600 1.3rem/1 var(--sans);
+  color: var(--terra-deep);
   white-space: nowrap;
-  color: #fff;
+  text-align: right;
+}
+.board-price small {
+  margin-right: 2px;
+  font: 400 0.85rem var(--sans);
+  color: var(--ink-soft);
 }
 .board-go {
-  width: 34px;
-  height: 34px;
+  width: 36px;
+  height: 36px;
   border-radius: 50%;
   background: var(--terra-btn);
   color: var(--ivory);
@@ -914,12 +943,8 @@ a.board-row[aria-current="page"] {
     background 0.3s var(--ease),
     transform 0.3s var(--ease);
 }
-.board-gate {
-  font: 400 1.4rem/1 var(--serif);
-  color: var(--rose);
-  text-align: center;
-}
 
+/* Volets (lettres de panneau) : utilisés dans le tableau et en haut des pages de destination. */
 .flap {
   display: inline-flex;
   flex-wrap: nowrap;
@@ -946,13 +971,11 @@ a.board-row[aria-current="page"] {
   height: 1px;
   background: rgb(40 25 20 / 0.45);
 }
-/* Dans le tableau, des volets plus sombres que le panneau et des lettres plus franches : on lit de loin. */
-/* Sur téléphone, les volets suivent la largeur de l'écran, pour que « DÉFINITIVE » (10 lettres) tienne à côté du prix. */
 .board .flap {
-  font-size: clamp(0.72rem, 3.2vw, 1rem);
+  min-width: 0;
 }
 .board .flap span {
-  background: #2e211c;
+  background: var(--board);
   color: #fff6ea;
   font-weight: 600;
   box-shadow:
@@ -962,10 +985,23 @@ a.board-row[aria-current="page"] {
 .board .flap span::after {
   background: rgb(0 0 0 / 0.55);
 }
+.board-head .flap {
+  font-size: 1rem;
+}
+.board-head .flap span {
+  background: #2e211c;
+}
+.board .board-gate {
+  font-size: 1.2rem;
+}
+.board-gate span {
+  min-width: 1.6em;
+  padding: 0.32em 0 0.28em;
+}
 @media (prefers-reduced-motion: no-preference) {
   .board .flap span {
     animation: flip 0.7s steps(4) both;
-    animation-delay: calc(var(--i, 0) * 35ms);
+    animation-delay: calc(var(--i, 0) * 45ms);
   }
   @keyframes flip {
     from {
@@ -981,41 +1017,57 @@ a.board-row[aria-current="page"] {
 }
 
 @media (min-width: 760px) {
-  .board {
-    padding: 18px 16px 10px;
-  }
-  .board-row {
-    grid-template-columns: 1fr 150px 90px 64px 38px;
-    gap: 18px;
-    padding: 16px 10px;
-  }
-  .board-name {
-    font-size: 1.2rem;
-  }
-  .board-go {
-    width: 38px;
-    height: 38px;
-  }
-  .board-col-time,
-  .board-col-gate {
-    display: block;
-  }
-  .board-labels .board-col-gate {
-    text-align: center;
-  }
-  .board-dest {
-    grid-template-columns: auto 1fr;
-    align-items: center;
-    gap: 18px;
-  }
-  .flap,
-  .board .flap {
-    font-size: 1.2rem;
+  .flap {
+    font-size: 1.1rem;
     min-width: calc(10 * 1.45em);
   }
-  .board-col-time:not(.board-labels *) {
-    color: color-mix(in srgb, var(--ivory) 88%, var(--board));
-    font-size: 1.05rem;
+  .board-head {
+    padding: 20px 26px;
+  }
+  .board-head .flap {
+    font-size: 1.45rem;
+  }
+  .board-from {
+    font-size: 1.2rem;
+  }
+  .board-clock {
+    padding: 8px 10px;
+    font-size: 1.6rem;
+  }
+  .board-row {
+    grid-template-columns: 60px minmax(0, 1fr) auto 42px;
+    gap: 22px;
+    padding: 16px 26px;
+  }
+  .board-labels {
+    padding: 12px 26px 10px;
+  }
+  .board-labels .board-col-price {
+    display: block;
+    text-align: right;
+  }
+  .board-name {
+    font-size: 1.5rem;
+  }
+  .board-meta {
+    font-size: 1.02rem;
+  }
+  .board-price-inline {
+    display: none;
+  }
+  .board-price-inline + .board-time::before {
+    content: none;
+  }
+  .board-price {
+    display: block;
+    font-size: 1.55rem;
+  }
+  .board .board-gate {
+    font-size: 1.7rem;
+  }
+  .board-go {
+    width: 42px;
+    height: 42px;
   }
 }
 

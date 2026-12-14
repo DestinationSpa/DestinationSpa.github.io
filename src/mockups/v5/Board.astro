@@ -1,48 +1,61 @@
 ---
-// Tableau des départs (repris de la V3, aux couleurs de l'institut) : une ligne par destination,
-// chaque ligne mène à la page de la destination.
+// Tableau des départs : une ligne par destination, chaque ligne mène à la page de la destination.
+// Option B choisie par Marine (14 décembre 2026) : le bandeau du haut garde le décor d'aéroport (volets
+// « DÉPARTS », horloge) ; dessous, un tableau clair où le nom de la destination est écrit en grand, avec
+// la porte en volet. Sur téléphone, le prix passe sous le nom pour que le nom tienne sur une ligne.
 import { formatPrice } from "../../lib/site";
 import Icon from "../shared/Icon.astro";
 import { destinationUrl, durationRange, flapLetters, fromPrice, type Destination } from "./data";
 
 interface Props {
   destinations: Destination[];
-  /** Titre affiché en haut du tableau. */
-  title?: string;
   /** Destination de la page en cours (mise en évidence). */
   current?: Destination;
 }
-const { destinations, title = "Départs", current } = Astro.props;
+const { destinations, current } = Astro.props;
 ---
 
 <div class="board" data-board>
   <div class="board-head">
-    <span class="board-title">{title} <span class="board-from">· Beautiran</span></span>
+    <p class="board-title">
+      <span class="flap" aria-hidden="true">
+        {flapLetters("Départs").map((c, i) => <span style={`--i:${i}`}>{c}</span>)}
+      </span>
+      <span class="sr-only">Départs</span>
+      <span class="board-from">depuis Beautiran</span>
+    </p>
     <span class="board-clock" data-clock aria-hidden="true"></span>
   </div>
   <div class="board-row board-labels" aria-hidden="true">
-    <span>Destination</span><span class="board-col-time">Durée</span><span>Dès</span><span class="board-col-gate">Porte</span><span></span>
+    <span>Porte</span><span>Destination</span><span class="board-col-price">Prix</span><span></span>
   </div>
   <ul class="board-list">
     {
-      destinations.map((d, row) => (
-        <li>
-          <a href={destinationUrl(d)} class="board-row" aria-current={d === current ? "page" : undefined}>
-            <span class="board-dest">
-              <span class="flap" aria-hidden="true">
-                {flapLetters(d.board).map((c, i) => (
-                  <span style={`--i:${row * 2 + i}`}>{c === " " ? " " : c}</span>
-                ))}
+      destinations.map((d, row) => {
+        const price = formatPrice(fromPrice(d));
+        return (
+          <li>
+            <a href={destinationUrl(d)} class="board-row" aria-current={d === current ? "page" : undefined}>
+              <span class="flap board-gate" aria-hidden="true">
+                <span style={`--i:${row + 7}`}>{d.gate}</span>
               </span>
-              <span class="board-name">{d.title}</span>
-            </span>
-            <span class="board-col-time">{durationRange(d) ?? "—"}</span>
-            <span class="board-price">{formatPrice(fromPrice(d))}</span>
-            <span class="board-col-gate board-gate">{d.gate}</span>
-            <span class="board-go" aria-hidden="true"><Icon name="arrow" /></span>
-          </a>
-        </li>
-      ))
+              <span class="board-dest">
+                <span class="board-name">{d.title}</span>
+                <span class="board-meta">
+                  <strong class="board-price-inline">dès {price}</strong>
+                  <span class="board-time">{durationRange(d) ?? "durée selon la zone"}</span>
+                </span>
+              </span>
+              <span class="board-price">
+                <small>dès</small> {price}
+              </span>
+              <span class="board-go" aria-hidden="true">
+                <Icon name="arrow" />
+              </span>
+            </a>
+          </li>
+        );
+      })
     }
   </ul>
 </div>
