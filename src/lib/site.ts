@@ -231,9 +231,20 @@ const englishDays: Record<Day, string> = {
   dimanche: "Sunday",
 };
 
+/** L'institut en une phrase (moins de 160 caractères) : description de l'accueil pour Google, et fiche de l'institut. */
+export const siteDescription = `Institut de beauté et spa à ${city}, près de Bordeaux : massages, rituels du monde, Head Spa japonais, soins du visage bio, hammam et sauna. Réservez en ligne.`;
+
+/** Où se trouve l'institut, pour les personnes qui cherchent « près de chez moi » (page Horaires & accès, questions fréquentes). */
+export const situation = {
+  bordeaux: "à une vingtaine de kilomètres au sud de Bordeaux",
+  /** Les communes voisines, à quelques minutes en voiture. */
+  voisines: ["Castres-Gironde", "Portets", "Saint-Médard-d'Eyrans", "La Brède"],
+};
+
 /**
  * Description de l'institut pour Google (schema.org) : adresse, horaires, téléphone, position…
  * Permet d'afficher ces informations directement dans les résultats de recherche.
+ * Avec, dans le même bloc : le site (son nom dans les résultats de Google) et le fil d'Ariane de la page.
  */
 export function jsonLd(
   siteUrl: string,
@@ -243,17 +254,20 @@ export function jsonLd(
     catalog?: { name: string; soins: Soin[] }[];
     /** Note moyenne et nombre d'avis (Google). */
     rating?: { value: number; count: number };
+    /** Fil d'Ariane de la page, de l'accueil à la page elle-même (adresses complètes). */
+    breadcrumbs?: { name: string; url: string }[];
   } = {},
 ) {
   const catalog = options.catalog ?? univers.map((u) => ({ name: u.name, soins: u.soins }));
-  return JSON.stringify({
-    "@context": "https://schema.org",
+  const institut = {
     "@type": ["BeautySalon", "DaySpa"],
     "@id": `${siteUrl}#institut`,
     name: content.home.title,
-    description: plain(content.home.subtitle),
+    description: siteDescription,
     url: siteUrl,
     image,
+    founder: { "@type": "Person", name: "Marine", jobTitle: "Esthéticienne diplômée et bio-esthéticienne" },
+    foundingDate: "2022-12",
     ...(options.rating && {
       aggregateRating: {
         "@type": "AggregateRating",
@@ -298,7 +312,20 @@ export function jsonLd(
         })),
       })),
     },
-  });
+  };
+  const site = {
+    "@type": "WebSite",
+    "@id": `${siteUrl}#site`,
+    name: content.home.title,
+    url: siteUrl,
+    inLanguage: "fr-FR",
+    publisher: { "@id": institut["@id"] },
+  };
+  const crumbs = options.breadcrumbs && {
+    "@type": "BreadcrumbList",
+    itemListElement: options.breadcrumbs.map((c, i) => ({ "@type": "ListItem", position: i + 1, name: c.name, item: c.url })),
+  };
+  return JSON.stringify({ "@context": "https://schema.org", "@graph": [institut, site, ...(crumbs ? [crumbs] : [])] });
 }
 
 // ---------------------------------------------------------------- engagements
@@ -377,7 +404,7 @@ export const faq: { question: string; answer: string }[] = [
   },
   {
     question: "Où se trouve l'institut ?",
-    answer: `Au ${fullAddress}, sur la route nationale. Ouvrez l'itinéraire dans [Google Maps](${maps.googleDirections}), [Waze](${maps.waze}) ou [Plans](${maps.apple}).`,
+    answer: `Au ${fullAddress}, sur la route nationale, ${situation.bordeaux} et à quelques minutes de ${situation.voisines.slice(0, -1).join(", ")} et ${situation.voisines.at(-1)}. Ouvrez l'itinéraire dans [Google Maps](${maps.googleDirections}), [Waze](${maps.waze}) ou [Plans](${maps.apple}).`,
   },
 ];
 

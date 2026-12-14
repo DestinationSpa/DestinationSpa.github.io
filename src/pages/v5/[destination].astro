@@ -1,32 +1,47 @@
 ---
 // V5 : une page par destination, avec une carte d'embarquement par soin.
 import type { GetStaticPaths } from "astro";
-import { imageUrls, imageUrlsLarge } from "../../../images";
-import { contact, formatPrice, md, slugify } from "../../../lib/site";
-import Icon from "../../../mockups/shared/Icon.astro";
-import Layout from "../../../mockups/v5/Layout.astro";
-import Pass from "../../../mockups/v5/Pass.astro";
+import { imageUrls, imageUrlsLarge } from "../../images";
+import { contact, formatPrice, md, slugify } from "../../lib/site";
+import Icon from "../../mockups/shared/Icon.astro";
+import Layout from "../../mockups/v5/Layout.astro";
+import Pass from "../../mockups/v5/Pass.astro";
 import {
   destinations,
+  destinationPath,
   destinationUrl,
   durationRange,
   flapLetters,
   fromPrice,
   type Destination,
-} from "../../../mockups/v5/data";
+} from "../../mockups/v5/data";
 
-export const getStaticPaths = (() => destinations.map((d) => ({ params: { slug: d.slug }, props: { d } }))) satisfies GetStaticPaths;
+// Adresse de la page : le soin et la ville (« massages-beautiran »), voir destinationPath dans data.ts.
+export const getStaticPaths = (() =>
+  destinations.map((d) => ({ params: { destination: destinationPath(d) }, props: { d } }))) satisfies GetStaticPaths;
 
 const { d } = Astro.props as { d: Destination };
 const index = destinations.indexOf(d);
 const prev = destinations[index - 1];
 const next = destinations[index + 1];
 const range = durationRange(d);
+
+// Pour Google : le lieu dans le titre et la description (on cherche « massage Beautiran »), et le prix
+// d'appel. La description la plus complète qui tient en 160 caractères (au-delà, Google la coupe).
+const phrase = d.phrase.replace(/^\p{Lu}(?=\p{Ll})/u, (c) => c.toLowerCase());
+const lieu = `${d.title} à ${contact.city}`;
+const prix = `Dès ${formatPrice(fromPrice(d))}`;
+const description = [
+  `${lieu}, près de Bordeaux : ${phrase} ${prix}, réservation en ligne.`,
+  `${lieu} : ${phrase} ${prix}, réservation en ligne.`,
+  `${lieu} : ${phrase} ${prix}.`,
+  `${lieu} : ${phrase}`,
+].find((t) => t.length <= 160)!;
 ---
 
 <Layout
-  title={d.title}
-  description={`${d.title} à ${contact.city} : ${d.phrase}`}
+  title={lieu}
+  {description}
   crumbs={[{ href: "/v5/reserver/", label: "Réserver un soin" }, { label: d.title }]}
 >
   <nav class="dest-tabs" aria-label="Changer de destination">
@@ -58,7 +73,7 @@ const range = durationRange(d);
         {d.intro.map((p) => <p class="dest-intro" set:html={md(p)} />)}
       </div>
       <div class="dest-head-img">
-        <img src={imageUrlsLarge[d.image]} alt="" />
+        <img src={imageUrlsLarge[d.image]} alt={d.title} />
         {
           d.photo && (
             <figure class="dest-photo">

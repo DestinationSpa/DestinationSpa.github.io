@@ -15,7 +15,7 @@ import Head from "../shared/Head.astro";
 import Icon from "../shared/Icon.astro";
 import Lotus from "../shared/Lotus.astro";
 import VersionSwitcher from "../shared/VersionSwitcher.astro";
-import { destinations, enLigne, notes, socialLinks } from "./data";
+import { destinations, destinationUrl, enLigne, notes, socialLinks } from "./data";
 import Logo from "./Logo.astro";
 
 interface Props {
@@ -35,13 +35,22 @@ const nav = [
   { href: "/v5/institut/", label: "L'institut" },
   { href: "/v5/quiz/", label: "Quel soin pour vous ?" },
 ];
-const isCurrent = (href: string) => (href === "/v5/" ? path === href : path.startsWith(href));
+// Les pages des destinations (« /v5/massages-beautiran/ ») font partie de « Réserver un soin ».
+const onDestination = destinations.some((d) => destinationUrl(d) === path);
+const isCurrent = (href: string) =>
+  href === "/v5/" ? path === href : path.startsWith(href) || (href === "/v5/reserver/" && onDestination);
 
-// Fiche de l'institut pour Google : adresse, horaires, note Google, et les soins rangés comme sur Kalendes.
+// Fiche de l'institut pour Google : adresse, horaires, note Google, les soins rangés comme sur Kalendes,
+// et le fil d'Ariane de la page (Google l'affiche à la place de l'adresse de la page).
 const google = notes.find((n) => n.source === "google")!;
-const structuredData = jsonLd(Astro.site!.href, new URL(imageUrlsLarge["salle-attente-institut-beaute-beautiran"]!, Astro.site).href, {
+const absolute = (href: string) => new URL(href, Astro.site).href;
+const structuredData = jsonLd(Astro.site!.href, absolute(imageUrlsLarge["salle-attente-institut-beaute-beautiran"]!), {
   catalog: destinations.map((d) => ({ name: d.title, soins: d.soins })),
   rating: { value: google.note, count: google.count },
+  breadcrumbs: crumbs && [
+    { name: "Accueil", url: absolute("/v5/") },
+    ...crumbs.map((c) => ({ name: c.label, url: absolute(c.href ?? path) })),
+  ],
 });
 ---
 

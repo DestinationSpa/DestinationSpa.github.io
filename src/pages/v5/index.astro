@@ -30,8 +30,11 @@ const saisonAuBuild = saisonDu(new Date().toISOString().slice(0, 10));
       <img src={imageUrlsLarge["salle-attente-institut-beaute-beautiran"]} alt="La salle d'attente de l'institut Destination Spa" fetchpriority="high" />
     </div>
     <div class="wrap hero-content">
-      <p class="hero-kicker">Institut de beauté & bien-être à {contact.city}, près de Bordeaux</p>
-      <h1>Bien plus qu'un institut… <em>un lieu pour se retrouver.</em></h1>
+      <!-- Pour Google, le titre principal dit ce qu'est l'institut et où il se trouve, avant la signature. -->
+      <h1>
+        <span class="hero-kicker">Institut de beauté & spa à {contact.city}, près de Bordeaux</span>
+        Bien plus qu'un institut… <em>un lieu pour se retrouver.</em>
+      </h1>
       <p class="hero-text">
         Massages et rituels du monde, Head Spa japonais, soins du visage bio, hammam et sauna : le temps d'un soin,
         vous partez ailleurs.

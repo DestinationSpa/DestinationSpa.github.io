@@ -1,7 +1,7 @@
 ---
 // <head> commun aux maquettes : titre, indexation, partage (Facebook, WhatsApp…), données structurées
 // pour Google, icône.
-import { content, jsonLd, plain } from "../../lib/site";
+import { content, jsonLd, plain, siteDescription } from "../../lib/site";
 import { imageUrlsLarge, shareImage } from "../../images";
 
 interface Props {
@@ -15,7 +15,7 @@ interface Props {
   structuredData?: string;
 }
 
-const { title, description = plain(content.home.subtitle), themeColor, indexable = false, structuredData } = Astro.props;
+const { title, description = siteDescription, themeColor, indexable = false, structuredData } = Astro.props;
 const siteName = content.home.title;
 const fullTitle = title ? `${title} · ${siteName}` : `${siteName} · ${plain(content.home.subtitle)}`;
 const canonical = new URL(Astro.url.pathname, Astro.site).href;

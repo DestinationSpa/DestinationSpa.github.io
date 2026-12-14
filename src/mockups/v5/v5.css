@@ -569,6 +569,7 @@ p {
   padding-block: 28px 8px;
 }
 .hero-kicker {
+  display: block;
   font: italic 400 1.05rem/1.4 var(--slab);
   color: var(--terra-deep);
   margin-bottom: 12px;

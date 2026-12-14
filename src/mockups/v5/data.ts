@@ -62,7 +62,7 @@ const config: Config[] = [
     slug: "head-spa",
     title: "Head Spa",
     board: "HEAD SPA",
-    phrase: "Visage, cuir chevelu, infusion de plantes et vapeur : 1 h 30 pour tout relâcher.",
+    phrase: "Un rituel japonais pour le visage et le cuir chevelu, avec infusion de plantes et vapeur, 1 h 30 pour tout relâcher.",
     image: "head-spa-japonais-beautiran-bordeaux",
     introFrom: [120],
     groups: [{ keys: ["120-50"] }],
@@ -156,7 +156,7 @@ const config: Config[] = [
     slug: "minceur",
     title: "Soins minceur",
     board: "MINCEUR",
-    phrase: "Un accompagnement personnalisé, qui commence par un bilan.",
+    phrase: "Madérothérapie, enveloppements et drainage, avec un accompagnement personnalisé pour réharmoniser la silhouette.",
     image: "SNMC_madero",
     introFrom: [220],
     groups: [{ keys: ["220-100", "220-150", "220-200", "220-250", "220-300"] }],
@@ -165,7 +165,7 @@ const config: Config[] = [
     slug: "mains-pieds",
     title: "Soins des mains et pieds",
     board: "MAINS",
-    phrase: "Soins des mains et des pieds, et vernis semi-permanent.",
+    phrase: "Des mains douces, des pieds légers, et le vernis semi-permanent vegan 1944 Paris.",
     image: "onglerie-vernis-semi-permanent-beautiran",
     introFrom: [280],
     groups: [{ keys: ["280-150", "280-200", "280-250", "280-300", "280-350"] }],
@@ -225,7 +225,32 @@ export const destinationOf = (soin: Soin) => {
   if (!found) throw new Error(`V5 : la prestation ${soin.key} n'est dans aucune destination`);
   return found;
 };
-export const destinationUrl = (d: Destination) => `/v5/reserver/${d.slug}/`;
+/**
+ * Adresse de chaque page de destination : le soin et la ville, comme on les tape dans Google
+ * (« épilation définitive Beautiran »), avec des tirets entre les mots (Google les lit comme des espaces).
+ * Exemple : spadestination.fr/epilation-definitive-beautiran/ (avec /v5/ devant tant que la V5 est une maquette).
+ * Une fois le site en ligne, ne plus les changer : Google les a retenues (sinon, prévoir une redirection).
+ */
+const adresses: Record<string, string> = {
+  "soin-de-saison": "soin-de-saison-beautiran",
+  visage: "soins-visage-bio-beautiran",
+  "head-spa": "head-spa-japonais-beautiran",
+  rituels: "rituels-du-monde-beautiran",
+  massages: "massages-beautiran",
+  "hammam-sauna": "hammam-sauna-japonais-beautiran",
+  "enfants-ados": "soins-enfants-ados-beautiran",
+  "epilation-definitive": "epilation-definitive-beautiran",
+  minceur: "minceur-maderotherapie-beautiran",
+  "regard-maquillage": "regard-maquillage-beautiran",
+  "mains-pieds": "soins-mains-pieds-beautiran",
+  epilations: "epilation-cire-beautiran",
+};
+for (const d of destinations) {
+  if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(adresses[d.slug] ?? "")) throw new Error(`V5 : adresse manquante ou invalide pour « ${d.slug} »`);
+}
+/** Le morceau d'adresse de la page d'une destination : « epilation-definitive-beautiran ». */
+export const destinationPath = (d: Destination) => adresses[d.slug]!;
+export const destinationUrl = (d: Destination) => `/v5/${destinationPath(d)}/`;
 /**
  * Mise en ligne : passer à `true` quand la V5 devient le site. Ses pages deviennent alors indexables
  * par Google (sinon, `noindex` comme toutes les maquettes).

@@ -1,6 +1,6 @@
 ---
 // V5 : horaires & accès — carte (chargée au clic), itinéraires, horaires, contact, réseaux sociaux.
-import { contact, directions, hours, hoursJson } from "../../lib/site";
+import { contact, directions, hours, hoursJson, situation } from "../../lib/site";
 import Icon from "../../mockups/shared/Icon.astro";
 import MapEmbed from "../../mockups/shared/MapEmbed.astro";
 import Layout from "../../mockups/v5/Layout.astro";
@@ -9,13 +9,16 @@ import Logo from "../../mockups/v5/Logo.astro";
 ---
 
 <Layout
-  title="Horaires & accès"
-  description={`Horaires, adresse et itinéraire : ${contact.fullAddress}.`}
+  title="Horaires et accès à Beautiran"
+  description={`Destination Spa, ${contact.fullAddress}, ${situation.bordeaux} : horaires d'ouverture, itinéraire et téléphone.`}
   crumbs={[{ label: "Horaires & accès" }]}
 >
   <header class="page-head wrap">
     <h1 class="title">Horaires <em>& accès</em></h1>
-    <p class="lead">{contact.street}, {contact.postcode} {contact.city}, au sud de Bordeaux.</p>
+    <p class="lead">{contact.street}, {contact.postcode} {contact.city}, {situation.bordeaux}.</p>
+    <p>
+      À quelques minutes de {situation.voisines.slice(0, -1).join(", ")} et {situation.voisines.at(-1)}.
+    </p>
     <p><span class="status status-lg" data-open-status={hoursJson}></span></p>
   </header>
 
