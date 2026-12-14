@@ -267,7 +267,7 @@ export function jsonLd(
     url: siteUrl,
     image,
     founder: { "@type": "Person", name: "Marine", jobTitle: "Esthéticienne diplômée et bio-esthéticienne" },
-    foundingDate: "2022-12",
+    foundingDate: "2022-11-01",
     ...(options.rating && {
       aggregateRating: {
         "@type": "AggregateRating",
@@ -359,8 +359,8 @@ export const engagements = [
 const find = (key: string) => allSoins.find((s) => s.key === key)!;
 
 /**
- * NOUVEAU CONTENU (à relire) : réponses rédigées uniquement à partir des informations
- * de content.ts et des fiches Kalendes. Markdown accepté.
+ * Réponses rédigées uniquement à partir des informations
+ * de content.ts et des fiches Kalendes, relues par Marine (décembre 2026). Markdown accepté.
  */
 export const faq: { question: string; answer: string }[] = [
   {

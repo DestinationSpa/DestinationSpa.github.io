@@ -5,7 +5,7 @@
 // Kalendes, dans le même ordre, relevées le 6 décembre 2026.
 // Les durées, prix, descriptions et liens de réservation viennent toujours de content.ts.
 //
-// NOUVEAU CONTENU (à relire) : phrases d'accroche, textes des marques, questions du quiz.
+// Phrases d'accroche, textes des marques et questions du quiz : rédigés pour le site, relus par Marine (décembre 2026).
 import { KALENDES_PUBLIC_URL } from "../../kalendes";
 import { allSoins, contact, maps, univers, type Soin } from "../../lib/site";
 
@@ -459,7 +459,7 @@ export const avis: { source: ReviewSource; author?: string; stars: number; text:
  * Histoires rédigées d'après les sites des marques (pour vérifier) :
  *   estime-et-sens.fr/la-marque/ · equatoriaspa.fr/creatrice-marie-francoise-tessier/,
  *   /fabrication-francaise/, /entreprise-familiale-independante/ · 1944.paris/qui-sommes-nous/
- * Photos : visuels des marques (images/MARQ_*). À RELIRE avec Marine, qui a peut-être des visuels officiels.
+ * Photos : visuels des marques (images/MARQ_*), validés par Marine pour l'instant (14/12/2026).
  */
 export const marques = [
   {

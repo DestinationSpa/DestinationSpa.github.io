@@ -1,6 +1,6 @@
 ---
-// V5 : mentions légales et politique de confidentialité.
-// MODÈLE À COMPLÉTER ET À FAIRE VALIDER : les passages surlignés sont à renseigner.
+// V5 : mentions légales et politique de confidentialité, d'après les informations de Marine (14/12/2026).
+// À sa demande, son nom de famille n'apparaît pas sur le site (ni nulle part dans ce dépôt, qui est public).
 import { contact, content } from "../../lib/site";
 import Layout from "../../mockups/v5/Layout.astro";
 ---
@@ -11,25 +11,27 @@ import Layout from "../../mockups/v5/Layout.astro";
   crumbs={[{ label: "Mentions légales" }]}
 >
   <header class="page-head wrap">
-    
     <h1 class="title">Mentions légales <em>& confidentialité</em></h1>
-    <p class="lead"><span class="todo">Modèle à compléter et à faire valider</span></p>
+    <p class="lead">Dernière mise à jour : 14 décembre 2026.</p>
   </header>
 
   <article class="wrap-narrow legal section" style="padding-top:0">
     <h2>Mentions légales</h2>
     <h3>Éditeur du site</h3>
     <p>
-      {content.home.title}, <span class="todo">forme juridique</span><br />
+      {content.home.title}, entreprise individuelle<br />
       {contact.fullAddress}<br />
       Téléphone : {contact.phone} · E-mail : {contact.email}<br />
-      SIRET : <span class="todo">à compléter</span><br />
-      Directrice de la publication : Marine <span class="todo">nom</span>
+      SIREN : 920 516 523 · SIRET : 920 516 523 00023<br />
+      Directrice de la publication : Marine
     </p>
     <h3>Hébergement</h3>
     <p>GitHub Pages, GitHub Inc., 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, États-Unis.</p>
     <h3>Photographies</h3>
-    <p><span class="todo">Crédits des photographies (photos de l'institut, banques d'images…)</span></p>
+    <p>
+      Les photographies ont été prises à l'institut par Marine, ou sont fournies par les marques partenaires de
+      l'institut. Elles ne peuvent pas être réutilisées sans autorisation.
+    </p>
 
     <h2 id="confidentialite">Politique de confidentialité</h2>
     <h3>Cookies</h3>
