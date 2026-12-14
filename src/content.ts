@@ -41,10 +41,10 @@ export const content: Content = {
     ],
     images: [
       "PRES_logo",
-      "PRES_marine",
-      "PRES_accueil",
-      "PRES_cabine_soin",
-      "PRES_salle_attente",
+      "marine-estheticienne-destination-spa",
+      "accueil-institut-destination-spa-beautiran",
+      "cabine-soin-visage-beautiran",
+      "salle-attente-institut-beaute-beautiran",
       "PRES_hammam",
     ],
   },
@@ -92,26 +92,26 @@ export const content: Content = {
           {
             id: 50,
             title: "Escale Chocolat Chaud `01:00`",
-            image: "SAIS_0",
+            image: "escale-chocolat-chaud-soin-de-saison",
             price: 75,
             more: true,
             bookingUrl: book(3093077),
             description: [
-              "Offrez-vous une parenthèse de douceur pour accueillir l'automne. Ce soin corps signature de *Destination Spa* associe un massage du dos et de la nuque à l'huile parfumée au chocolat noir et un enveloppement chaud au cacao, pour une relaxation profonde et enveloppante.",
+              "Offrez-vous une parenthèse de douceur pendant la saison froide. Ce soin corps signature de *Destination Spa* associe un massage du dos et de la nuque à l'huile parfumée au chocolat noir et un enveloppement chaud au cacao, pour une relaxation profonde et enveloppante.",
               "Une escale idéale pour relâcher les tensions et retrouver calme et sérénité.",
-              "`SAISON` Disponible jusqu'au 12 décembre 2026. Places limitées.",
+              "`SAISON` Disponible jusqu'au 20 mars 2027. Places limitées.",
             ],
           },
           {
             id: 100,
             title: "Massage Créole aux Coquillages Chauds `01:00`",
-            image: "eteindien",
+            image: "massage-creole-coquillages-chauds",
             price: 75,
             more: true,
             bookingUrl: book(2743155),
             description: [
               "Une invitation à l'évasion vers les îles au sable chaud, bordées de cocotiers et synonymes d'éternel été. Le massage aux coquillages chauds, réalisé avec le nectar créole à la noix de coco, détend en profondeur les muscles, relâche les tensions et nourrit la peau, pour un moment de bien-être intense et dépaysant.",
-              "`SAISON` Disponible du 1er janvier au 31 mars 2027.",
+              "`SAISON` Disponible du 1er janvier au 20 mars 2027.",
             ],
           },
         ],
@@ -138,7 +138,7 @@ export const content: Content = {
           {
             id: 410,
             title: "Soin Bio Expert `01:15`",
-            image: "SVGE_bio_expert",
+            image: "soin-bio-expert-visage",
             price: 85,
             bookingUrl: book(2743076),
             description: [
@@ -148,7 +148,7 @@ export const content: Content = {
           {
             id: 420,
             title: "Soin Sublime & Ridoki `01:20`",
-            image: "SVGE_absolu",
+            image: "soin-sublime-ridoki-visage",
             price: 95,
             more: true,
             bookingUrl: book(2743077),
@@ -160,13 +160,38 @@ export const content: Content = {
           {
             id: 430,
             title: "Dermo Soin Perfecteur `01:30`",
-            image: "SVGE_primordial",
+            image: "dermo-soin-perfecteur-visage",
             price: 105,
             more: true,
             bookingUrl: book(2743078),
             description: [
               "Un soin du visage d'exception de 90 minutes, alliant actifs cosméceutiques bio et techniques de massage rares (lifting japonais, yoga du visage, gua sha). Une véritable parenthèse de luxe pour une peau visiblement lissée, repulpée et éclatante de jeunesse.",
               "`CURE` 6 soins : `355 €`. En cure intensive (un soin par semaine pendant 6 semaines) ou en entretien (un soin toutes les 2 à 3 semaines).",
+            ],
+          },
+          // Les cures (6 soins) : visibles sur Kalendes, mais pas réservables en ligne (pas de bookingUrl).
+          {
+            id: 425,
+            title: "Cure Sublime & Ridoki",
+            image: "cure-sublime-ridoki",
+            price: 290,
+            more: true,
+            description: [
+              "6 Soins Sublime & Ridoki pour redessiner les contours du visage : le modelage agit sur toutes les couches de la peau et stimule les muscles du visage. Grâce au Ridoki, la peau gagne en tonicité et en élasticité, pour un teint plus lumineux et rajeuni durablement.",
+              "En cure intensive : un soin par semaine pendant 6 semaines, pour des résultats visibles plus rapidement, avec une routine adaptée à la maison.",
+              "En entretien : un soin toutes les 2 à 3 semaines, pour garder les résultats d'une cure intensive et prendre soin de votre peau toute l'année.",
+            ],
+          },
+          {
+            id: 435,
+            title: "Cure Dermo Soin Perfecteur",
+            image: "cure-dermo-soin-perfecteur",
+            price: 355,
+            more: true,
+            description: [
+              "6 Dermo Soins Perfecteurs qui mettent à l'honneur la technicité du modelage, entre yoga du visage et lifting naturel japonais, pour prolonger durablement l'effet lissant et repulpant.",
+              "En cure intensive : un soin par semaine pendant 6 semaines, pour des résultats visibles plus rapidement, avec une routine adaptée à la maison.",
+              "En entretien : un soin toutes les 2 à 3 semaines, pour garder les résultats d'une cure intensive et prendre soin de votre peau toute l'année.",
             ],
           },
           {
@@ -183,7 +208,7 @@ export const content: Content = {
           {
             id: 440,
             title: "Soin Drainant aux Brosses Lymphatiques TLB `00:45`",
-            image: "SVGE_detox",
+            image: "soin-drainant-brosses-lymphatiques",
             price: 55,
             more: true,
             bookingUrl: book(3102357),
@@ -195,7 +220,7 @@ export const content: Content = {
           {
             id: 450,
             title: "Pause Sérénité `01:00`",
-            image: "SVGE_flash",
+            image: "pause-serenite-soin-visage-femme-enceinte",
             price: 69,
             more: true,
             bookingUrl: book(2860497),
@@ -207,6 +232,7 @@ export const content: Content = {
           {
             id: 460,
             title: "Soin Human `00:55`",
+            image: "soin-human-visage-homme",
             price: 65,
             bookingUrl: book(2743079),
             description: [
@@ -226,7 +252,7 @@ export const content: Content = {
           {
             id: 250,
             title: "Massage Traditionnel Indien du Visage `00:30`",
-            image: "SVGE_indien",
+            image: "MODG_indien",
             price: 39,
             more: true,
             bookingUrl: book(2743094),
@@ -237,7 +263,7 @@ export const content: Content = {
           {
             id: 480,
             title: "Rituel Éclat Coréen `00:30`",
-            image: "methodecoreenne",
+            image: "rituel-eclat-coreen",
             price: 35,
             more: true,
             bookingUrl: book(2743156),
@@ -249,7 +275,6 @@ export const content: Content = {
           {
             id: 490,
             title: "Soin Éclat Express `00:35`",
-            image: "SVGE_express",
             price: 35,
             bookingUrl: book(2743070),
             description: [
@@ -259,7 +284,7 @@ export const content: Content = {
           {
             id: 350,
             title: "Soin du Regard Flash `00:15`",
-            image: "SVGE_flash",
+            image: "soin-regard-flash",
             price: 18,
             more: true,
             bookingUrl: book(2743084),
@@ -280,7 +305,6 @@ export const content: Content = {
           {
             id: 100,
             title: "Les Soins Absolus `01:10`",
-            image: "SVGE_absolu",
             price: 89,
             more: true,
             description: [
@@ -293,7 +317,6 @@ export const content: Content = {
           {
             id: 150,
             title: "Soin Primordial `01:00`",
-            image: "SVGE_primordial",
             price: 79,
             description: [
               "Manque d'éclat et apparition de premières rides. Soin complet tout en un pour une peau régénérée et défatiguée.",
@@ -302,7 +325,6 @@ export const content: Content = {
           {
             id: 200,
             title: "Soin Précision `00:50`",
-            image: "SVGE_detox",
             price: 59,
             more: true,
             description: [
@@ -410,7 +432,7 @@ export const content: Content = {
           {
             id: 270,
             title: "Sauna Japonais `00:30`",
-            image: "sauna_japonais",
+            image: "sauna-japonais-dome",
             price: 35,
             more: true,
             bookingUrl: book(2743057),
@@ -424,11 +446,13 @@ export const content: Content = {
           },
           {
             id: 280,
-            title: "Abonnement Sauna Japonais `00:30`",
+            // Pas réservable en ligne (pas de bookingUrl) : par téléphone ou à l'institut.
+            title: "Cure de Sauna Japonais",
             image: "abonnementsauna",
             price: 350,
             description: [
-              "12 séances de 30 minutes dont 2 offertes.",
+              "12 séances de sauna japonais de 30 minutes, dont 2 offertes.",
+              "Pour des résultats optimaux, plusieurs séances sont recommandées, idéalement 2 fois par semaine : la cure vous permet d'en profiter pleinement, à votre rythme.",
             ],
           },
           {
@@ -466,11 +490,13 @@ export const content: Content = {
         benefits: [
           {
             id: 50,
-            title: "Passeport `01:00`",
+            // Pas réservable en ligne (pas de bookingUrl) : par téléphone ou à l'institut.
+            title: "Passeport",
             image: "passeport",
             price: 320,
             description: [
               "Avec votre passeport, profitez de 5 massages d'une heure au choix, valables pendant 1 an.",
+              "Une détente sur mesure : vous choisissez parmi nos massages selon vos besoins et vos envies, et vous prenez soin de vous à votre rythme, tout au long de l'année.",
             ],
           },
           {
@@ -592,7 +618,7 @@ export const content: Content = {
           {
             id: 150,
             title: "Madérothérapie Séance unique Ventre ou Jambes `01:00`",
-            image: "SNMC_madero",
+            image: "maderotherapie",
             price: 95,
             more: true,
             bookingUrl: book(2743143),
@@ -614,7 +640,7 @@ export const content: Content = {
           {
             id: 250,
             title: "Soin Jambes Légères `00:45`",
-            image: "SNMC_cure",
+            image: "soin-jambes-legeres",
             price: 60,
             bookingUrl: book(2743145),
             description: [
@@ -624,7 +650,7 @@ export const content: Content = {
           {
             id: 300,
             title: "Modelage D-TOX, Drainage Énergétique `01:30`",
-            image: "MODG_sabi_sabi",
+            image: "modelage-detox-drainage-energetique",
             price: 110,
             bookingUrl: book(2743146),
             description: [
@@ -665,7 +691,7 @@ export const content: Content = {
           {
             id: 250,
             title: "Soin Visage Bio-Actif Purifiant `00:55`",
-            image: "SEEA_detox",
+            image: "soin-visage-purifiant-adolescent",
             price: 58,
             more: true,
             bookingUrl: book(2743133),
@@ -676,7 +702,7 @@ export const content: Content = {
           {
             id: 300,
             title: "Sauna Japonais `00:20`",
-            image: "sauna_japonais",
+            image: "sauna-japonais-dome",
             price: 28,
             bookingUrl: book(2743132),
             description: [
@@ -696,7 +722,7 @@ export const content: Content = {
           {
             id: 100,
             title: "Soin du Regard Flash `00:15`",
-            image: "SVGE_flash",
+            image: "soin-regard-flash",
             price: 18,
             more: true,
             bookingUrl: book(2743084),
@@ -800,16 +826,6 @@ export const content: Content = {
         ],
         benefits: [
           {
-            id: 100,
-            title: "Soin des Ongles `00:30`",
-            image: "SOMP_ongles",
-            price: 30,
-            bookingUrl: book(2743120),
-            description: [
-              "Mise en forme de vos ongles, travail des cuticules, application d’huile nourrissante pour les ongles.",
-            ],
-          },
-          {
             id: 150,
             title: "Soin des Mains `00:45`",
             image: "SOMP_mains",
@@ -843,7 +859,7 @@ export const content: Content = {
           {
             id: 300,
             title: "Vernis semi-permanent French `00:45`",
-            image: "SOMP_vernis",
+            image: "vernis-semi-permanent-french-1944-paris",
             price: 40,
             bookingUrl: book(2743128),
             description: [
@@ -1014,7 +1030,10 @@ export const content: Content = {
             price: 20,
             bookingUrl: book(2743176),
             description: [
-              "Pour la première visite.",
+              "Votre première visite, avant de commencer l'épilation définitive : nous faisons le point ensemble pour vérifier que la lumière pulsée vous convient et préparer des séances adaptées à votre peau.",
+              "Nous regardons votre type de peau (phototype), la couleur et la nature de vos poils, vos antécédents de santé et vos traitements éventuels.",
+              "Un test flash est ensuite réalisé sur une petite zone, pour observer la réaction de votre peau et ajuster les réglages de l'appareil.",
+              "Vous repartez avec une estimation du nombre de séances pour chaque zone, et les conseils à suivre avant et après les séances.",
             ],
           },
           {

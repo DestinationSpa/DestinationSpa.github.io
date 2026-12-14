@@ -39,7 +39,7 @@ const isCurrent = (href: string) => (href === "/v5/" ? path === href : path.star
 
 // Fiche de l'institut pour Google : adresse, horaires, note Google, et les soins rangés comme sur Kalendes.
 const google = notes.find((n) => n.source === "google")!;
-const structuredData = jsonLd(Astro.site!.href, new URL(imageUrlsLarge.PRES_salle_attente!, Astro.site).href, {
+const structuredData = jsonLd(Astro.site!.href, new URL(imageUrlsLarge["salle-attente-institut-beaute-beautiran"]!, Astro.site).href, {
   catalog: destinations.map((d) => ({ name: d.title, soins: d.soins })),
   rating: { value: google.note, count: google.count },
 });

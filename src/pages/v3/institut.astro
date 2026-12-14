@@ -5,7 +5,7 @@ import Icon from "../../mockups/shared/Icon.astro";
 import Layout from "../../mockups/v3/Layout.astro";
 
 const [signature, ...text] = content.introduction.text;
-const photos = content.introduction.images.filter((i) => i !== "PRES_logo" && i !== "PRES_marine");
+const photos = content.introduction.images.filter((i) => i !== "PRES_logo" && i !== "marine-estheticienne-destination-spa");
 ---
 
 <Layout title={plain(content.introduction.title)}>
@@ -19,7 +19,7 @@ const photos = content.introduction.images.filter((i) => i !== "PRES_logo" && i 
   <section class="section">
     <div class="wrap guide" style="align-items:start">
       <figure class="polaroid">
-        <img src={imageUrls.PRES_marine} alt="Marine, fondatrice de Destination Spa" />
+        <img src={imageUrls["marine-estheticienne-destination-spa"]} alt="Marine, fondatrice de Destination Spa" />
         <figcaption>Marine, votre guide</figcaption>
         <span class="stamp">Diplômée<br />d'État<br />★</span>
       </figure>

@@ -1,7 +1,7 @@
 ---
 // V5 : une page par destination, avec une carte d'embarquement par soin.
 import type { GetStaticPaths } from "astro";
-import { imageUrlsLarge } from "../../../images";
+import { imageUrls, imageUrlsLarge } from "../../../images";
 import { contact, formatPrice, md, slugify } from "../../../lib/site";
 import Icon from "../../../mockups/shared/Icon.astro";
 import Layout from "../../../mockups/v5/Layout.astro";
@@ -59,6 +59,14 @@ const range = durationRange(d);
       </div>
       <div class="dest-head-img">
         <img src={imageUrlsLarge[d.image]} alt="" />
+        {
+          d.photo && (
+            <figure class="dest-photo">
+              <img src={imageUrls[d.photo.image]} alt="" loading="lazy" />
+              <figcaption>{d.photo.caption}</figcaption>
+            </figure>
+          )
+        }
       </div>
     </div>
   </header>

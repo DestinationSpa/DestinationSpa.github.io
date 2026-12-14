@@ -1,7 +1,7 @@
 ---
 // Carte d'embarquement d'un soin : photo, nom, durée, prix, description, bouton « Réserver ».
 import { imageUrls } from "../../images";
-import { md, type Soin } from "../../lib/site";
+import { contact, md, type Soin } from "../../lib/site";
 import Icon from "../shared/Icon.astro";
 import { destinationUrl, findDestination, shortDuration } from "./data";
 
@@ -16,13 +16,17 @@ interface Props {
   /** Ancre #soin-… (une seule fois par page). */
   anchor?: boolean;
   /** Bouton : réserver le soin (icône calendrier), ou l'offrir en carte cadeau (icône cadeau, par défaut). */
-  action?: { href?: string; label: string; icon?: "calendar" | "gift" };
+  action?: { href?: string; label: string; icon?: "calendar" | "gift" | "phone" };
 }
 const { soin, heading: H = "h3", showDestination = false, full = false, anchor = false, action } = Astro.props;
-// Le Passeport (quiz, « offrir ») n'est dans aucune destination.
 const destination = findDestination(soin);
 const [summary, ...rest] = soin.description ?? [];
-const button = action ?? { href: soin.bookingUrl, label: "Réserver", icon: "calendar" };
+// Les cures et le Passeport ne se réservent pas en ligne : par téléphone.
+const button =
+  action ??
+  (soin.online
+    ? { href: soin.bookingUrl, label: "Réserver", icon: "calendar" as const }
+    : { href: contact.tel, label: "Réserver par téléphone", icon: "phone" as const });
 const icon = button.icon ?? "gift";
 ---
 

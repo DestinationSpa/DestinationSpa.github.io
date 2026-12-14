@@ -1,51 +1,41 @@
 ---
 // V5 : « L'institut » — le mot de Marine, le lieu, les avis (qui défilent), les questions fréquentes, les réseaux.
 import { imageUrls, imageUrlsLarge } from "../../images";
-import { allSoins, content, faq, maps, md, slugify } from "../../lib/site";
+import { content, faq, maps, md } from "../../lib/site";
 import Icon from "../../mockups/shared/Icon.astro";
 import Layout from "../../mockups/v5/Layout.astro";
-import { destinations, destinationUrl, socialLinks, soinUrl } from "../../mockups/v5/data";
+import { destinations, destinationUrl, socialLinks } from "../../mockups/v5/data";
 import Logo from "../../mockups/v5/Logo.astro";
 import Reviews from "../../mockups/v5/Reviews.astro";
 
 const lieu = [
-  { image: "PRES_salle_attente", label: "L'accueil" },
-  { image: "PRES_cabine_soin", label: "La cabine de soin" },
+  { image: "accueil-institut-destination-spa-beautiran", label: "L'accueil" },
+  { image: "salle-attente-institut-beaute-beautiran", label: "La salle d'attente" },
+  { image: "cabine-soin-visage-beautiran", label: "La cabine visage" },
+  { image: "cabine-soin-corps-beautiran", label: "La cabine corps" },
+  { image: "head-spa-japonais-beautiran-bordeaux", label: "Le Head Spa" },
   { image: "PRES_hammam", label: "Le hammam" },
-  { image: "PRES_accueil", label: "La boutique" },
+  { image: "onglerie-vernis-semi-permanent-beautiran", label: "L'onglerie" },
+  { image: "boutique-cosmetiques-naturels-institut", label: "La boutique" },
 ];
 
-/** Lien vers une destination, ou vers une de ses sections (ex. « Maquillage » dans les soins du visage). */
-const page = (slug: string, section?: string) => {
+/** Lien vers une destination. */
+const page = (slug: string) => {
   const d = destinations.find((x) => x.slug === slug);
   if (!d) throw new Error(`L'institut : destination « ${slug} » introuvable`);
-  if (section && !d.groups.some((g) => g.title === section)) throw new Error(`L'institut : section « ${section} » introuvable`);
-  return destinationUrl(d) + (section ? `#${slugify(section)}` : "");
+  return destinationUrl(d);
 };
-const photorajeunissement = allSoins.find((s) => s.key === "100-470")!;
 
-// Le mot de Marine : son texte du 14 décembre 2026, retravaillé avec elle le même jour (institut intimiste à
-// Beautiran, ouvert en décembre 2022, une personne à la fois, le voyage). En **gras** : les mots clés ;
-// entre [crochets](lien) : les liens vers les soins.
-const chapeau = `${content.home.title} est un institut intimiste à Beautiran, au sud de Bordeaux, où chaque soin est pensé comme un voyage : un moment hors du temps, rien que pour vous.`;
+// Le mot de Marine : son texte du 14 décembre 2026, raccourci à sa demande le même jour (« trop long à lire ») :
+// pourquoi l'institut, une personne à la fois, l'échange avant le soin, la promesse. Son diplôme et ses produits
+// sont dans les repères sous la signature. En **gras** : les mots clés ; entre [crochets](lien) : les liens.
+const chapeau = `${content.home.title} est un institut intimiste à Beautiran, au sud de Bordeaux, où chaque soin est pensé comme un voyage, rien que pour vous.`;
 const lettre = [
-  `Je suis Marine, esthéticienne diplômée et bio-esthéticienne. Très tôt, j'ai été marquée par les personnes autour de moi qui, **à force de donner aux autres**, **s'oubliaient elles-mêmes**. C'est pour elles, et pour vous, que j'ai ouvert ${content.home.title} en décembre 2022 : un lieu où l'on s'autorise enfin à **ralentir, respirer et se recentrer**.`,
-  `Chaque personne est unique, sa peau et ses besoins aussi. Avant chaque soin, nous prenons **le temps d'échanger** : c'est ce qui me permet de l'adapter avec justesse, au corps comme à l'esprit. L'institut est pensé pour accueillir **une personne à la fois** : ici, vous n'êtes jamais un numéro.`,
+  `Je suis Marine. J'ai ouvert ${content.home.title} en décembre 2022 pour toutes les personnes qui, **à force de donner aux autres**, **s'oublient elles-mêmes** : un lieu où l'on s'autorise enfin à **ralentir, respirer et se recentrer**.`,
+  `Je reçois **une personne à la fois**, et chaque soin commence par **un temps d'échange**, pour l'adapter à votre peau et à vos besoins.`,
 ];
-const offre = [
-  `des [soins du visage bio sur mesure](${page("visage")}), pour tous les types de peau, après un diagnostic précis`,
-  `des [rituels du monde](${page("rituels", "Rituels corps")}) inspirés de traditions ancestrales : Inde, Japon, Polynésie, Amazonie, Orient`,
-  `des [soins minceur experts](${page("minceur")}), dont la madérothérapie, pour réharmoniser la silhouette`,
-  `un [hammam et un sauna japonais](${page("rituels", "Hammam et sauna japonais")}), de véritables espaces de déconnexion`,
-  `des [soins pour les enfants et les adolescents](${page("enfants-ados")})`,
-  `du [maquillage](${page("visage", "Maquillage")}) pour toutes les occasions`,
-  `des [épilations douces et précises](${page("epilations")}), l'[épilation définitive](${page("epilation-definitive")}) et le [photorajeunissement](${soinUrl(photorajeunissement)})`,
-];
-const produits = `Tous mes produits sont **naturels, biologiques et fabriqués en France**, choisis pour leur efficacité, leurs textures et leurs parfums, et pour les valeurs des marques qui les conçoivent.`;
-const promesse = [
-  `Pour moi, un soin n'est jamais un simple protocole : c'est **un moment d'écoute**, de détente et de rééquilibrage.`,
-  `Vous venez pour un soin. Vous repartez **l'esprit apaisé, le corps léger**, avec le sentiment d'avoir enfin pris du temps pour vous.`,
-];
+const offre = `Mes destinations : [soins du visage bio](${page("visage")}), [Head Spa](${page("head-spa")}), [rituels du monde](${page("rituels")}), [massages](${page("massages")}), [hammam et sauna japonais](${page("hammam-sauna")}), [minceur](${page("minceur")}), [épilation définitive](${page("epilation-definitive")}) et [bien d'autres](/v5/reserver/).`;
+const promesse = `Vous venez pour un soin. Vous repartez **l'esprit apaisé, le corps léger**.`;
 ---
 
 <Layout
@@ -59,17 +49,13 @@ const promesse = [
       <p class="lead">{chapeau}</p>
     </div>
     <div class="split-img split-img-tall institut-photo">
-      <img src={imageUrlsLarge.PRES_marine} alt="Marine, fondatrice de Destination Spa" />
+      <img src={imageUrlsLarge["marine-estheticienne-destination-spa"]} alt="Marine, fondatrice de Destination Spa" />
     </div>
     <div class="institut-lettre">
       {lettre.map((p) => <p set:html={md(p)} />)}
-      <p>Les destinations que je vous propose :</p>
-      <ul class="institut-offre">
-        {offre.map((o) => <li set:html={md(o)} />)}
-      </ul>
-      <p set:html={md(produits)} />
+      <p class="institut-offre" set:html={md(offre)} />
       <blockquote class="institut-promesse">
-        {promesse.map((p) => <p set:html={md(p)} />)}
+        <p set:html={md(promesse)} />
       </blockquote>
       <p class="signature">Marine</p>
       <ul class="facts">

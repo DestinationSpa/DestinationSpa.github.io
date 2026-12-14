@@ -37,7 +37,7 @@ const featured = destinations.filter((d) => d.featured);
 const others = destinations.filter((d) => !d.featured);
 const coords = `${formatCoordinate(contact.lat, "N", "S")} · ${formatCoordinate(contact.lon, "E", "O")}`;
 const giftIdeas = ["200-350", "120-50", "150-100"].map((key) => destinations.flatMap((d) => d.soins).find((s) => s.key === key)!);
-const instagram = ["PRES_accueil", "PRES_hammam", "PRES_cabine_soin", "MODG_polynesien", "PRES_salle_attente", "SVGE_absolu"];
+const instagram = ["accueil-institut-destination-spa-beautiran", "PRES_hammam", "cabine-soin-visage-beautiran", "MODG_polynesien", "salle-attente-institut-beaute-beautiran", "soin-visage-bio-beautiran"];
 const instagramHandle = contact.socials.instagram?.replace(/^.*instagram\.com\//, "@").replace(/\/$/, "");
 ---
 
@@ -90,8 +90,8 @@ const instagramHandle = contact.socials.instagram?.replace(/^.*instagram\.com\//
           </blockquote>
         </div>
         <div class="decouverte-media" data-reveal style="--delay:1">
-          <div class="arch"><img src={imageUrlsLarge.PRES_salle_attente} alt="La salle d'attente de l'institut" loading="lazy" /></div>
-          <img class="inset" src={imageUrls.PRES_cabine_soin} alt="Une cabine de soin" loading="lazy" />
+          <div class="arch"><img src={imageUrlsLarge["salle-attente-institut-beaute-beautiran"]} alt="La salle d'attente de l'institut" loading="lazy" /></div>
+          <img class="inset" src={imageUrls["cabine-soin-visage-beautiran"]} alt="Une cabine de soin" loading="lazy" />
           <Stamp text="Destination Spa · Beautiran · Bienvenue · " size={112} />
         </div>
       </div>
@@ -225,7 +225,7 @@ const instagramHandle = contact.socials.instagram?.replace(/^.*instagram\.com\//
   <section class="section bg-sand" id="marine">
     <div class="wrap marine">
       <div class="marine-photo" data-reveal>
-        <div class="arch"><img src={imageUrlsLarge.PRES_marine} alt="Marine, dans son institut" loading="lazy" /></div>
+        <div class="arch"><img src={imageUrlsLarge["marine-estheticienne-destination-spa"]} alt="Marine, dans son institut" loading="lazy" /></div>
         <Stamp text="Esthéticienne · bio-esthéticienne · " size={104} />
       </div>
       <div class="marine-text">
@@ -343,7 +343,7 @@ const instagramHandle = contact.socials.instagram?.replace(/^.*instagram\.com\//
   <section class="section" id="boutique">
     <div class="wrap boutique">
       <div class="boutique-media" data-reveal>
-        <img src={imageUrlsLarge.PRES_accueil} alt="Les produits à l'accueil de l'institut" loading="lazy" data-parallax="-30" />
+        <img src={imageUrlsLarge["boutique-cosmetiques-bio-beautiran"]} alt="Les produits à l'accueil de l'institut" loading="lazy" data-parallax="-30" />
       </div>
       <div>
         <p class="eyebrow" data-reveal>La boutique</p>

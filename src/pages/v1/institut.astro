@@ -5,7 +5,7 @@ import Icon from "../../mockups/shared/Icon.astro";
 import Layout from "../../mockups/v1/Layout.astro";
 
 const [signature, ...text] = content.introduction.text;
-const photos = content.introduction.images.filter((i) => i !== "PRES_logo" && i !== "PRES_marine");
+const photos = content.introduction.images.filter((i) => i !== "PRES_logo" && i !== "marine-estheticienne-destination-spa");
 ---
 
 <Layout title={plain(content.introduction.title)}>
@@ -18,7 +18,7 @@ const photos = content.introduction.images.filter((i) => i !== "PRES_logo" && i 
 
   <section class="section">
     <div class="container two-col">
-      <div class="founder-photo"><img src={imageUrls.PRES_marine} alt="Marine, fondatrice de Destination Spa" /></div>
+      <div class="founder-photo"><img src={imageUrls["marine-estheticienne-destination-spa"]} alt="Marine, fondatrice de Destination Spa" /></div>
       <div class="prose">
         <p set:html={md(signature!)} />
         {text.map((p) => <p set:html={md(p)} />)}

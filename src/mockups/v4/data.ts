@@ -184,7 +184,7 @@ for (const u of univers) {
     title: u.name,
     kind: u.name,
     phrase: u.description[0] ?? "",
-    image: u.image ?? rest.find((s) => s.image)?.image ?? "PRES_cabine_soin",
+    image: u.image ?? rest.find((s) => s.image)?.image ?? "cabine-soin-visage-beautiran",
     mood: "",
     intro: u.description,
     soins: rest,

@@ -11,14 +11,15 @@ import Reviews from "../../mockups/v5/Reviews.astro";
 import { destinations, highlights, sections, soinsDeSaison } from "../../mockups/v5/data";
 
 /**
- * Le soin de saison à montrer à une date (AAAA-MM-JJ) : celui qui est disponible, sinon le prochain.
+ * Les soins de saison à montrer à une date (AAAA-MM-JJ) : tous ceux qui sont disponibles
+ * (il peut y en avoir deux en même temps), sinon le prochain.
  * Même règle dans le script en bas de page, avec la date du jour de la visite.
  */
 function saisonDu(today: string) {
-  const now = soinsDeSaison.find((s) => (!s.from || s.from <= today) && today <= s.until);
-  if (now) return { item: now, now: true };
+  const now = soinsDeSaison.filter((s) => (!s.from || s.from <= today) && today <= s.until);
+  if (now.length) return { items: now, now: true };
   const next = soinsDeSaison.filter((s) => s.from && s.from > today).sort((a, b) => a.from!.localeCompare(b.from!))[0];
-  return next ? { item: next, now: false } : undefined;
+  return next ? { items: [next], now: false } : undefined;
 }
 const saisonAuBuild = saisonDu(new Date().toISOString().slice(0, 10));
 ---
@@ -26,7 +27,7 @@ const saisonAuBuild = saisonDu(new Date().toISOString().slice(0, 10));
 <Layout>
   <section class="hero">
     <div class="hero-media">
-      <img src={imageUrlsLarge.PRES_salle_attente} alt="L'accueil de l'institut Destination Spa" fetchpriority="high" />
+      <img src={imageUrlsLarge["salle-attente-institut-beaute-beautiran"]} alt="La salle d'attente de l'institut Destination Spa" fetchpriority="high" />
     </div>
     <div class="wrap hero-content">
       <p class="hero-kicker">Institut de beauté & bien-être à {contact.city}, près de Bordeaux</p>
@@ -47,21 +48,48 @@ const saisonAuBuild = saisonDu(new Date().toISOString().slice(0, 10));
       <section class="section-sm saison" aria-labelledby="saison-title" data-saison>
         <div class="wrap">
           <div class="section-head">
-            <p class="eyebrow">Le soin de saison</p>
+            <p class="eyebrow" id="saison-eyebrow" data-one="Le soin de saison" data-many="Les soins de saison">
+              {saisonAuBuild.items.length > 1 ? "Les soins de saison" : "Le soin de saison"}
+            </p>
             <h2 class="title" id="saison-title" data-now="En ce moment à l'institut" data-soon="Bientôt à l'institut">
               {saisonAuBuild.now ? "En ce moment à l'institut" : "Bientôt à l'institut"}
             </h2>
           </div>
-          {soinsDeSaison.map((s) => (
-            <div class="saison-item" data-from={s.from} data-until={s.until} hidden={s !== saisonAuBuild.item}>
-              <p class="saison-when">
-                <Icon name="clock" /> {s.availability}
-              </p>
-              <div class="passes passes-list">
-                <Pass soin={s.soin} />
-              </div>
-            </div>
-          ))}
+          {/* Plusieurs soins en même temps : ils défilent, comme les avis (barre de progression, points, pause). */}
+          <div class="saison-rotate-head" data-saison-controls hidden>
+            <span class="gift-dots" aria-hidden="true" data-saison-dots />
+            <button type="button" class="btn btn-ghost btn-sm" data-saison-toggle>
+              <span data-when="playing">Mettre en pause</span>
+              <span data-when="paused" hidden>
+                Reprendre le défilement
+              </span>
+            </button>
+          </div>
+          <span class="gift-slot-progress" aria-hidden="true" data-saison-bar hidden>
+            <span data-saison-progress />
+          </span>
+          <div class="saison-stage" aria-live="off" data-saison-stage>
+            {soinsDeSaison.map((s) => {
+              const current = s === saisonAuBuild.items[0];
+              return (
+                <div
+                  class:list={["saison-item", "gift-slide", { "is-current": current }]}
+                  data-from={s.from}
+                  data-until={s.until}
+                  hidden={!saisonAuBuild.items.includes(s)}
+                  aria-hidden={current ? undefined : "true"}
+                  inert={!current}
+                >
+                  <p class="saison-when">
+                    <Icon name="clock" /> {s.availability}
+                  </p>
+                  <div class="passes passes-list">
+                    <Pass soin={s.soin} />
+                  </div>
+                </div>
+              );
+            })}
+          </div>
         </div>
       </section>
     )
@@ -134,22 +162,86 @@ const saisonAuBuild = saisonDu(new Date().toISOString().slice(0, 10));
 </Layout>
 
 <script>
-  // Le soin de saison du jour de la visite (le site est construit à l'avance : la date du build peut être passée).
+  // Les soins de saison du jour de la visite (le site est construit à l'avance : la date du build peut être passée).
   const section = document.querySelector<HTMLElement>("[data-saison]");
   if (section) {
     const d = new Date();
     const today = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
     const items = [...section.querySelectorAll<HTMLElement>(".saison-item")];
-    const now = items.find((el) => (!el.dataset.from || el.dataset.from <= today) && today <= el.dataset.until!);
+    const now = items.filter((el) => (!el.dataset.from || el.dataset.from <= today) && today <= el.dataset.until!);
     const next = items
       .filter((el) => el.dataset.from && el.dataset.from > today)
       .sort((a, b) => a.dataset.from!.localeCompare(b.dataset.from!))[0];
-    const shown = now ?? next;
-    if (!shown) section.hidden = true;
+    const shown = now.length ? now : next ? [next] : [];
+    if (!shown.length) section.hidden = true;
     else {
-      items.forEach((el) => (el.hidden = el !== shown));
+      items.forEach((el) => (el.hidden = !shown.includes(el)));
       const title = section.querySelector<HTMLElement>("#saison-title")!;
-      title.textContent = now ? title.dataset.now! : title.dataset.soon!;
+      title.textContent = now.length ? title.dataset.now! : title.dataset.soon!;
+      const eyebrow = section.querySelector<HTMLElement>("#saison-eyebrow")!;
+      eyebrow.textContent = shown.length > 1 ? eyebrow.dataset.many! : eyebrow.dataset.one!;
+      rotate(section, shown);
     }
+  }
+
+  // Plusieurs soins de saison en même temps : chacun reste PERIOD millisecondes, puis le suivant apparaît.
+  // Tout s'arrête au survol, au clavier, avec le bouton, ou si le visiteur a demandé moins d'animations.
+  function rotate(root: HTMLElement, slides: HTMLElement[]) {
+    const PERIOD = 9_000;
+    const controls = root.querySelector<HTMLElement>("[data-saison-controls]")!;
+    const bar = root.querySelector<HTMLElement>("[data-saison-bar]")!;
+    const progress = root.querySelector<HTMLElement>("[data-saison-progress]")!;
+    const stage = root.querySelector<HTMLElement>("[data-saison-stage]")!;
+    const toggle = root.querySelector<HTMLButtonElement>("[data-saison-toggle]")!;
+    const dotsBox = root.querySelector<HTMLElement>("[data-saison-dots]")!;
+    const dots = slides.map(() => dotsBox.appendChild(document.createElement("span")));
+    let index = 0;
+    let elapsed = 0;
+    let paused = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let hovered = false;
+    let last = performance.now();
+
+    function show(i: number) {
+      index = i;
+      slides.forEach((slide, j) => {
+        const current = j === i;
+        slide.classList.toggle("is-current", current);
+        slide.inert = !current;
+        if (current) slide.removeAttribute("aria-hidden");
+        else slide.setAttribute("aria-hidden", "true");
+        dots[j]!.classList.toggle("is-current", current);
+      });
+    }
+
+    function setPaused(value: boolean) {
+      paused = value;
+      toggle.querySelector<HTMLElement>("[data-when=playing]")!.hidden = paused;
+      toggle.querySelector<HTMLElement>("[data-when=paused]")!.hidden = !paused;
+      stage.setAttribute("aria-live", paused ? "polite" : "off");
+    }
+
+    function frame(now: number) {
+      const delta = now - last;
+      last = now;
+      if (!paused && !hovered) elapsed += delta;
+      if (elapsed >= PERIOD) {
+        elapsed = 0;
+        show((index + 1) % slides.length);
+      }
+      progress.style.width = `${(elapsed / PERIOD) * 100}%`;
+      requestAnimationFrame(frame);
+    }
+
+    show(0);
+    if (slides.length < 2) return;
+    controls.hidden = false;
+    bar.hidden = false;
+    toggle.addEventListener("click", () => setPaused(!paused));
+    stage.addEventListener("mouseenter", () => (hovered = true));
+    stage.addEventListener("mouseleave", () => (hovered = false));
+    stage.addEventListener("focusin", () => (hovered = true));
+    stage.addEventListener("focusout", () => (hovered = false));
+    setPaused(paused);
+    requestAnimationFrame(frame);
   }
 </script>

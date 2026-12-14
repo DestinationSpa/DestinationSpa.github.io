@@ -30,7 +30,7 @@ import VersionSwitcher from "../../mockups/shared/VersionSwitcher.astro";
 
 const rituels = univers.find((u) => u.id === 150)!.soins.filter((s) => s.minutes && s.minutes >= 60);
 const [signatureLine, ...introText] = content.introduction.text;
-const photos = content.introduction.images.filter((i) => i !== "PRES_logo" && i !== "PRES_marine");
+const photos = content.introduction.images.filter((i) => i !== "PRES_logo" && i !== "marine-estheticienne-destination-spa");
 const durations = [
   { id: "all", label: "Toutes durées" },
   { id: "short", label: "≤ 30 min", max: 30 },
@@ -64,7 +64,7 @@ const durations = [
     <main id="top">
       <!-- ---------------------------------------------------------- hero -->
       <section class="hero">
-        <img src={imageUrlsLarge.PRES_salle_attente} alt="L'espace détente de l'institut" class="hero-img" />
+        <img src={imageUrlsLarge["salle-attente-institut-beaute-beautiran"]} alt="L'espace détente de l'institut" class="hero-img" />
         <div class="wrap hero-content">
           <p class="hero-kicker"><Lotus size={28} /> {plain(content.home.subtitle)}</p>
           <h1>Prenez le temps<br /><em>de respirer.</em></h1>
@@ -282,8 +282,8 @@ const durations = [
       <section class="section" id="institut">
         <div class="wrap about">
           <div class="about-photos">
-            <img src={imageUrls.PRES_marine} alt="Marine, fondatrice de Destination Spa" class="about-main" />
-            <img src={imageUrls.PRES_accueil} alt="L'accueil de l'institut" class="about-second" loading="lazy" />
+            <img src={imageUrls["marine-estheticienne-destination-spa"]} alt="Marine, fondatrice de Destination Spa" class="about-main" />
+            <img src={imageUrls["accueil-institut-destination-spa-beautiran"]} alt="L'accueil de l'institut" class="about-second" loading="lazy" />
           </div>
           <div class="about-text">
             <p class="kicker">{plain(content.introduction.title)}</p>

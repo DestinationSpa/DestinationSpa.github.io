@@ -75,6 +75,8 @@ export interface Soin extends Benefit, ReturnType<typeof parseTitle> {
   key: string;
   slug: string;
   priceLabel: string;
+  /** Réservable en ligne (un article Kalendes) ; sinon par téléphone ou à l'institut (cures, Passeport). */
+  online: boolean;
   category: Pick<Category, "id"> & { name: string; slug: string };
   /** Premier paragraphe, pour les cartes. */
   summary?: string;
@@ -99,6 +101,7 @@ export const univers: Univers[] = content.benefits.categories.map((category) => 
     slug: slugify(parseTitle(benefit.title).name),
     priceLabel: formatPrice(benefit.price),
     bookingUrl: benefit.bookingUrl ?? bookingUrl,
+    online: !!benefit.bookingUrl,
     category: { id: category.id, name, slug },
     summary: benefit.description?.[0],
   }));
@@ -353,7 +356,7 @@ export const faq: { question: string; answer: string }[] = [
   },
   {
     question: "Existe-t-il des abonnements ?",
-    answer: `Oui : le *Passeport* (5 massages d'une heure au choix pendant 1 an, ${find("200-50").priceLabel}), les cures de 6 soins visage (*Sublime & Ridoki*, *Dermo Soin Perfecteur*), l'*Abonnement sauna japonais* (12 séances dont 2 offertes, ${find("150-280").priceLabel}), et des forfaits en épilation définitive et en photorajeunissement.`,
+    answer: `Oui : le *Passeport* (5 massages d'une heure au choix pendant 1 an, ${find("200-50").priceLabel}), les cures de 6 soins visage (*Sublime & Ridoki*, *Dermo Soin Perfecteur*), la *cure de sauna japonais* (12 séances dont 2 offertes, ${find("150-280").priceLabel}), et des forfaits en épilation définitive et en photorajeunissement.`,
   },
   {
     question: "Peut-on venir à deux ?",

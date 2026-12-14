@@ -27,12 +27,12 @@ export const imageUrlsLarge = await optimize(1800, 1800, 80);
 
 /**
  * Image de partage (Facebook, WhatsApp, Google…) : 1200 × 630, en JPEG (le webp n'est pas lu partout).
- * L'accueil de l'institut, recadré.
+ * La salle d'attente de l'institut, recadrée.
  */
 export const shareImage = {
   src: (
     await getImage({
-      src: files["/images/PRES_salle_attente.jpg"]!,
+      src: files["/images/salle-attente-institut-beaute-beautiran.jpg"]!,
       width: 1200,
       height: 630,
       fit: "cover",
@@ -43,5 +43,5 @@ export const shareImage = {
   ).src,
   width: 1200,
   height: 630,
-  alt: "L'accueil de l'institut Destination Spa à Beautiran",
+  alt: "La salle d'attente de l'institut Destination Spa à Beautiran",
 };

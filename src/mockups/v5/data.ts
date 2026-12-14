@@ -20,6 +20,8 @@ export interface Destination {
   /** Une phrase, simple. */
   phrase: string;
   image: string;
+  /** Une seconde photo, sous la première, avec sa légende. */
+  photo?: { image: string; caption: string };
   /** Textes de content.ts (descriptions des catégories). */
   intro: string[];
   /** Les sous-catégories Kalendes (une seule, sans titre, s'il n'y en a pas). */
@@ -42,9 +44,10 @@ type Config = Omit<Destination, "soins" | "intro" | "gate" | "groups"> & {
 };
 
 // Prestations de content.ts volontairement absentes : celles qui ne sont pas (ou plus) sur
-// Kalendes (Soins Absolus, Primordial, Précision, abonnements, Passeport, Escale Japonaise,
+// Kalendes (Soins Absolus, Primordial, Précision, abonnement visage, Escale Japonaise,
 // Été Indien, Éclat Express, Yoga Lips, Sourcils création de ligne) et les doublons
 // (Massage indien du visage et Soin du regard flash, rangés comme sur Kalendes).
+// Les cures (visage, sauna japonais) et le Passeport y sont, même s'ils ne se réservent pas en ligne (Marine, 14/12/2026).
 const config: Config[] = [
   {
     slug: "soin-de-saison",
@@ -60,29 +63,38 @@ const config: Config[] = [
     title: "Head Spa",
     board: "HEAD SPA",
     phrase: "Visage, cuir chevelu, infusion de plantes et vapeur : 1 h 30 pour tout relâcher.",
-    image: "HEAD_0",
+    image: "head-spa-japonais-beautiran-bordeaux",
     introFrom: [120],
     groups: [{ keys: ["120-50"] }],
   },
+  // Rituels du monde et hammam / sauna séparés (Marine, 14/12/2026, comme sur Kalendes).
   {
     slug: "rituels",
-    title: "Rituels et expériences spa",
+    title: "Rituels du monde",
     board: "RITUELS",
-    phrase: "Les rituels du monde, le hammam et le sauna japonais, seul ou à deux.",
-    image: "MODG_polynesien",
+    phrase: "Des voyages bien-être pour le corps, inspirés de traditions ancestrales.",
+    image: "rituels-du-monde-soin-corps",
     introFrom: [150],
-    groups: [
-      { title: "Rituels corps", keys: ["150-260", "150-100", "150-150", "150-200", "150-250"] },
-      { title: "Hammam et sauna japonais", keys: ["150-300", "150-270"] },
-      { title: "À deux", keys: ["150-310"] },
-    ],
+    groups: [{ keys: ["150-260", "150-100", "150-150", "150-200", "150-250"] }],
+  },
+  {
+    slug: "hammam-sauna",
+    title: "Hammam et sauna japonais",
+    board: "HAMMAM",
+    phrase: "Le hammam traditionnel et le sauna japonais, seul ou à deux : de vrais moments de déconnexion.",
+    image: "PRES_hammam",
+    groups: [{ keys: ["150-300", "150-270", "150-280", "150-310"] }],
   },
   {
     slug: "visage",
     title: "Soins du visage",
     board: "VISAGE",
-    phrase: "Des soins bio sur mesure, le regard et le maquillage.",
-    image: "absolu_lift",
+    phrase: "Des soins bio sur mesure, pour chaque peau et chaque âge.",
+    image: "soin-visage-bio-beautiran",
+    photo: {
+      image: "diagnostic-de-peau-soin-visage",
+      caption: "Le diagnostic de peau, pour adapter le soin à vos besoins.",
+    },
     introFrom: [100],
     groups: [
       { title: "Rides et fermeté", keys: ["100-50", "100-225", "100-420"] },
@@ -91,18 +103,32 @@ const config: Config[] = [
       { title: "Hydratation et apaisement", keys: ["100-410"] },
       { title: "Femmes enceintes", keys: ["100-450"] },
       { title: "Soin visage homme", keys: ["100-460"] },
+      { title: "Cures de 6 soins", keys: ["100-425", "100-435"] },
+    ],
+  },
+  // Regard et maquillage, à part des soins du visage (Marine, 14/12/2026, comme sur Kalendes).
+  {
+    slug: "regard-maquillage",
+    title: "Regard et maquillage",
+    board: "REGARD",
+    phrase: "Cils, sourcils et maquillage 1944 Paris, pour toutes les occasions.",
+    image: "regard-et-maquillage",
+    introFrom: [260, 270],
+    groups: [
       { title: "Beauté du regard", keys: ["260-150", "260-200", "260-250", "260-100"] },
       { title: "Maquillage", keys: ["270-100", "270-150", "270-200", "270-250"] },
     ],
   },
+  // Le Passeport d'abord, puis du plus cher au moins cher ; les modelages d'une heure,
+  // du plus doux au plus appuyé : polynésien, oriental, africain, bambou (Marine, 14/12/2026).
   {
     slug: "massages",
     title: "Massages bien-être",
     board: "MASSAGES",
     phrase: "Des modelages venus des quatre coins du monde, pour relâcher chaque tension.",
-    image: "MODG_0",
+    image: "massage-dos-beautiran",
     introFrom: [200],
-    groups: [{ keys: ["200-200", "200-250", "200-300", "200-100", "200-350", "200-150", "200-400"] }],
+    groups: [{ keys: ["200-50", "200-100", "200-150", "200-200", "200-250", "200-300", "200-350", "200-400"] }],
   },
   {
     slug: "enfants-ados",
@@ -139,10 +165,10 @@ const config: Config[] = [
     slug: "mains-pieds",
     title: "Soins des mains et pieds",
     board: "MAINS",
-    phrase: "Soins des ongles, des mains et des pieds, et vernis semi-permanent.",
-    image: "SOMP_0",
+    phrase: "Soins des mains et des pieds, et vernis semi-permanent.",
+    image: "onglerie-vernis-semi-permanent-beautiran",
     introFrom: [280],
-    groups: [{ keys: ["280-100", "280-150", "280-200", "280-250", "280-300", "280-350"] }],
+    groups: [{ keys: ["280-150", "280-200", "280-250", "280-300", "280-350"] }],
   },
   {
     slug: "epilations",
@@ -161,6 +187,26 @@ const config: Config[] = [
     ],
   },
 ];
+
+/** Ordre des destinations : le même que les catégories de Kalendes (Marine, 14/12/2026). */
+const kalendesOrder = [
+  "soin-de-saison",
+  "visage",
+  "head-spa",
+  "rituels",
+  "massages",
+  "hammam-sauna",
+  "enfants-ados",
+  "epilation-definitive",
+  "minceur",
+  "regard-maquillage",
+  "mains-pieds",
+  "epilations",
+];
+if (kalendesOrder.length !== config.length || config.some((d) => !kalendesOrder.includes(d.slug))) {
+  throw new Error("V5 : kalendesOrder doit contenir chaque destination une fois");
+}
+config.sort((a, b) => kalendesOrder.indexOf(a.slug) - kalendesOrder.indexOf(b.slug));
 
 export const destinations: Destination[] = config.map(({ introFrom = [], groups, ...d }, i) => {
   const resolved = groups.map((g) => ({ title: g.title, soins: g.keys.map(byKey) }));
@@ -232,11 +278,11 @@ export const flapLetters = (text: string) => [...text.toUpperCase()];
 
 /** Les grandes entrées du site, comme sur Kalendes (accueil et menu). */
 export const sections = [
-  { href: "/v5/reserver/", label: "Réserver un soin", text: "Choisissez votre soin, puis votre date.", icon: "calendar", image: "MODG_0" },
-  { href: "/v5/offrir/", label: "Offrir un soin", text: "La carte cadeau, à offrir en quelques minutes.", icon: "gift", image: "RICO_spa" },
-  { href: "/v5/boutique/", label: "Nos produits", text: "La boutique en ligne, à retirer à l'institut.", icon: "leaf", image: "PRES_accueil" },
-  { href: "/v5/institut/", label: "L'institut", text: "Marine, le lieu, et ce qui nous tient à cœur.", icon: "heart", image: "PRES_salle_attente" },
-  { href: "/v5/quiz/", label: "Quel soin pour vous ?", text: "Trouvez votre soin en 1 minute.", icon: "sparkles", image: "PRES_cabine_soin" },
+  { href: "/v5/reserver/", label: "Réserver un soin", text: "Choisissez votre soin, puis votre date.", icon: "calendar", image: "massage-dos-beautiran" },
+  { href: "/v5/offrir/", label: "Offrir un soin", text: "La carte cadeau, à offrir en quelques minutes.", icon: "gift", image: "cabine-soin-corps-beautiran" },
+  { href: "/v5/boutique/", label: "Nos produits", text: "La boutique en ligne, à retirer à l'institut.", icon: "leaf", image: "boutique-cosmetiques-bio-beautiran" },
+  { href: "/v5/institut/", label: "L'institut", text: "Marine, le lieu, et ce qui nous tient à cœur.", icon: "heart", image: "accueil-institut-destination-spa-beautiran" },
+  { href: "/v5/quiz/", label: "Quel soin pour vous ?", text: "Trouvez votre soin en 1 minute.", icon: "sparkles", image: "cabine-soin-visage-beautiran" },
 ] as const;
 
 /** Trois soins mis en avant sur l'accueil, en cartes d'embarquement. */
@@ -246,7 +292,7 @@ const moisFr = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet"
 
 /**
  * Les soins de saison et leurs dates, lues dans la ligne « `SAISON` Disponible … » de content.ts
- * (« jusqu'au 12 décembre 2026 », « du 1er janvier au 31 mars 2027 »). Dates au format AAAA-MM-JJ.
+ * (« jusqu'au 20 mars 2027 », « du 1er janvier au 20 mars 2027 »). Dates au format AAAA-MM-JJ.
  * L'accueil montre celui qui est disponible le jour de la visite, sinon le prochain.
  */
 export const soinsDeSaison = ["50-50", "50-100"].map(byKey).map((soin) => {
@@ -262,7 +308,7 @@ export const soinsDeSaison = ["50-50", "50-100"].map(byKey).map((soin) => {
     soin,
     from: dates.length > 1 ? dates[0]! : undefined,
     until: dates.at(-1)!,
-    /** « Disponible jusqu'au 12 décembre 2026. Places limitées. » */
+    /** « Disponible jusqu'au 20 mars 2027. Places limitées. » */
     availability: line.replace(/`SAISON`\s*/, ""),
   };
 });
@@ -393,8 +439,8 @@ export const avis: { source: ReviewSource; author?: string; stars: number; text:
 export const marques = [
   {
     name: "Estime & Sens",
-    image: "MARQ_estime_et_sens",
-    imageAlt: "Le logo Estime & Sens au-dessus d'un pot de crème Sublime",
+    image: "estime-et-sens-soins-visage-bio",
+    imageAlt: "La gamme de soins du visage bio Estime & Sens",
     tagline: "Le soin bio du visage, né en Bretagne",
     story: [
       "Estime & Sens naît en 2009 de l'envie de Yann Maurel-Loré, esthéticien de formation, et de son épouse Nathalie : prendre soin des autres avec des cosmétiques bio haut de gamme, au prix le plus juste.",

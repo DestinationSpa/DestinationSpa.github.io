@@ -1474,11 +1474,29 @@ a.board-row:focus-visible .board-go {
 .dest-intro {
   color: var(--ink-soft);
 }
-.dest-head-img img {
+.dest-head-img > img {
   width: 100%;
   aspect-ratio: 16 / 10;
   object-fit: cover;
   border-radius: var(--radius);
+}
+/* Seconde photo (le diagnostic de peau pour les soins du visage) : petite, avec sa légende. */
+.dest-photo {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin: 14px 0 0;
+}
+.dest-photo img {
+  flex: none;
+  width: 112px;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  border-radius: var(--radius);
+}
+.dest-photo figcaption {
+  font: italic 400 1.05rem/1.4 var(--slab);
+  color: var(--ink-soft);
 }
 @media (min-width: 900px) {
   .dest-head-inner {
@@ -1486,8 +1504,11 @@ a.board-row:focus-visible .board-go {
     gap: 56px;
     align-items: center;
   }
-  .dest-head-img img {
+  .dest-head-img > img {
     aspect-ratio: 4 / 3;
+  }
+  .dest-photo img {
+    width: 132px;
   }
 }
 
@@ -2668,6 +2689,22 @@ a.board-row:focus-visible .board-go {
 .saison-item[hidden] {
   display: none;
 }
+/* Plusieurs soins de saison : ils défilent (mêmes mécanismes que les avis et les idées cadeaux). */
+.saison-rotate-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+.saison-rotate-head[hidden],
+.saison .gift-slot-progress[hidden] {
+  display: none;
+}
+.saison-stage {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
 .saison-when {
   display: inline-flex;
   align-items: center;
@@ -2694,27 +2731,6 @@ a.board-row:focus-visible .board-go {
 .institut-photo img {
   max-height: 460px;
 }
-.institut-offre {
-  list-style: none;
-  margin: 0 0 18px;
-  padding: 0;
-  display: grid;
-  gap: 8px;
-}
-.institut-offre li {
-  position: relative;
-  padding-left: 22px;
-}
-.institut-offre li::before {
-  content: "";
-  position: absolute;
-  left: 4px;
-  top: 0.62em;
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--terra);
-}
 .institut-offre a {
   color: var(--terra-deep);
   font-weight: 500;
@@ -2729,10 +2745,7 @@ a.board-row:focus-visible .board-go {
   color: var(--ink);
 }
 .institut-promesse p {
-  margin: 0 0 10px;
-}
-.institut-promesse p:last-child {
-  margin-bottom: 0;
+  margin: 0;
 }
 @media (min-width: 900px) {
   .institut-head {
