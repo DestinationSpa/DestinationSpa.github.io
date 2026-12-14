@@ -1,10 +1,10 @@
 ---
-// V5 : « L'institut » — Marine, le lieu, les avis (qui défilent), les questions fréquentes, les réseaux.
+// V5 : « L'institut » — le mot de Marine, le lieu, les avis (qui défilent), les questions fréquentes, les réseaux.
 import { imageUrls, imageUrlsLarge } from "../../images";
-import { content, faq, maps, md } from "../../lib/site";
+import { allSoins, content, faq, maps, md, slugify } from "../../lib/site";
 import Icon from "../../mockups/shared/Icon.astro";
 import Layout from "../../mockups/v5/Layout.astro";
-import { socialLinks } from "../../mockups/v5/data";
+import { destinations, destinationUrl, socialLinks, soinUrl } from "../../mockups/v5/data";
 import Logo from "../../mockups/v5/Logo.astro";
 import Reviews from "../../mockups/v5/Reviews.astro";
 
@@ -14,40 +14,73 @@ const lieu = [
   { image: "PRES_hammam", label: "Le hammam" },
   { image: "PRES_accueil", label: "La boutique" },
 ];
+
+/** Lien vers une destination, ou vers une de ses sections (ex. « Maquillage » dans les soins du visage). */
+const page = (slug: string, section?: string) => {
+  const d = destinations.find((x) => x.slug === slug);
+  if (!d) throw new Error(`L'institut : destination « ${slug} » introuvable`);
+  if (section && !d.groups.some((g) => g.title === section)) throw new Error(`L'institut : section « ${section} » introuvable`);
+  return destinationUrl(d) + (section ? `#${slugify(section)}` : "");
+};
+const photorajeunissement = allSoins.find((s) => s.key === "100-470")!;
+
+// Le mot de Marine : son texte du 14 décembre 2026, retravaillé avec elle le même jour (institut intimiste à
+// Beautiran, ouvert en décembre 2022, une personne à la fois, le voyage). En **gras** : les mots clés ;
+// entre [crochets](lien) : les liens vers les soins.
+const chapeau = `${content.home.title} est un institut intimiste à Beautiran, au sud de Bordeaux, où chaque soin est pensé comme un voyage : un moment hors du temps, rien que pour vous.`;
+const lettre = [
+  `Je suis Marine, esthéticienne diplômée et bio-esthéticienne. Très tôt, j'ai été marquée par les personnes autour de moi qui, **à force de donner aux autres**, **s'oubliaient elles-mêmes**. C'est pour elles, et pour vous, que j'ai ouvert ${content.home.title} en décembre 2022 : un lieu où l'on s'autorise enfin à **ralentir, respirer et se recentrer**.`,
+  `Chaque personne est unique, sa peau et ses besoins aussi. Avant chaque soin, nous prenons **le temps d'échanger** : c'est ce qui me permet de l'adapter avec justesse, au corps comme à l'esprit. L'institut est pensé pour accueillir **une personne à la fois** : ici, vous n'êtes jamais un numéro.`,
+];
+const offre = [
+  `des [soins du visage bio sur mesure](${page("visage")}), pour tous les types de peau, après un diagnostic précis`,
+  `des [rituels du monde](${page("rituels", "Rituels corps")}) inspirés de traditions ancestrales : Inde, Japon, Polynésie, Amazonie, Orient`,
+  `des [soins minceur experts](${page("minceur")}), dont la madérothérapie, pour réharmoniser la silhouette`,
+  `un [hammam et un sauna japonais](${page("rituels", "Hammam et sauna japonais")}), de véritables espaces de déconnexion`,
+  `des [soins pour les enfants et les adolescents](${page("enfants-ados")})`,
+  `du [maquillage](${page("visage", "Maquillage")}) pour toutes les occasions`,
+  `des [épilations douces et précises](${page("epilations")}), l'[épilation définitive](${page("epilation-definitive")}) et le [photorajeunissement](${soinUrl(photorajeunissement)})`,
+];
+const produits = `Tous mes produits sont **naturels, biologiques et fabriqués en France**, choisis pour leur efficacité, leurs textures et leurs parfums, et pour les valeurs des marques qui les conçoivent.`;
+const promesse = [
+  `Pour moi, un soin n'est jamais un simple protocole : c'est **un moment d'écoute**, de détente et de rééquilibrage.`,
+  `Vous venez pour un soin. Vous repartez **l'esprit apaisé, le corps léger**, avec le sentiment d'avoir enfin pris du temps pour vous.`,
+];
 ---
 
 <Layout
   title="L'institut"
-  description={`${content.home.title} : Marine, esthéticienne et bio-esthéticienne, et son institut à Beautiran.`}
+  description={`${content.home.title}, institut intimiste à Beautiran : Marine, esthéticienne diplômée et bio-esthéticienne, vous accueille une personne à la fois.`}
   crumbs={[{ label: "L'institut" }]}
 >
-  <header class="page-head wrap split-head">
-    <div>
+  <header class="page-head wrap split-head institut-head">
+    <div class="institut-intro">
       <h1 class="title">L'institut <em>et Marine</em></h1>
-      <p class="lead">Bien plus qu'un institut… un lieu pour se retrouver.</p>
-      <p>
-        « Très tôt, j'ai été marquée par les personnes autour de moi qui, <strong>à force de donner aux autres</strong>, <strong
-          >s'oubliaient elles-mêmes</strong
-        >. C'est de cette prise de conscience qu'est né {content.home.title} : un espace pour <strong
-          >ralentir, respirer et se recentrer</strong
-        >.
-      </p>
-      <p>
-        <strong>Chaque personne est unique</strong>, chaque peau, chaque besoin l'est aussi. Avant chaque prestation, <strong
-          >un temps d'échange</strong
-        > permet d'<strong>adapter le soin avec justesse</strong>. Vous venez pour un soin ; vous repartez <strong
-          >apaisée, recentrée</strong
-        >. »
-      </p>
+      <p class="lead">{chapeau}</p>
+    </div>
+    <div class="split-img split-img-tall institut-photo">
+      <img src={imageUrlsLarge.PRES_marine} alt="Marine, fondatrice de Destination Spa" />
+    </div>
+    <div class="institut-lettre">
+      {lettre.map((p) => <p set:html={md(p)} />)}
+      <p>Les destinations que je vous propose :</p>
+      <ul class="institut-offre">
+        {offre.map((o) => <li set:html={md(o)} />)}
+      </ul>
+      <p set:html={md(produits)} />
+      <blockquote class="institut-promesse">
+        {promesse.map((p) => <p set:html={md(p)} />)}
+      </blockquote>
       <p class="signature">Marine</p>
       <ul class="facts">
         <li><Icon name="award" /> Esthéticienne diplômée & bio-esthéticienne</li>
         <li><Icon name="leaf" /> Produits naturels, bio et français</li>
         <li><Icon name="heart" /> Experte minceur & madérothérapie</li>
       </ul>
-    </div>
-    <div class="split-img split-img-tall">
-      <img src={imageUrlsLarge.PRES_marine} alt="Marine, fondatrice de Destination Spa" />
+      <div class="actions institut-actions">
+        <a href="/v5/reserver/" class="btn"><Icon name="calendar" /> Réserver un soin</a>
+        <a href="/v5/quiz/" class="btn btn-ghost"><Icon name="sparkles" /> Trouvez votre soin en 1 minute</a>
+      </div>
     </div>
   </header>
 

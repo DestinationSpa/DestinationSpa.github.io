@@ -2685,3 +2685,78 @@ a.board-row:focus-visible .board-go {
   font-weight: 600;
   color: var(--terra-deep);
 }
+
+/* Page L'institut : le mot de Marine. Sur téléphone : le titre, la photo, puis le texte. Sur ordinateur : le texte
+   à gauche, la photo à droite, qui reste visible pendant la lecture. */
+.institut-head {
+  align-items: start;
+}
+.institut-photo img {
+  max-height: 460px;
+}
+.institut-offre {
+  list-style: none;
+  margin: 0 0 18px;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.institut-offre li {
+  position: relative;
+  padding-left: 22px;
+}
+.institut-offre li::before {
+  content: "";
+  position: absolute;
+  left: 4px;
+  top: 0.62em;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--terra);
+}
+.institut-offre a {
+  color: var(--terra-deep);
+  font-weight: 500;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+.institut-promesse {
+  margin: 26px 0 6px;
+  padding: 4px 0 4px 18px;
+  border-left: 3px solid var(--terra);
+  font: italic 400 1.15rem/1.6 var(--slab);
+  color: var(--ink);
+}
+.institut-promesse p {
+  margin: 0 0 10px;
+}
+.institut-promesse p:last-child {
+  margin-bottom: 0;
+}
+@media (min-width: 900px) {
+  .institut-head {
+    grid-template-areas:
+      "intro photo"
+      "lettre photo";
+    grid-template-rows: auto 1fr;
+    row-gap: 4px;
+  }
+  .institut-intro {
+    grid-area: intro;
+  }
+  .institut-lettre {
+    grid-area: lettre;
+  }
+  .institut-photo {
+    grid-area: photo;
+    position: sticky;
+    top: 110px;
+  }
+  .institut-photo img {
+    max-height: none;
+  }
+}
+.institut-actions {
+  margin-top: 24px;
+}
