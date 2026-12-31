@@ -132,6 +132,16 @@ export const booking = {
   shop: `${bookingUrl}?pageAtStart=buy`,
 };
 
+/**
+ * Lien « Offrir ce soin » : le module carte cadeau de Kalendes, avec le soin déjà ajouté à la carte
+ * (« A la carte », voir le paramètre `cadeau` de src/pages/reserver/index.astro). Sans numéro Kalendes
+ * (soin non réservable en ligne), le module carte cadeau simplement.
+ */
+export function giftUrl(soin: Pick<Soin, "bookingUrl">): string {
+  const article = soin.bookingUrl && new URL(soin.bookingUrl, "https://spadestination.fr").searchParams.get("article");
+  return article ? `${booking.giftCards}&cadeau=${article}` : booking.giftCards;
+}
+
 // ---------------------------------------------------------------- contact et accès
 
 const contacts = content.infos.contacts;
@@ -307,7 +317,8 @@ export function jsonLd(
           "@type": "Offer",
           price: s.price,
           priceCurrency: "EUR",
-          itemOffered: { "@type": "Service", name: s.name, ...(s.summary && { description: plain(s.summary) }) },
+          // Une première ligne qui renvoie vers une variante (lien) ne décrit pas le soin : pas de description.
+          itemOffered: { "@type": "Service", name: s.name, ...(s.summary && !s.summary.includes("](") && { description: plain(s.summary) }) },
           ...(s.bookingUrl && { url: new URL(s.bookingUrl, siteUrl).href }),
         })),
       })),
@@ -366,7 +377,7 @@ export const faq: { question: string; answer: string }[] = [
   {
     question: "Quels produits utilisez-vous ?",
     answer:
-      `Des produits naturels et/ou biologiques, de fabrication française, sélectionnés pour leur efficacité et les engagements des marques : *Estime & Sens* pour les soins du visage bio et les produits, *1944 Paris* pour le maquillage et le vernis semi-permanent vegan. Nos cires d'épilation contiennent de la résine de pin et du beurre de karité. Les produits sont aussi en vente dans la [boutique en ligne](${booking.shop}), à retirer à l'institut.`,
+      `Des produits naturels et/ou biologiques, de fabrication française, sélectionnés pour leur efficacité et les engagements des marques : *Estime & Sens* pour les soins du visage bio et les produits, *Equatoria* pour les rituels et modelages du monde, *1944 Paris* pour le maquillage et le vernis semi-permanent vegan. Nos cires d'épilation contiennent de la résine de pin et du beurre de karité. Les produits sont aussi en vente dans la [boutique en ligne](${booking.shop}), à retirer à l'institut.`,
   },
   {
     question: "Mes soins seront-ils adaptés à ma peau ?",

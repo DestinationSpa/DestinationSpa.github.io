@@ -6,7 +6,7 @@
 // Les réponses sont gardées dans l'adresse (#r=detente.tensions.douceur.heure.aucune) : le bouton retour
 // du navigateur fonctionne, et un résultat peut se partager (lien).
 import { imageUrls } from "../../images";
-import { booking, contact, md } from "../../lib/site";
+import { booking, contact, giftUrl, md } from "../../lib/site";
 import Icon from "../../mockups/shared/Icon.astro";
 import Layout from "../../mockups/v5/Layout.astro";
 import Pass from "../../mockups/v5/Pass.astro";
@@ -17,6 +17,7 @@ import {
   quizQuestions,
   quizRecommend,
   shortDuration,
+  soinsDeSaison,
 } from "../../mockups/v5/data";
 
 // Textes partagés entre parcours, numérotés pour alléger la page.
@@ -33,11 +34,24 @@ const results = Object.fromEntries(
       r: textIndex(r.reason),
       n: r.notes.map(textIndex),
       g: r.gift ? 1 : 0,
+      ...(r.saison.length > 0 && { p: r.saison }),
     },
   ]),
 );
+// Les soins de saison du quiz, avec leurs dates : la page garde celui qui est disponible le jour de la visite.
+const saisons = soinsDeSaison.filter((s) => recommendations.some((r) => r.saison.includes(s.soin.key)));
+const saisonsJson = JSON.stringify(
+  Object.fromEntries(
+    saisons.map((s) => [
+      s.soin.key,
+      { from: s.from, until: s.until, note: `En ce moment, notre soin de saison : ${s.soin.name}. ${s.availability}` },
+    ]),
+  ),
+);
 // Chaque soin proposé, une fois : en grand (soin principal) et en petit (« Vous pourriez aussi aimer »).
-const soins = [...new Map(recommendations.flatMap((r) => r.soins).map((s) => [s.key, s])).values()];
+const soins = [
+  ...new Map([...recommendations.flatMap((r) => r.soins), ...saisons.map((s) => s.soin)].map((s) => [s.key, s])).values(),
+];
 const questionsJson = JSON.stringify(quizQuestions.map(({ id, when }) => ({ id, when })));
 ---
 
@@ -58,6 +72,7 @@ const questionsJson = JSON.stringify(quizQuestions.map(({ id, when }) => ({ id, 
     data-order={JSON.stringify(quizAnswerOrder)}
     data-results={JSON.stringify(results)}
     data-texts={JSON.stringify(texts)}
+    data-saisons={saisonsJson}
   >
     <noscript>
       <p class="card">
@@ -150,7 +165,7 @@ const questionsJson = JSON.stringify(quizQuestions.map(({ id, when }) => ({ id, 
     <div hidden data-pool>
       {
         soins.map((soin) => (
-          <div data-soin={soin.key}>
+          <div data-soin={soin.key} data-gift={giftUrl(soin)}>
             <div data-variant="main">
               <Pass
                 soin={soin}
@@ -200,6 +215,13 @@ const questionsJson = JSON.stringify(quizQuestions.map(({ id, when }) => ({ id, 
     s: string[];
     /** 1 pour offrir. */
     g: 0 | 1;
+    /** Soins de saison qui correspondent aux réponses, par ordre de préférence. */
+    p?: string[];
+  }
+  interface Saison {
+    from?: string;
+    until: string;
+    note: string;
   }
 
   const root = document.querySelector<HTMLElement>("[data-quiz]")!;
@@ -207,6 +229,17 @@ const questionsJson = JSON.stringify(quizQuestions.map(({ id, when }) => ({ id, 
   const order: string[] = JSON.parse(root.dataset.order!);
   const results: Record<string, Result> = JSON.parse(root.dataset.results!);
   const texts: string[] = JSON.parse(root.dataset.texts!);
+  const saisons: Record<string, Saison> = JSON.parse(root.dataset.saisons!);
+
+  /** Le soin de saison à mettre en avant : le premier qui correspond aux réponses et qui est disponible aujourd'hui. */
+  function soinDeSaison(found: Result): string | undefined {
+    const d = new Date();
+    const today = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    return found.p?.find((key) => {
+      const s = saisons[key];
+      return s && (!s.from || s.from <= today) && today <= s.until;
+    });
+  }
   const $ = <T extends HTMLElement = HTMLElement>(selector: string) => root.querySelector<T>(selector)!;
   const card = $("[data-questions-card]");
   const steps = [...root.querySelectorAll<HTMLFieldSetElement>("[data-step]")];
@@ -277,20 +310,25 @@ const questionsJson = JSON.stringify(quizQuestions.map(({ id, when }) => ({ id, 
     if (focus) step.querySelector<HTMLElement>("button")?.focus({ preventScroll: true });
   }
 
-  /** Copie d'un soin du réservoir ; pour offrir, le bouton mène à la carte cadeau. */
+  /** Copie d'un soin du réservoir ; pour offrir, le bouton mène à la carte cadeau, avec ce soin déjà choisi. */
   function soinCard(key: string, variant: "main" | "mini", gift: boolean) {
-    const el = pool.querySelector(`[data-soin="${key}"] [data-variant="${variant}"]`)!.firstElementChild!;
+    const soin = pool.querySelector<HTMLElement>(`[data-soin="${key}"]`)!;
+    const el = soin.querySelector(`[data-variant="${variant}"]`)!.firstElementChild!;
     const copy = el.cloneNode(true) as HTMLElement;
     if (gift) {
       const button = copy.querySelector<HTMLAnchorElement>("[data-pass-button]")!;
-      button.href = giftHref;
+      button.href = soin.dataset.gift ?? giftHref;
       button.replaceChildren(template(variant === "main" ? "gift-button-main" : "gift-button-mini").cloneNode(true));
     }
     return copy;
   }
 
   function showResult(found: Result, focus: boolean) {
-    const [first, ...others] = found.s;
+    // Le soin de saison passe en premier, ou en deuxième avec moins de 45 minutes ; trois soins au plus.
+    const saison = soinDeSaison(found);
+    const keys = [...found.s];
+    if (saison && !keys.includes(saison)) keys.splice(answers.temps === "court" ? 1 : 0, 0, saison);
+    const [first, ...others] = keys.slice(0, 3);
     const gift = found.g === 1;
 
     $("[data-result-title]").textContent = texts[found.t]!;
@@ -300,9 +338,9 @@ const questionsJson = JSON.stringify(quizQuestions.map(({ id, when }) => ({ id, 
     $("[data-complement]").replaceChildren(...others.map((key) => soinCard(key, "mini", gift)));
     $("[data-gift-note]").hidden = !gift;
     $("[data-notes]").replaceChildren(
-      ...found.n.map((i) => {
+      ...[...(saison ? [saisons[saison]!.note] : []), ...found.n.map((i) => texts[i]!)].map((text) => {
         const note = template("note-template").cloneNode(true) as DocumentFragment;
-        note.querySelector("p")!.textContent = texts[i]!;
+        note.querySelector("p")!.textContent = text;
         return note;
       }),
     );

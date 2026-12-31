@@ -2,26 +2,53 @@
 // Page de réservation (marque blanche Kalendes), avec les réglages de l'URL
 // ou DEFAULT_SETTINGS de src/kalendes.ts. Voir aussi /reserver/reglages/.
 //
-// Cette page n'utilise pas la feuille de style du site : sa remise à zéro
-// des styles (marges, listes, polices…) casserait l'affichage de Kalendes.
+// Aux couleurs, polices et logo du site (V5), mais sans sa feuille de style : sa remise à zéro
+// des styles (marges, listes, images…) casserait l'affichage de Kalendes. Voir src/styles/kalendes.css.
+import "@fontsource-variable/playfair-display";
+import "@fontsource-variable/jost";
 import "../../styles/kalendes.css";
+import { contact } from "../../lib/site";
+import Head from "../../mockups/shared/Head.astro";
+import Icon from "../../mockups/shared/Icon.astro";
+import Lotus from "../../mockups/shared/Lotus.astro";
 ---
 
 <!doctype html>
 <html lang="fr">
   <head>
-    <meta charset="utf-8" />
-    <meta name="robots" content="noindex" />
-    <title>Réservation - Destination Spa</title>
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <Head title="Réservation en ligne" themeColor="#fbf7f1" />
   </head>
-  <body class="kalendes-page">
-    <header class="kalendes-header">
-      <a href="/v5/" id="back-link">← Destination Spa</a>
-      <a id="settings-link" href="/reserver/reglages/">Réglages de test</a>
+  <body class="resa-page">
+    <header class="resa-header">
+      <a href="/v5/" class="resa-brand" aria-label="Destination Spa, accueil">
+        <Lotus size={34} />
+        <span>Destination <em>Spa</em></span>
+      </a>
+      <a href={contact.tel} class="resa-phone"><Icon name="phone" /> <span>{contact.phone}</span></a>
+      <a href="/v5/" id="back-link" class="resa-back"><Icon name="arrow-left" /> <span>Retour<span class="resa-long"> au site</span></span></a>
     </header>
-    <main class="kalendes-main">
-      <button id="popup-button" class="kalendes-open" hidden>Prendre rendez-vous</button>
+    <main class="resa-main">
+      <div class="resa-intro">
+        <h1 id="resa-title">Prendre rendez-vous</h1>
+        <p id="resa-lead">Choisissez votre soin, puis votre date et votre heure.</p>
+      </div>
+      <script is:inline>
+        // Le titre du module ouvert (carte cadeau, boutique), sans attendre le reste de la page.
+        (function () {
+          var titres = {
+            gift: ["Offrir une carte cadeau", "Un montant libre ou un soin, à offrir en quelques minutes."],
+            buy: ["Nos produits", "La boutique en ligne, à retirer à l'institut."],
+            buy_reserve: ["Nos produits et rendez-vous", "La boutique en ligne et la prise de rendez-vous."],
+          };
+          var t = titres[new URLSearchParams(location.search).get("pageAtStart")];
+          if (!t) return;
+          document.getElementById("resa-title").textContent = t[0];
+          document.getElementById("resa-lead").textContent = t[1];
+          document.title = t[0] + " · Destination Spa";
+        })();
+      </script>
+      <a id="settings-link" class="resa-test" href="/reserver/reglages/" hidden>Réglages de test</a>
+      <button id="popup-button" class="resa-open" hidden>Prendre rendez-vous</button>
       <div id="kalendes-widget-container"></div>
     </main>
 
@@ -35,11 +62,69 @@ import "../../styles/kalendes.css";
       // (identifiants dans Kalendes : Paramètres avancés > Promotions > Liens externes).
       const famille = params.get("famille");
       const article = params.get("article");
+      // Offrir une prestation : /reserver/?pageAtStart=gift&cadeau=2743089 (voir giftUrl dans src/lib/site.ts).
+      const cadeau = params.get("cadeau");
+
+      /**
+       * Attend qu'un élément de Kalendes apparaisse (15 secondes au plus). `relancer`, appelé à chaque essai :
+       * pour refaire un clic que Kalendes aurait annulé en finissant de s'installer (sur téléphone surtout).
+       */
+      async function attendre<T>(chercher: () => T | undefined, relancer?: () => void): Promise<T | undefined> {
+        for (let essai = 0, fin = Date.now() + 15_000; Date.now() < fin; essai++) {
+          const trouve = chercher();
+          if (trouve) return trouve;
+          if (essai % 4 === 0) relancer?.();
+          await new Promise((r) => setTimeout(r, 250));
+        }
+      }
+
+      /**
+       * Met la prestation dans la carte cadeau. Kalendes n'a pas de commande pour cela : on choisit
+       * « A la carte » dans le module carte cadeau, puis on clique sur « Ajouter » sur la ligne de la
+       * prestation, retrouvée par son numéro (dans les données AngularJS de Kalendes). Si Kalendes change
+       * sa page, rien ne casse : le module carte cadeau reste ouvert, et l'on choisit le soin soi-même.
+       */
+      async function offrir(id: string) {
+        const ng = (window as any).angular;
+        if (!ng) return;
+        // 1. « A la carte » (on reclique tant que la liste des prestations n'est pas affichée).
+        const onglet = (nom: RegExp) =>
+          [...document.querySelectorAll<HTMLElement>(".gift-card-options-name")].find((e) => nom.test(e.textContent ?? ""));
+        let listeAfficheeDepuis = 0;
+        const ligne = await attendre(() => {
+          const lignes = [...document.querySelectorAll<HTMLElement>("site-article-row")];
+          if (lignes.length && !listeAfficheeDepuis) listeAfficheeDepuis = Date.now();
+          const trouvee = lignes.find((r) => {
+            const scope = ng.element(r).isolateScope?.() ?? ng.element(r).scope?.();
+            return String((scope?.sarCtrl?.article ?? scope?.record)?._id) === id;
+          });
+          // Liste affichée depuis 2 s sans ce soin : il n'est pas proposé en carte cadeau dans Kalendes.
+          return trouvee ?? (listeAfficheeDepuis && Date.now() - listeAfficheeDepuis > 2000 ? "absent" : undefined);
+        }, () => onglet(/a la carte/i)?.click());
+        if (!ligne) return;
+        // Soin absent de la liste : retour à la carte « montant libre », comme sans soin choisi.
+        if (ligne === "absent") return onglet(/montant libre/i)?.click();
+        // 2. « Ajouter » sur la ligne du soin (absent s'il est déjà dans la carte, après un retour arrière).
+        // Le bouton disparaît quand le soin est ajouté : on ne reclique que s'il est encore là 2,5 s après,
+        // pour ne jamais ajouter le soin deux fois.
+        const ajouter = () =>
+          [...ligne.querySelectorAll<HTMLElement>("[ng-click]")].find((b) => /ajouter/i.test(b.textContent ?? ""));
+        for (let essai = 0; essai < 3 && ajouter(); essai++) {
+          ajouter()!.click();
+          for (let t = 0; t < 10 && ajouter(); t++) await new Promise((r) => setTimeout(r, 250));
+        }
+        // On remonte à « Votre sélection » et au bouton « Suivant ».
+        await new Promise((r) => setTimeout(r, 300));
+        scrollTo({ top: 0, behavior: "smooth" });
+      }
 
       if (settings.integration === "lien") location.replace(`https://${KALENDES_HOST}.kalendes.com`);
       if (settings.integration === "widget") location.replace(`/reserver/ancien-widget/${location.search}`);
 
-      document.querySelector<HTMLAnchorElement>("#settings-link")!.search = location.search;
+      // « Réglages de test » : seulement en venant de /reserver/reglages/ (pas pour les clientes).
+      const settingsLink = document.querySelector<HTMLAnchorElement>("#settings-link")!;
+      settingsLink.search = location.search;
+      settingsLink.hidden = !["integration", "displayMode", "buttons", "theme"].some((key) => params.has(key));
 
       // « ← Destination Spa » ramène à la page d'où vient le visiteur (la fiche du soin, le quiz…).
       const back = document.querySelector<HTMLAnchorElement>("#back-link")!;
@@ -56,6 +141,7 @@ import "../../styles/kalendes.css";
         isPopup: popup ? 1 : 0,
         onLoaded() {
           if (famille) kalendes.goTo("famille", famille);
+          if (cadeau && settings.pageAtStart === "gift") void offrir(cadeau);
           // Une prestation : on la met dans la sélection et on ouvre directement le choix de la date et de
           // l'heure (sinon Kalendes n'affiche que sa fiche, par-dessus toute la liste des soins).
           if (article) {

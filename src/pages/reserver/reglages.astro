@@ -2,6 +2,8 @@
 // Page de test : choisir les réglages Kalendes avant d'afficher /reserver/.
 // Les choix proposés viennent de CHOICES dans src/kalendes.ts.
 import { CHOICES, DEFAULT_SETTINGS } from "../../kalendes";
+import "@fontsource-variable/playfair-display";
+import "@fontsource-variable/jost";
 import "../../styles/kalendes.css";
 
 const isDefault = (key: string, value: string) => {
@@ -18,11 +20,11 @@ const isDefault = (key: string, value: string) => {
     <title>Réglages de la réservation - Destination Spa</title>
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   </head>
-  <body class="kalendes-page">
-    <header class="kalendes-header">
-      <a href="/home/">← Destination Spa</a>
+  <body class="resa-page">
+    <header class="resa-header">
+      <a href="/v5/">← Destination Spa</a>
     </header>
-    <main class="kalendes-main settings">
+    <main class="resa-main settings">
       <h1>Réservation en ligne : réglages de test</h1>
       <p>
         Choisissez une combinaison puis affichez le rendu. Rien n'est modifié dans le compte Kalendes : ces
@@ -61,7 +63,7 @@ const isDefault = (key: string, value: string) => {
           <label>Prestation n° <input type="text" name="article" inputmode="numeric" /></label>
         </fieldset>
 
-        <button type="submit" class="kalendes-open">Voir le rendu</button>
+        <button type="submit" class="resa-open">Voir le rendu</button>
       </form>
 
       <h2>Pour en faire le réglage par défaut</h2>

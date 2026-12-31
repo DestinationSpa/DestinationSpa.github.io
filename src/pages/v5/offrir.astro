@@ -2,7 +2,7 @@
 // V5 : « Offrir un soin » — le billet cadeau, comment ça marche, et quatre idées côte à côte
 // qui changent chacune à leur tour, comme les affiches d'un cinéma (voir giftIdeas dans data.ts).
 // Le déroulé (montant libre ou soin, envoi par e-mail) suit le module Kalendes ; relu par Marine (décembre 2026).
-import { booking, contact, content } from "../../lib/site";
+import { booking, contact, content, giftUrl } from "../../lib/site";
 import Icon from "../../mockups/shared/Icon.astro";
 import Lotus from "../../mockups/shared/Lotus.astro";
 import Layout from "../../mockups/v5/Layout.astro";
@@ -103,7 +103,7 @@ const steps = [
                   aria-hidden={j === 0 ? undefined : "true"}
                   inert={j !== 0}
                 >
-                  <Pass soin={soin} showDestination action={{ href: booking.giftCards, label: "Offrir" }} />
+                  <Pass soin={soin} showDestination action={{ href: giftUrl(soin), label: "Offrir" }} />
                 </div>
               ))}
             </div>

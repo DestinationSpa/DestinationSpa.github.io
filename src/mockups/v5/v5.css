@@ -1194,6 +1194,14 @@ a.board-row:focus-visible .board-go {
   margin: 10px 0 0;
   color: var(--ink-soft);
 }
+.pass-text a,
+.pass-more p a {
+  color: var(--terra-deep);
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  white-space: nowrap;
+}
 .pass-more code,
 .pass-text code {
   font: 500 0.85rem/1 var(--sans);

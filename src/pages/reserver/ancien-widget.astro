@@ -2,6 +2,8 @@
 // Ancien widget Kalendes : une fenêtre flottante par-dessus la page.
 // Documentation : https://www.kalendes.com/widget/exemples
 // On y arrive via /reserver/?integration=widget ou la page /reserver/reglages/.
+import "@fontsource-variable/playfair-display";
+import "@fontsource-variable/jost";
 import "../../styles/kalendes.css";
 ---
 
@@ -13,13 +15,13 @@ import "../../styles/kalendes.css";
     <title>Réservation - Destination Spa</title>
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   </head>
-  <body class="kalendes-page">
-    <header class="kalendes-header">
-      <a href="/home/">← Destination Spa</a>
+  <body class="resa-page">
+    <header class="resa-header">
+      <a href="/v5/">← Destination Spa</a>
       <a id="settings-link" href="/reserver/reglages/">Réglages de test</a>
     </header>
-    <main class="kalendes-main">
-      <button id="open-button" class="kalendes-open">Prendre rendez-vous</button>
+    <main class="resa-main">
+      <button id="open-button" class="resa-open">Prendre rendez-vous</button>
       <div id="kalendes-widget-container"></div>
     </main>
 

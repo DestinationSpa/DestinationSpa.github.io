@@ -1,101 +1,187 @@
 /*
- * Pages /reserver/ et /reserver/reglages/
+ * Pages /reserver/ (prise de rendez-vous, carte cadeau, boutique) et /reserver/reglages/
  *
- * Volontairement indépendant de style.css : sa remise à zéro globale
- * (marges, listes, polices…) casserait l'affichage du module Kalendes.
+ * Aux couleurs et polices du site (V5), mais volontairement indépendant de sa feuille de style :
+ * sa remise à zéro globale (marges, listes, images…) casserait l'affichage du module Kalendes.
  * Tout est donc limité aux classes de ces pages.
  */
 
-@font-face {
-  font-family: main;
-  font-display: swap;
-  src: url("/fonts/fengardoneue_regular-webfont.woff") format("woff");
-}
-
-.kalendes-page {
-  --clair: rgb(255, 255, 240);
-  --clair-2: rgb(255, 255, 230);
-  --dore: rgb(230, 185, 90);
-  --dore-clair: rgb(248, 230, 180);
-  --brun: rgb(60, 30, 0);
-  --brun-2: rgb(100, 50, 8);
-  --bouton: rgb(130, 65, 14);
-  --bouton-survol: rgb(200, 100, 28);
+.resa-page {
+  /* Charte de l'institut, comme src/mockups/v5/v5.css */
+  --terra: #ca9178;
+  --terra-btn: #a96a52;
+  --terra-deep: #8e5540;
+  --rose-pale: #f4e3d9;
+  --ivory: #fbf7f1;
+  --paper: #fffcf7;
+  --cream: #f6eee4;
+  --line: #e0d0bf;
+  --ink: #45332b;
+  --ink-soft: #6c5549;
+  --serif: "Playfair Display Variable", Georgia, serif;
+  --sans: "Jost Variable", system-ui, sans-serif;
 
   margin: 0;
-  background-color: var(--clair);
-  color: var(--brun);
+  background-color: var(--ivory);
+  color: var(--ink);
+  font: 400 1.0625rem/1.6 var(--sans);
+  -webkit-font-smoothing: antialiased;
 }
 
-.kalendes-header {
+/* ─── En-tête : le logo, le téléphone, le retour au site ────────────────── */
+
+.resa-header {
   display: flex;
+  flex-wrap: wrap;
+  align-items: center;
   justify-content: space-between;
-  padding: 0.4cm 0.6cm;
-  background-color: var(--clair-2);
-  box-shadow: 0 0 1cm var(--dore-clair);
-  font-family: main, sans-serif;
-  font-size: 120%;
+  gap: 8px 20px;
+  min-height: 68px;
+  padding: 8px max(18px, (100% - 1180px) / 2);
+  background-color: var(--ivory);
+  border-bottom: 1px solid var(--line);
 }
-
-.kalendes-header a {
-  color: var(--brun-2);
+.resa-header a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--terra-deep);
   text-decoration: none;
-  border-bottom: 3px solid transparent;
+}
+.resa-header a:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+/* Kalendes a sa propre classe « .icon » (un rond gris de 50 px) : on la neutralise pour nos icônes. */
+.resa-header svg {
+  flex: none;
+  width: 1.15em !important;
+  height: 1.15em !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+}
+.resa-header .resa-brand svg {
+  width: 34px !important;
+  height: auto !important;
 }
 
-.kalendes-header a:hover {
-  border-bottom-color: var(--dore);
+.resa-brand {
+  margin-right: auto;
+  font: 400 1.4rem/1 var(--serif);
+  white-space: nowrap;
+}
+.resa-header .resa-brand {
+  color: var(--ink);
+}
+.resa-header .resa-brand:hover {
+  text-decoration: none;
+}
+.resa-brand em {
+  color: var(--terra-deep);
+}
+.resa-brand svg {
+  color: var(--terra);
 }
 
-.kalendes-main {
+.resa-header .resa-back {
+  min-height: 44px;
+  padding: 6px 18px;
+  border: 2px solid var(--terra);
+  border-radius: 999px;
+  font-weight: 500;
+}
+.resa-header .resa-back:hover {
+  background-color: var(--rose-pale);
+  border-color: var(--terra-deep);
+  text-decoration: none;
+}
+
+/* Sur téléphone : le logo et le retour sur une seule ligne (le numéro reste en bas de page). */
+@media (max-width: 560px) {
+  .resa-header .resa-phone {
+    display: none;
+  }
+  .resa-brand {
+    font-size: 1.2rem;
+  }
+  .resa-header .resa-back {
+    padding-inline: 14px;
+  }
+  .resa-long {
+    display: none;
+  }
+}
+
+/* ─── Contenu ───────────────────────────────────────────────────────────── */
+
+.resa-main {
   max-width: 1200px;
   margin: 0 auto;
-  padding: 0.6cm;
+  padding: 0 18px 40px;
 }
 
-.kalendes-open {
-  font-family: main, sans-serif;
-  font-size: 120%;
-  font-weight: bold;
-  text-transform: uppercase;
-  padding: 10px 20px;
-  border: none;
-  border-radius: 0.6cm;
-  color: var(--clair);
-  background-color: var(--bouton);
+.resa-intro {
+  padding: 22px 0 14px;
+  text-align: center;
+}
+.resa-intro h1 {
+  margin: 0;
+  font: 400 clamp(1.7rem, 5vw, 2.3rem)/1.15 var(--serif);
+  color: var(--ink);
+}
+.resa-intro p {
+  margin: 6px 0 0;
+  color: var(--ink-soft);
+}
+
+.resa-test:not([hidden]) {
+  display: block;
+  margin-bottom: 10px;
+  text-align: right;
+  color: var(--terra-deep);
+}
+
+.resa-open {
+  font: 500 1.06rem/1.15 var(--sans);
+  min-height: 52px;
+  padding: 12px 24px;
+  border: 2px solid var(--terra-btn);
+  border-radius: 999px;
+  color: var(--ivory);
+  background-color: var(--terra-btn);
   cursor: pointer;
 }
-
-.kalendes-open:hover {
-  background-color: var(--bouton-survol);
+.resa-open:hover {
+  background-color: var(--terra-deep);
+  border-color: var(--terra-deep);
 }
 
 /* ─── Page de réglages ──────────────────────────────────────────────────── */
 
 .settings {
   max-width: 760px;
-  font-family: main, sans-serif;
-  font-size: 115%;
 }
 
 .settings h1,
 .settings h2 {
-  text-transform: uppercase;
-  color: var(--brun-2);
+  font-family: var(--serif);
+  font-weight: 400;
+  color: var(--ink);
 }
 
 .settings fieldset {
   margin: 0 0 0.5cm;
   padding: 0.3cm 0.5cm;
-  border: 2px solid var(--dore-clair);
-  border-radius: 0.4cm;
-  background-color: var(--clair-2);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background-color: var(--paper);
 }
 
 .settings legend {
   padding: 0 0.2cm;
-  font-weight: bold;
-  text-transform: uppercase;
+  font-weight: 600;
 }
 
 .settings label {
@@ -107,7 +193,7 @@
 .settings .help {
   margin: 0.1cm 0 0.2cm;
   font-size: 90%;
-  color: var(--brun-2);
+  color: var(--ink-soft);
 }
 
 .settings .default {
@@ -115,48 +201,61 @@
   padding: 1px 6px;
   border-radius: 5px;
   font-size: 80%;
-  background-color: var(--dore-clair);
+  background-color: var(--rose-pale);
 }
 
 .settings pre {
   padding: 0.4cm;
-  border-radius: 0.3cm;
-  background-color: var(--dore-clair);
+  border-radius: 10px;
+  background-color: var(--cream);
   overflow-x: auto;
 }
 
 /* ─── Kalendes aux couleurs du site (réglage « theme: site ») ───────────── */
-/* Classes données par la documentation Kalendes (marque blanche). */
+/* Classes relevées dans le module Kalendes (marque blanche). */
 
+/* Le texte en Jost, comme le site ; pas les icônes (police « Material Icons »). */
+.theme-site #kalendes-widget-container :not(md-icon, .material-icons, i, [class*="icon"]) {
+  font-family: var(--sans) !important;
+}
 .theme-site .kalendes-button {
-  background-color: var(--bouton) !important;
-  color: var(--clair) !important;
+  background-color: var(--terra-btn) !important;
+  color: var(--ivory) !important;
+  border-radius: 999px !important;
+}
+.theme-site .kalendes-button:hover {
+  background-color: var(--terra-deep) !important;
 }
 .theme-site .kalendes-button.bordered.primary.bg-white {
-  color: var(--bouton) !important;
-  border-color: var(--bouton) !important;
-  background-color: var(--clair) !important;
+  color: var(--terra-deep) !important;
+  border-color: var(--terra) !important;
+  background-color: var(--paper) !important;
 }
 .theme-site .root-item,
 .theme-site .sous-titre {
-  color: var(--bouton) !important;
+  color: var(--terra-deep) !important;
+}
+.theme-site .categorie-h1 {
+  color: var(--ink) !important;
 }
 .theme-site .booking-famille-box-libelle,
 .theme-site .gift-card-options-bottom,
 .theme-site #gift-card-footer {
-  background-color: var(--bouton) !important;
+  background-color: var(--terra-btn) !important;
 }
 .theme-site .header-number {
-  border-color: var(--bouton) !important;
-  color: var(--bouton) !important;
+  border-color: var(--terra-deep) !important;
+  color: var(--terra-deep) !important;
 }
 .theme-site #site-category-row {
-  border-color: var(--bouton) !important;
+  border-color: var(--terra) !important;
 }
+/* Recherche sur téléphone : texte clair sur fond terracotta, comme les boutons. */
 .theme-site #site-search-bar-mobile,
 .theme-site #site-search-bar-mobile .mobile-search-input input {
-  background-color: var(--clair-2) !important;
+  background-color: var(--terra-btn) !important;
+  color: var(--ivory) !important;
 }
 .theme-site #site-search-bar-mobile md-icon {
-  color: var(--bouton) !important;
+  color: var(--ivory) !important;
 }

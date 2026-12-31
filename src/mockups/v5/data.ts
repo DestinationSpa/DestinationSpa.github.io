@@ -2,7 +2,7 @@
 // un tableau des départs et des cartes d'embarquement, et le quiz « quel soin pour moi ».
 //
 // Les destinations reprennent les catégories (et sous-catégories) de la réservation
-// Kalendes, dans le même ordre, relevées le 6 décembre 2026.
+// Kalendes, dans le même ordre, relevées le 31 décembre 2026.
 // Les durées, prix, descriptions et liens de réservation viennent toujours de content.ts.
 //
 // Phrases d'accroche, textes des marques et questions du quiz : rédigés pour le site, relus par Marine (décembre 2026).
@@ -98,9 +98,9 @@ const config: Config[] = [
     introFrom: [100],
     groups: [
       { title: "Rides et fermeté", keys: ["100-50", "100-225", "100-420"] },
-      { title: "Teint terne", keys: ["100-440", "100-480"] },
       { title: "Taches et grain de peau", keys: ["100-430", "100-470"] },
       { title: "Hydratation et apaisement", keys: ["100-410"] },
+      { title: "Teint terne", keys: ["100-440", "100-480"] },
       { title: "Femmes enceintes", keys: ["100-450"] },
       { title: "Soin visage homme", keys: ["100-460"] },
       { title: "Cures de 6 soins", keys: ["100-425", "100-435"] },
@@ -113,10 +113,10 @@ const config: Config[] = [
     board: "REGARD",
     phrase: "Cils, sourcils et maquillage 1944 Paris, pour toutes les occasions.",
     image: "regard-et-maquillage",
-    introFrom: [260, 270],
+    introFrom: [270, 260],
     groups: [
-      { title: "Beauté du regard", keys: ["260-150", "260-200", "260-250", "260-100"] },
       { title: "Maquillage", keys: ["270-100", "270-150", "270-200", "270-250"] },
+      { title: "Beauté du regard", keys: ["260-150", "260-200", "260-250", "260-100"] },
     ],
   },
   // Le Passeport d'abord, puis du plus cher au moins cher ; les modelages d'une heure,
@@ -384,9 +384,9 @@ export const valeurs = [
 
 export type ReviewSource = "google" | "kalendes";
 
-/** Notes publiées, relevées le 6 décembre 2026. */
+/** Notes publiées, relevées le 31 décembre 2026. */
 export const notes: { source: ReviewSource; name: string; note: number; count: number; url: string }[] = [
-  { source: "google", name: "Google", note: 4.9, count: 99, url: maps.reviews },
+  { source: "google", name: "Google", note: 4.9, count: 100, url: maps.reviews },
   { source: "kalendes", name: "Kalendes", note: 4.8, count: 13, url: KALENDES_PUBLIC_URL },
 ];
 
@@ -519,6 +519,14 @@ export const socialLinks = reseaux.flatMap((r) => {
 // - l'âge de l'enfant est demandé dans la question 5 (dès 6 ans / dès 12 ans) ;
 // - « Un soin court et efficace » dispense de la question sur le temps.
 // Q4 (le temps) change seulement l'ordre des deux soins ; Q5 (enceinte, homme, enfant) passe avant le tableau.
+// Réponses de Marine du 31 décembre 2026 :
+// - le quiz reste sur le bien-être (pas d'épilation, de regard ni de mains et pieds) ;
+// - les soins de saison sont mis en avant quand ils correspondent aux réponses, pendant leurs dates (saisonQuiz) ;
+// - pas de soin minceur ni de soin de saison en cadeau (pas de choix « se sentir mieux dans son corps » pour offrir) ;
+// - « Des imperfections » pour la peau : Soin Bio Expert, Soin drainant TLB, voire Dermo Soin Perfecteur ;
+// - le temps : après les soins qui tiennent dans le temps choisi, plutôt un soin un peu plus long qu'un très long ;
+// - pas de question sur le budget ni sur les contre-indications (elles sont dans la description des soins),
+//   et pas de sixième question (la pression du massage) : cinq, c'est déjà beaucoup.
 
 export type QuizAnswer = "envie" | "plaisir" | "besoin" | "ambiance" | "temps" | "precision";
 export type QuizAnswers = Partial<Record<QuizAnswer, string>>;
@@ -550,27 +558,38 @@ const temps: QuizQuestion["options"] = [
 const pourSoi = ["detente", "peau", "corps"];
 const pourOffrir = (plaisir: string) => ({ envie: ["offrir"], plaisir: [plaisir] });
 
-/** Les questions 2 et 3 de chaque parcours, pour soi (« vous ») ou pour offrir (« lui », « sa peau »). */
+/**
+ * Les questions 2 et 3 de chaque parcours, pour soi (« vous ») et, si `gift` est donné, pour offrir
+ * (« lui », « sa peau »).
+ */
 function parcours(
   branch: string,
   self: { besoin: string; ambiance: string },
-  gift: { besoin: string; ambiance: string },
+  gift: { besoin: string; ambiance: string; besoins: QuizQuestion["options"] } | undefined,
   besoin: QuizQuestion["options"],
   ambiance: QuizQuestion["options"],
-  besoinGift: QuizQuestion["options"] = besoin,
 ): QuizQuestion[] {
   return [
     { id: "besoin", title: self.besoin, when: { envie: [branch] }, options: besoin },
-    { id: "besoin", title: gift.besoin, when: pourOffrir(branch), options: besoinGift },
+    ...(gift ? [{ id: "besoin" as const, title: gift.besoin, when: pourOffrir(branch), options: gift.besoins }] : []),
     { id: "ambiance", title: self.ambiance, when: { envie: [branch] }, options: ambiance },
-    { id: "ambiance", title: gift.ambiance, when: pourOffrir(branch), options: ambiance },
+    ...(gift ? [{ id: "ambiance" as const, title: gift.ambiance, when: pourOffrir(branch), options: ambiance }] : []),
   ];
 }
 
-const besoinCorps = (detox: string): QuizQuestion["options"] => [
-  { value: "jambes", label: "Des jambes lourdes", hint: "De la rétention d'eau" },
-  { value: "remodeler", label: "Remodeler le ventre ou les jambes" },
-  { value: "detox", label: detox, hint: "Retrouver de l'énergie" },
+const besoinDetente: QuizQuestion["options"] = [
+  { value: "stress", label: "Le stress et la charge mentale" },
+  { value: "tensions", label: "Les tensions", hint: "Nuque, épaules, dos" },
+  { value: "fatigue", label: "La fatigue", hint: "Le besoin de couper avec le quotidien" },
+];
+
+// Les besoins de la catégorie « Soins visage » de Kalendes, et les imperfections (Marine, 31/12/2026).
+const besoinPeau: QuizQuestion["options"] = [
+  { value: "fermete", label: "Rides et fermeté", hint: "Traits relâchés, signes de l'âge" },
+  { value: "eclat", label: "Teint terne", hint: "Fatigué, en manque d'éclat" },
+  { value: "taches", label: "Taches et grain de peau", hint: "Pour une peau plus lisse et unifiée" },
+  { value: "apaise", label: "Hydratation et apaisement", hint: "Peau sèche, sensible ou réactive" },
+  { value: "imperfections", label: "Des imperfections", hint: "Boutons, points noirs, pores dilatés" },
 ];
 
 export const quizQuestions: QuizQuestion[] = [
@@ -592,7 +611,8 @@ export const quizQuestions: QuizQuestion[] = [
     options: [
       { value: "detente", label: "Se détendre et souffler" },
       { value: "peau", label: "Prendre soin de sa peau" },
-      { value: "corps", label: "Se sentir mieux dans son corps" },
+      // Pas de « se sentir mieux dans son corps » : ce parcours mène aux soins minceur, et un soin minceur
+      // ne doit pas être imposé à la personne qui reçoit le cadeau (Marine, 31/12/2026).
     ],
   },
 
@@ -600,12 +620,12 @@ export const quizQuestions: QuizQuestion[] = [
   ...parcours(
     "detente",
     { besoin: "Qu'est-ce qui pèse le plus en ce moment ?", ambiance: "Quelle ambiance vous attire ?" },
-    { besoin: "Qu'est-ce qui lui pèse le plus en ce moment ?", ambiance: "Quelle ambiance lui plairait ?" },
-    [
-      { value: "stress", label: "Le stress et la charge mentale" },
-      { value: "tensions", label: "Les tensions", hint: "Nuque, épaules, dos" },
-      { value: "fatigue", label: "La fatigue", hint: "Le besoin de couper avec le quotidien" },
-    ],
+    {
+      besoin: "Qu'est-ce qui lui pèse le plus en ce moment ?",
+      ambiance: "Quelle ambiance lui plairait ?",
+      besoins: besoinDetente,
+    },
+    besoinDetente,
     ambianceVoyage,
   ),
 
@@ -613,14 +633,9 @@ export const quizQuestions: QuizQuestion[] = [
   ...parcours(
     "peau",
     { besoin: "Comment décririez-vous votre peau en ce moment ?", ambiance: "Qu'attendez-vous de ce soin ?" },
-    { besoin: "Comment décririez-vous sa peau ?", ambiance: "Qu'aimeriez-vous lui offrir ?" },
-    // Les besoins de la catégorie « Soins visage » de Kalendes.
-    [
-      { value: "fermete", label: "Rides et fermeté", hint: "Traits relâchés, signes de l'âge" },
-      { value: "eclat", label: "Teint terne", hint: "Fatigué, en manque d'éclat" },
-      { value: "taches", label: "Taches et grain de peau", hint: "Pour une peau plus lisse et unifiée" },
-      { value: "apaise", label: "Hydratation et apaisement", hint: "Peau sèche, sensible ou réactive" },
-    ],
+    // Les imperfections aussi pour un cadeau : le Soin Bio Expert ne les cite pas en particulier (Marine, 31/12/2026).
+    { besoin: "Comment décririez-vous sa peau ?", ambiance: "Qu'aimeriez-vous lui offrir ?", besoins: besoinPeau },
+    besoinPeau,
     [
       { value: "resultat", label: "Un résultat visible" },
       { value: "relaxation", label: "Un vrai moment de relaxation" },
@@ -628,18 +643,21 @@ export const quizQuestions: QuizQuestion[] = [
     ],
   ),
 
-  // Parcours C : le corps
+  // Parcours C : le corps (pour soi seulement)
   ...parcours(
     "corps",
     { besoin: "Quel est votre besoin principal ?", ambiance: "Quelle approche préférez-vous ?" },
-    { besoin: "Quel serait son besoin principal ?", ambiance: "Quelle approche lui plairait ?" },
-    besoinCorps("Me détoxifier"),
+    undefined,
+    [
+      { value: "jambes", label: "Des jambes lourdes", hint: "De la rétention d'eau" },
+      { value: "remodeler", label: "Remodeler le ventre ou les jambes" },
+      { value: "detox", label: "Me détoxifier", hint: "Retrouver de l'énergie" },
+    ],
     [
       { value: "modelage", label: "Un modelage", hint: "Un travail manuel" },
       { value: "chaleur", label: "De la chaleur", hint: "Sauna, hammam" },
       { value: "seances", label: "Un accompagnement sur plusieurs séances" },
     ],
-    besoinCorps("Se détoxifier"),
   ),
 
   // Question 4 : pas pour un cadeau, ni après « un soin court et efficace », ni pour le hammam à partager.
@@ -697,14 +715,21 @@ const eclatCourt = "Le Rituel Éclat Coréen, en 30 minutes, apporte un coup d'�
  * pour « environ 1 heure », chaque rituel de plus d'1 h devient son modelage, sauf le Rite du Hammam en détox
  * ou en chaleur ; `fixe` : l'ordre ne change pas avec la durée.
  * - Chaleur : la Célébration Japonaise (enveloppement au beurre de karité chauffé, apprécié des hommes comme des femmes) ;
- * - Peau : les besoins et les soins de la catégorie « Soins visage » de Kalendes ;
+ * - Stress et évasion : le Modelage Oriental, qui commence par les jambes (tous les autres par le dos), ce qui laisse
+ *   à l'esprit le temps de se relâcher ; plus appuyé que le polynésien, moins enveloppant (Marine, 31/12/2026) ;
+ * - Tensions (nuque, épaules, dos) : d'abord les soins du dos (Escale bien-être, Célébration Japonaise) et les
+ *   massages appuyés (bambou) ; en douceur, les soins doux (Head Spa, polynésien) ;
+ * - Peau : les besoins et les soins de la catégorie « Soins visage » de Kalendes, et les imperfections ;
  * - Corps : pas de bilan minceur ; Soin Jambes Légères pour les jambes lourdes ; Madérothérapie et
  *   Bioslimming Active Wrap en priorité pour remodeler ; détox et modelage : D-TOX puis Rite du Hammam ;
  * - « Abonnement sauna 12 séances » et « Passeport » : cités dans une note (ils ne se réservent pas en ligne).
  */
-const quizTable: Record<string, { soins: string[]; long?: string[]; fixe?: boolean; note?: string }> = {
+const quizTable: Record<
+  string,
+  { soins: string[]; long?: string[]; fixe?: boolean; note?: string; /** Ajouter eclatCourt à la note. */ coreen?: boolean }
+> = {
   // A : détente
-  "stress/evasion": { soins: ["200-100", "120-50", "200-250"], long: ["150-150", "200-100", "120-50"] },
+  "stress/evasion": { soins: ["200-100", "120-50", "200-200"], long: ["150-150", "200-100", "120-50"] },
   "stress/douceur": { soins: ["120-50", "200-150", "200-350"], long: ["150-200", "120-50", "200-100"] },
   "stress/chaleur": { soins: ["150-270", "150-260", "150-100"], long: ["150-100", "150-270", "150-260"] },
   "tensions/evasion": { soins: ["150-260", "200-350", "200-300"], long: ["150-250", "150-260", "200-100"] },
@@ -718,7 +743,8 @@ const quizTable: Record<string, { soins: string[]; long?: string[]; fixe?: boole
   "fermete/relaxation": { soins: ["100-50", "100-225", "100-420"] },
   "fermete/court": {
     soins: ["100-225", "100-480", "100-440"],
-    note: `Les soins rides et fermeté demandent un peu de temps : le plus court dure 1 h. ${eclatCourt}`,
+    note: "Les soins rides et fermeté demandent un peu de temps : le plus court dure 1 h.",
+    coreen: true,
   },
   "eclat/resultat": { soins: ["100-440", "100-480", "100-430"] },
   "eclat/relaxation": { soins: ["100-440", "100-50", "100-480"] },
@@ -730,8 +756,13 @@ const quizTable: Record<string, { soins: string[]; long?: string[]; fixe?: boole
   "apaise/relaxation": { soins: ["100-410", "200-400", "100-50"] },
   "apaise/court": {
     soins: ["100-410", "100-480", "200-400"],
-    note: `Le soin hydratation et apaisement dure 1 h 15. ${eclatCourt}`,
+    note: "Le soin hydratation et apaisement dure 1 h 15.",
+    coreen: true,
   },
+  // Imperfections : Soin Bio Expert, Soin drainant TLB, voire Dermo Soin Perfecteur (Marine, 31/12/2026).
+  "imperfections/resultat": { soins: ["100-410", "100-440", "100-430"] },
+  "imperfections/relaxation": { soins: ["100-410", "100-440", "100-430"] },
+  "imperfections/court": { soins: ["100-440", "100-410", "100-430"] },
   // C : le corps
   "jambes/modelage": { soins: ["220-250", "220-300", "220-200"], fixe: true },
   "jambes/chaleur": { soins: ["220-200", "220-250", "220-300"], fixe: true },
@@ -753,6 +784,7 @@ const quizMotifs: Record<string, string> = {
   eclat: "un teint terne, en manque d'éclat",
   taches: "des taches et un grain de peau irrégulier",
   apaise: "une peau qui a besoin d'hydratation et d'apaisement",
+  imperfections: "une peau à imperfections",
   jambes: "jambes légères",
   remodeler: "remodelage",
   detox: "détox et d'énergie",
@@ -783,19 +815,65 @@ export interface QuizRecommendation {
   notes: string[];
   /** Pour offrir : les boutons mènent à la carte cadeau. */
   gift: boolean;
+  /**
+   * Soins de saison qui correspondent aux réponses, par ordre de préférence. La page garde le premier qui est
+   * disponible le jour de la visite et le met en avant (voir saisonQuiz et quiz.astro).
+   */
+  saison: string[];
 }
 
 const minutesOf = (key: string) => byKey(key).minutes ?? 0;
 
-/** Question 4 : les deux soins restent, seul l'ordre change (à égalité, le soin principal reste devant). */
+/**
+ * Question 4 : les soins restent, seul l'ordre change (à égalité, le soin principal reste devant).
+ * Après les soins qui tiennent dans le temps choisi, plutôt un soin un peu plus long qu'un plus court
+ * (Marine, 31/12/2026) : pour « environ 1 heure », les soins de 45 min à 1 h 15, puis les plus longs, puis les plus courts.
+ */
 function orderByTime(keys: string[], time: string | undefined): string[] {
-  const distance: Record<string, (minutes: number) => number> = {
+  const rang: Record<string, (minutes: number) => number> = {
     court: (m) => m,
-    heure: (m) => Math.abs(m - 60),
+    heure: (m) => (m >= 45 && m <= 75 ? 0 : m > 75 ? m : 1000 - m),
     long: (m) => -m,
   };
-  const by = time ? distance[time] : undefined;
+  const by = time ? rang[time] : undefined;
   return by ? [...keys].sort((a, b) => by(minutesOf(a)) - by(minutesOf(b))) : keys;
+}
+
+/**
+ * Moins de 45 minutes, parcours détente : un soin court qui va avec les réponses, s'il n'y en a pas déjà un.
+ * Chaleur : le sauna japonais ; tensions ou évasion : l'Escale bien-être (le dos) ; sinon le massage indien du visage.
+ */
+function soinCourt(besoin: string | undefined, ambiance: string | undefined): string {
+  if (ambiance === "chaleur") return "150-270";
+  if (besoin === "tensions" || ambiance === "evasion") return "200-350";
+  return "200-400";
+}
+
+/**
+ * Soins que Kalendes ne propose pas en carte cadeau (relevé du 31 décembre 2026) : le quiz ne les suggère pas pour
+ * offrir. Les soins minceur ne s'offrent pas, par choix de Marine ; le sauna enfants et le rituel coréen : à voir.
+ */
+const nonOffrables = new Set(["220-150", "220-200", "220-250", "250-300", "100-480"]);
+
+/**
+ * Soins de saison dans le quiz (Marine, 31/12/2026) : parcours détente, pour soi, quand l'ambiance (ou le besoin)
+ * choisie leur correspond. Ils ne sont proposés que pendant leurs dates (soinsDeSaison, vérifiées le jour de la
+ * visite). Pas pour un cadeau : les soins de saison ne sont pas proposés en carte cadeau (Marine, 31/12/2026).
+ * Un nouveau soin de saison doit être ajouté ici (et à soinsDeSaison) pour entrer dans le quiz.
+ */
+const saisonQuiz: Record<string, { ambiances: string[]; besoins: string[] }> = {
+  // Escale Chocolat Chaud : enveloppement auto-chauffant et huile au chocolat noir chauffée ; le dos.
+  "50-50": { ambiances: ["chaleur"], besoins: ["tensions"] },
+  // Massage Créole : nectar créole (coco, vanille), mains et coquillages chauds ; le dos et l'arrière des jambes.
+  "50-100": { ambiances: ["evasion", "chaleur"], besoins: ["tensions"] },
+};
+
+/** Les soins de saison qui correspondent aux réponses : d'abord par l'ambiance, puis par le besoin. */
+function saisonPour(besoin: string | undefined, ambiance: string | undefined): string[] {
+  const entries = Object.entries(saisonQuiz);
+  const parAmbiance = entries.filter(([, s]) => s.ambiances.includes(ambiance ?? "")).map(([key]) => key);
+  const parBesoin = entries.filter(([, s]) => s.besoins.includes(besoin ?? "")).map(([key]) => key);
+  return [...new Set([...parAmbiance, ...parBesoin])];
 }
 
 /** Le modelage d'1 h qui correspond à chaque rituel corps d'1 h 45 (même voyage). */
@@ -817,6 +895,8 @@ export function quizRecommend(a: QuizAnswers): QuizRecommendation {
   let keys: string[];
   let reason: string;
   let fixe = false;
+  let rowNote: string | undefined;
+  let saison: string[] = [];
 
   if (a.precision === "enceinte") {
     // Question 5 avant tout : jamais de sauna, hammam, Célébration Japonaise, madérothérapie,
@@ -849,16 +929,22 @@ export function quizRecommend(a: QuizAnswers): QuizRecommendation {
     const row = quizTable[`${a.besoin}/${a.ambiance}`];
     if (!row) throw new Error(`V5 : pas de résultat de quiz pour ${a.besoin}/${a.ambiance}`);
     // 1 h 30 ou plus : les rituels corps passent devant.
-    // Environ 1 heure : le modelage de chaque rituel plutôt que le rituel (1 h 45),
-    // sauf le Rite du Hammam pour la détox et la chaleur.
+    // Environ 1 heure, ou moins de 45 minutes (un soin un peu plus long plutôt qu'un rituel d'1 h 45) : le modelage
+    // de chaque rituel. Pour la détox et la chaleur, le Rite du Hammam reste (1 heure) ou devient le hammam de 30 min.
     keys = (time === "long" && row.long) || row.soins;
     const garderHammam = a.besoin === "detox" || a.ambiance === "chaleur";
-    if (time === "heure") {
-      keys = [...new Set(keys.map((k) => (garderHammam && k === "150-100" ? k : (modelageDuRituel[k] ?? k))))];
+    if (time === "heure" || time === "court") {
+      const hammam = time === "court" ? "150-300" : "150-100";
+      keys = [...new Set(keys.map((k) => (garderHammam && k === "150-100" ? hammam : (modelageDuRituel[k] ?? k))))];
+    }
+    // Moins de 45 minutes, détente : un soin court en premier, s'il n'y en a pas déjà un.
+    if (time === "court" && branch === "detente" && !keys.some((k) => minutesOf(k) <= 45)) {
+      keys = [soinCourt(a.besoin, a.ambiance), ...keys].slice(0, 3);
     }
     fixe = row.fixe ?? false;
     reason = quizReason(branch, a.besoin!, gift);
-    if (row.note) notes.push(row.note);
+    rowNote = row.note && (row.coreen ? `${row.note} ${eclatCourt}` : row.note);
+    if (!gift && branch === "detente") saison = saisonPour(a.besoin, a.ambiance);
     // Soin du visage pour un homme : le Soin Human, le Head Spa et le massage du visage (les autres soins sont mixtes).
     if (a.precision === "homme" && branch === "peau") {
       keys = ["100-460", "120-50", "200-400"];
@@ -872,6 +958,14 @@ export function quizRecommend(a: QuizAnswers): QuizRecommendation {
     }
   }
 
+  // Pour offrir : seulement les soins que Kalendes propose en carte cadeau.
+  if (gift) {
+    keys = keys.filter((k) => !nonOffrables.has(k));
+    if (keys.length === 0) throw new Error(`V5 : aucun soin à offrir pour ${quizPathKey(a)}`);
+  }
+  // La note du tableau ; la phrase sur le Rituel Éclat Coréen seulement s'il est proposé.
+  if (rowNote) notes.unshift(keys.includes("100-480") ? rowNote : rowNote.replace(` ${eclatCourt}`, ""));
+
   if (branch === "peau" && a.precision !== "enceinte") {
     notes.unshift(
       gift
@@ -880,7 +974,7 @@ export function quizRecommend(a: QuizAnswers): QuizRecommendation {
     );
   }
 
-  return { title, soins: orderByTime(keys, fixe ? undefined : time).map(byKey), reason, notes, gift };
+  return { title, soins: orderByTime(keys, fixe ? undefined : time).map(byKey), reason, notes, gift, saison };
 }
 
 /** Tous les parcours possibles (chaque suite de réponses complète), pour préparer les résultats. */
@@ -897,5 +991,9 @@ export function quizPaths(): QuizAnswers[] {
 /** Clé d'un parcours, la même côté page et côté script. */
 export const quizPathKey = (a: QuizAnswers) => quizAnswerOrder.map((id) => a[id] ?? "").join("|");
 
-// Vérifie au build que chaque parcours a un résultat (et que les soins existent).
+// Vérifie au build que chaque parcours a un résultat (et que les soins existent),
+// et que les soins de saison du quiz ont leurs dates (soinsDeSaison).
 quizPaths().forEach(quizRecommend);
+for (const key of Object.keys(saisonQuiz)) {
+  if (!soinsDeSaison.some((s) => s.soin.key === key)) throw new Error(`V5 : soin de saison ${key} absent de soinsDeSaison`);
+}

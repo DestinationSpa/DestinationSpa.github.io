@@ -4,7 +4,7 @@ import type { Content } from "./types";
 // La forme attendue de chaque champ est décrite dans types.ts.
 //
 // Prestations, prix et durées : alignés sur le module de réservation Kalendes
-// (destinationspa.kalendes.com) le 29 novembre 2026.
+// (destinationspa.kalendes.com) le 31 décembre 2026.
 
 // Réservation et cartes cadeaux : Kalendes, intégré au site (voir src/kalendes.ts).
 // Les boutons ouvrent directement la réservation (réglages : DEFAULT_SETTINGS de src/kalendes.ts) ;
@@ -17,6 +17,9 @@ const GIFT_CARDS = `${BOOKING}?pageAtStart=gift`;
  * Le numéro est l'identifiant de la prestation dans Kalendes.
  */
 const book = (kalendesArticle: number) => `${BOOKING}?article=${kalendesArticle}`;
+
+/** Lien markdown vers une variante (autre prestation Kalendes, avec sa propre durée), dans une description. */
+const lien = (texte: string, kalendesArticle: number) => `[${texte}](${book(kalendesArticle)})`;
 
 export const content: Content = {
   home: {
@@ -246,7 +249,7 @@ export const content: Content = {
             bookingUrl: book(2743177),
             description: [
               "Soin anti-âge global qui améliore l'éclat, lisse le grain de peau, atténue taches et rides grâce à la lumière pulsée.",
-              "`FORFAIT` 6 séances : `400 €`",
+              "`FORFAIT` 6 séances : `400 €` · " + lien("Réserver le forfait", 2743178),
             ],
           },
           {
@@ -276,7 +279,7 @@ export const content: Content = {
             id: 490,
             title: "Soin Éclat Express `00:35`",
             price: 35,
-            bookingUrl: book(2743070),
+            // Plus sur Kalendes (31 décembre 2026) : pas de lien de réservation.
             description: [
               "35 minutes de soin pour une pause bien-être axée détente, résultat et efficacité, avec une boisson beauté bio offerte. Ce soin se réserve avec une autre prestation.",
             ],
@@ -296,7 +299,7 @@ export const content: Content = {
             id: 500,
             title: "Yoga Lips `00:10`",
             price: 18,
-            bookingUrl: book(2743075),
+            // Plus sur Kalendes (31 décembre 2026) : pas de lien de réservation.
             description: [
               "Le soin flash du contour des lèvres : massage ciblé et exercices inspirés du yoga du visage pour hydrater, repulper et raffermir naturellement, sans injection.",
             ],
@@ -739,7 +742,7 @@ export const content: Content = {
             bookingUrl: book(2743082),
             description: [
               "Offrez à vos cils un effet naturellement recourbé et élégant grâce au rehaussement de cils, pour un regard ouvert et éclatant sans maquillage quotidien. Ce soin durable vous apporte un effet lifté et naturel. Merci de venir sans maquillage pour garantir la tenue de la prestation.",
-              "`+15 min` · `10€` en supplément pour\nun réhaussement de cils **avec teinture**",
+              "`+15 min` · `10€` en supplément pour\nun réhaussement de cils **avec teinture** · " + lien("Réserver avec teinture", 2743086),
             ],
           },
           {
@@ -751,7 +754,7 @@ export const content: Content = {
             bookingUrl: book(2743085),
             description: [
               "Sublimez vos sourcils avec un effet structuré et naturel grâce au Brow Lift réalisé avec les produits de la marque Misencil. Ce soin rehausse et fixe les poils pour un résultat durable, idéal pour redéfinir votre regard. Pour un effet optimal, merci de venir démaquillée.",
-              "`+15 min` en supplément pour\nun brow lift **avec teinture**",
+              "`+15 min` en supplément pour\nun brow lift **avec teinture** · " + lien("Réserver avec teinture", 2743087),
             ],
           },
           {
@@ -762,6 +765,7 @@ export const content: Content = {
             bookingUrl: book(2743083),
             description: [
               "Couleur adaptée en fonction de l’harmonie de votre visage. Masque contour des yeux inclus.",
+              "Le bouton réserve la teinture des cils. " + lien("Réserver la teinture des sourcils", 2743081),
               "*Un test allergie est nécessaire 24 heures avant le rendez-vous, et les cils ne doivent pas avoir été maquillés dans les 24 heures.*",
             ],
           },
@@ -854,6 +858,7 @@ export const content: Content = {
             bookingUrl: book(2743123),
             description: [
               "Une pose impeccable de vernis semi-permanent avec la marque 1944 Paris, vegan, sans HEMA, Di-HEMA ni TPO, pour respecter au maximum vos ongles. Brillance et tenue parfaite jusqu’à 3 semaines. Un large choix de couleurs vous attend à l’institut.",
+              "Le bouton réserve la pose sur les mains. " + lien("Réserver la pose sur les pieds", 2743124),
             ],
           },
           {
@@ -873,7 +878,8 @@ export const content: Content = {
             bookingUrl: book(2743125),
             description: [
               "Retrait en douceur d’un vernis semi-permanent posé à l’institut.",
-              "`30 €` avec soin de l’ongle et des cuticules, ou pour une pose réalisée ailleurs (jusqu’à 1 h).",
+              "`30 €` avec soin de l’ongle et des cuticules · " + lien("Réserver", 2743126),
+              "`30 €` pour un vernis posé ailleurs (jusqu’à 1 h) · " + lien("Réserver", 2743127),
             ],
           },
         ],
@@ -948,6 +954,7 @@ export const content: Content = {
             title: "Maillot Semi-intégral ou Intégral",
             price: 32,
             bookingUrl: book(2743107),
+            description: ["Le bouton réserve le semi-intégral. " + lien("Réserver l’intégral", 2743109)],
           },
           {
             id: 600,
@@ -960,6 +967,7 @@ export const content: Content = {
             title: "Dos ou Torse",
             price: 30,
             bookingUrl: book(2743136),
+            description: ["Le bouton réserve le dos. " + lien("Réserver le torse", 2743135)],
           },
           {
             id: 660,
@@ -991,8 +999,8 @@ export const content: Content = {
             price: 40,
             bookingUrl: book(2743112),
             description: [
-              "`48€` avec un maillot échancré ou brésilien",
-              "`58€` avec un maillot semi-intégral ou intégral",
+              "`48€` avec un maillot échancré ou brésilien · " + lien("Réserver", 2743114),
+              "`58€` avec un maillot semi-intégral ou intégral · " + lien("Réserver", 2743115),
             ],
           },
           {
@@ -1001,8 +1009,8 @@ export const content: Content = {
             price: 48,
             bookingUrl: book(2743113),
             description: [
-              "`57€` avec un maillot échancré ou brésilien",
-              "`67€` avec un maillot semi-intégral ou intégral",
+              "`57€` avec un maillot échancré ou brésilien · " + lien("Réserver", 2743116),
+              "`67€` avec un maillot semi-intégral ou intégral · " + lien("Réserver", 2743117),
             ],
           },
           // À CONFIRMER : ne figure plus dans Kalendes.
